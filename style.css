@@ -16,13 +16,3 @@
 @media(hover:none){.semester-card:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 @media print{body{background:#fff!important;color:#111!important}.follow-strip,.site-header,.hero,.section-actions,.semester-foot,.delete-semester,.delete-subject,.site-footer{display:none!important}.page-shell{max-width:none}.calculator-section,.criteria-section,.semester-card{background:#fff!important;border-color:#ddd!important;box-shadow:none!important;color:#111!important;break-inside:avoid}.semester-head h3,.criteria-summary b,.criteria-content strong{color:#111!important}.subject-row input,.subject-row select{background:#fff!important;color:#111!important}.result-panel{background:#eaf2f7!important;color:#111!important}.result-number,.result-credit strong{color:#123!important}}
-
-/* Direct assessment entry: no course-type dropdown */
-.component-options{display:flex;flex-wrap:wrap;gap:7px 13px;margin-bottom:2px}
-.component-options label{display:inline-flex;align-items:center;gap:5px;color:#9db7ca;font-size:9px;font-weight:600;cursor:pointer}
-.subject-row .component-options input[type="checkbox"]{width:13px;height:13px;margin:0;accent-color:#35d7e9;box-shadow:none}
-.component-field.component-disabled{opacity:.38}
-.component-field.component-disabled input{pointer-events:none}
-.component-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:850px){.component-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.component-options{gap:8px 11px}.component-options label{font-size:9px}}
