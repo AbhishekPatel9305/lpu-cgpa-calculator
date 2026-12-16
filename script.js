@@ -66,14 +66,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const subjectsList = semesterEl.querySelector(".subjects-list");
     semesterEl.querySelector(".add-subject-btn").addEventListener("click", () => addSubject(subjectsList, semesterEl));
 
-    const quickAddInput = semesterEl.querySelector(".quick-add-count");
-    semesterEl.querySelector(".quick-add-btn").addEventListener("click", () => {
-      const count = validNumber(quickAddInput, 1, 10, "Number of subjects");
-      if (count === null) { quickAddInput.reportValidity(); return; }
-      for (let i = 0; i < Math.floor(count); i++) addSubject(subjectsList, semesterEl);
-      saveData();
-    });
-
     semesterEl.querySelector(".delete-semester").addEventListener("click", () => {
       semesterEl.remove();
       renumberSemesters();
