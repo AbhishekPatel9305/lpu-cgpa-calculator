@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f9fc">
-<meta name="description" content="A clean, free LPU CGPA calculator for Lovely Professional University students. Calculate semester SGPA and overall CGPA using subject credits and LPU passing criteria.">
-<title>LPU CGPA Calculator | LPU All Updates</title>
+<meta name="theme-color" content="#14243d">
+<meta name="description" content="Calculate your LPU semester SGPA and overall CGPA with subject credits and component-wise passing criteria.">
+<title>LPU CGPA Calculator — LPU All Updates</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -13,46 +13,42 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
-<div class="top-follow"><span><i class="fa-brands fa-whatsapp"></i> Stay connected with campus updates</span><a href="https://whatsapp.com/channel/0029VbAg5sKFy72FtpxgY22V" target="_blank" rel="noopener">Follow LPU All Updates <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
-<header class="topbar">
- <a class="brand" href="#home" aria-label="LPU CGPA Calculator home"><span class="brand-icon">L</span><span>LPU <b>CGPA CALCULATOR</b><small>BY LPU ALL UPDATES</small></span></a>
- <a class="header-link" href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener">LPU grading guide <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+<div class="follow-strip"><div class="follow-inner"><span><i class="fa-brands fa-whatsapp"></i> Campus updates, notices and student community</span><a href="https://whatsapp.com/channel/0029VbAg5sKFy72FtpxgY22V" target="_blank" rel="noopener">Follow LPU All Updates <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></div>
+<header class="site-header">
+ <div class="header-inner">
+  <a class="brand" href="#home" aria-label="LPU CGPA Calculator home"><span class="brand-mark">L</span><span class="brand-copy">LPU <b>CGPA CALCULATOR</b><small>STUDENT TOOL BY LPU ALL UPDATES</small></span></a>
+  <div class="header-right"><span class="independent-note"><i class="fa-solid fa-circle-check"></i> Free student utility</span><a class="grading-link" href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener">LPU grading reference <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+ </div>
 </header>
-<main id="home" class="shell">
-<section class="intro">
- <span class="eyebrow">SIMPLE · ACCURATE · STUDENT-FRIENDLY</span>
- <h1>Your LPU CGPA,<br><span>calculated simply.</span></h1>
- <p>Add your subjects, enter marks and credits, and calculate your semester SGPA and overall CGPA in one place.</p>
- <div class="privacy-note"><i class="fa-solid fa-shield-halved"></i> Your entries are saved only in this browser. No account required.</div>
-</section>
-<section class="calculator-section" id="calculator">
- <div class="section-heading"><div><span class="kicker">CGPA WORKSPACE</span><h2>CGPA calculator</h2><p>Enter subject details semester by semester.</p></div>
- <div class="section-actions"><button class="btn btn-outline" id="add-semester"><i class="fa-solid fa-plus"></i> Add semester</button><button class="btn btn-danger-soft" id="reset-all"><i class="fa-solid fa-rotate-left"></i> Reset</button></div></div>
- <div id="semesters" class="semester-stack"></div>
- <div class="result-banner"><div><span class="kicker">YOUR OVERALL RESULT</span><h3 id="result-cgpa">0.00 <small>/ 10.00</small></h3><p id="result-caption">Add your subjects to calculate your CGPA.</p></div><div class="result-side"><span>Total credits</span><b id="result-credits">0</b></div></div>
- <p class="notice"><i class="fa-solid fa-circle-info"></i><span>Grade points are assigned using the existing LPU grade scale. For the official grade reference, <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener">view the LPU grading guide</a>. Always confirm official results in UMS.</span></p>
-</section>
-<section class="passing-guide">
- <div class="passing-guide-title"><span class="kicker">PASSING RULES</span><h2>Subject-wise passing criteria</h2><p>A subject is marked PASS only when every applicable condition is satisfied.</p></div>
- <div class="passing-guide-grid">
-  <article><b>Theory courses</b><ul><li>Theory ETE ≥ 30% <strong>OR</strong> combined MTE + ETE ≥ 30%.</li><li>Overall CA + MTE + ETE ≥ 40%.</li></ul></article>
-  <article><b>Theory + Practical courses</b><ul><li>Theory ETE ≥ 30% <strong>OR</strong> combined Theory MTE + ETE ≥ 30%.</li><li>Practical ETE ≥ 30%.</li><li>Overall CA + Theory + Practical ≥ 40%.</li></ul></article>
-  <article><b>Practical-only courses</b><ul><li>Practical ETE ≥ 30%.</li><li>Overall CA + Practical ≥ 40%.</li></ul></article>
- </div>
- <small>Enter obtained marks and maximum marks for each component. A failed subject is counted as 0 grade points.</small>
-</section>
-<footer><div class="footer-brand">LPU <b>CGPA CALCULATOR</b></div><p>Made for students by <strong>LPU ALL UPDATES</strong></p><small>Independent student utility · Not an official LPU website</small><div class="footer-links"><a href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator" target="_blank" rel="noopener">GitHub</a><a href="https://www.instagram.com/abhishek.patel_45" target="_blank" rel="noopener">Instagram</a><a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener">LPU grading guide</a></div></footer>
+<main id="home" class="page-shell">
+ <section class="hero">
+  <div class="hero-main"><div class="hero-eyebrow"><span></span> ACADEMIC CALCULATOR</div><h1>Calculate your<br><em>semester performance.</em></h1><p>Work out your SGPA and cumulative CGPA using subject credits and marks. Add each semester to keep your academic record together.</p><div class="hero-meta"><span><i class="fa-solid fa-bolt"></i> Instant calculation</span><span><i class="fa-solid fa-lock"></i> Saved on this device</span></div></div>
+  <aside class="hero-aside"><div class="aside-label">YOUR ACADEMIC SUMMARY</div><div class="aside-value">CGPA <strong>10.00</strong></div><p>Weighted grade point average across all entered semesters.</p><div class="aside-rule"></div><div class="aside-foot"><span><i class="fa-solid fa-calculator"></i> Semester-wise SGPA</span><span><i class="fa-solid fa-chart-line"></i> Overall CGPA</span></div></aside>
+ </section>
+ <section class="calculator-section" id="calculator" aria-labelledby="calculator-title">
+  <div class="section-heading"><div><div class="section-eyebrow">CALCULATOR</div><h2 id="calculator-title">Semester details</h2><p>Enter each subject once. Your results update automatically.</p></div><div class="section-actions"><button class="btn btn-secondary" id="add-semester"><i class="fa-solid fa-plus"></i> Add semester</button><button class="btn btn-reset" id="reset-all"><i class="fa-solid fa-rotate-left"></i> Reset</button></div></div>
+  <div id="semesters" class="semester-stack"></div>
+  <div class="result-panel"><div class="result-main"><div class="result-label"><span class="result-dot"></span> CUMULATIVE GRADE POINT AVERAGE</div><div class="result-number" id="result-cgpa">0.00 <small>/ 10.00</small></div><p id="result-caption">Complete your subject details to calculate your CGPA.</p></div><div class="result-divider"></div><div class="result-credit"><span>Total credits counted</span><strong id="result-credits">0</strong></div></div>
+  <p class="calculator-note"><i class="fa-solid fa-circle-info"></i><span>Grade points follow the calculator’s existing grade scale. For the official reference, see the <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener">LPU grading guide</a>. Verify final results through UMS.</span></p>
+ </section>
+ <section class="criteria-section" aria-labelledby="criteria-title">
+  <div class="criteria-heading"><div><div class="section-eyebrow">ASSESSMENT REFERENCE</div><h2 id="criteria-title">Subject-wise passing criteria</h2><p>Choose your course type to view the conditions used for the PASS / FAIL check.</p></div><span class="criteria-tag"><i class="fa-solid fa-book-open"></i> LPU rules</span></div>
+  <div class="criteria-list">
+   <details class="criteria-item"><summary><span class="criteria-index">01</span><span class="criteria-summary"><b>Theory courses</b><small>Minimum theory component and overall marks requirement</small></span><span class="criteria-chevron"><i class="fa-solid fa-chevron-down"></i></span></summary><div class="criteria-content"><p>A theory subject is considered passed only when <strong>both</strong> of the following requirements are met:</p><ul><li><strong>Theory examination:</strong> ETE marks must be at least 30% <em>OR</em> combined MTE + ETE marks must be at least 30% of their combined maximum.</li><li><strong>Overall assessment:</strong> CA + MTE + ETE must total at least 40% of the combined maximum marks.</li></ul><div class="criteria-footnote">If either requirement is not met, the subject is treated as FAIL.</div></div></details>
+   <details class="criteria-item"><summary><span class="criteria-index">02</span><span class="criteria-summary"><b>Theory + Practical courses</b><small>Theory, practical and overall assessment requirements</small></span><span class="criteria-chevron"><i class="fa-solid fa-chevron-down"></i></span></summary><div class="criteria-content"><p>All applicable requirements below must be satisfied:</p><ul><li><strong>Theory examination:</strong> Theory ETE must be at least 30% <em>OR</em> combined Theory MTE + ETE must be at least 30% of their combined maximum.</li><li><strong>Practical examination:</strong> Practical ETE must be at least 30%.</li><li><strong>Overall assessment:</strong> CA + Theory + Practical marks must total at least 40% of the combined maximum marks.</li></ul><div class="criteria-footnote">Failure in any one of these components results in FAIL for the subject.</div></div></details>
+   <details class="criteria-item"><summary><span class="criteria-index">03</span><span class="criteria-summary"><b>Practical-only courses</b><small>Practical examination and overall assessment requirements</small></span><span class="criteria-chevron"><i class="fa-solid fa-chevron-down"></i></span></summary><div class="criteria-content"><p>Both of the following requirements must be met:</p><ul><li><strong>Practical examination:</strong> Practical ETE marks must be at least 30%.</li><li><strong>Overall assessment:</strong> CA + Practical marks must total at least 40% of the combined maximum marks.</li></ul><div class="criteria-footnote">If either requirement is not met, the subject is treated as FAIL.</div></div></details>
+  </div>
+  <div class="criteria-disclaimer"><i class="fa-solid fa-circle-info"></i> Enter both obtained and maximum marks for every applicable component. Failed subjects receive 0 grade points in the calculation. This tool is an independent student aid; official academic records remain with LPU.</div>
+ </section>
+ <footer class="site-footer"><a class="footer-brand" href="#home"><span class="brand-mark">L</span><span>LPU <b>CGPA CALCULATOR</b></span></a><p>Built for the LPU student community by <strong>LPU All Updates</strong>.</p><div class="footer-links"><a href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator" target="_blank" rel="noopener">Source code</a><a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener">LPU grading reference</a></div><small>Independent student utility. Not an official Lovely Professional University website.</small></footer>
 </main>
-<template id="semester-template"><article class="semester-card"><div class="semester-head"><div><span class="semester-label">SEMESTER 1</span><h3>Semester <span class="semester-number">1</span></h3></div><div class="semester-head-actions"><span class="sgpa-pill">SGPA <b class="sgpa-value">0.00</b></span><button class="icon-btn delete-semester" aria-label="Delete semester"><i class="fa-solid fa-trash"></i></button></div></div><div class="subject-table-head"><span>Subject name</span><span>Credits</span><span>Evaluation</span><span></span></div><div class="subjects"></div><div class="semester-foot"><button class="btn btn-small btn-outline add-subject"><i class="fa-solid fa-plus"></i> Add subject</button><label class="quick-add-label">Add multiple <input class="quick-count" type="number" min="1" max="12" value="3"></label><button class="btn btn-small btn-outline quick-add">Add</button></div></article></template>
+<template id="semester-template"><article class="semester-card"><div class="semester-head"><div class="semester-title-wrap"><span class="semester-label">SEMESTER 1</span><h3>Semester <span class="semester-number">1</span></h3></div><div class="semester-head-actions"><span class="sgpa-pill"><small>SGPA</small><b class="sgpa-value">0.00</b></span><button class="icon-btn delete-semester" aria-label="Delete semester"><i class="fa-solid fa-trash-can"></i></button></div></div><div class="subject-table-head"><span>Subject</span><span>Credits</span><span>Assessment details</span><span></span></div><div class="subjects"></div><div class="semester-foot"><button class="btn btn-add-subject add-subject"><i class="fa-solid fa-plus"></i> Add subject</button><div class="quick-add"><label for="quick-count">Add multiple</label><input class="quick-count" id="quick-count" type="number" min="1" max="12" value="3"><button class="btn btn-quick quick-add-trigger">Add</button></div></div></article></template>
 <template id="subject-template"><div class="subject-row subject-row-expanded">
- <input class="subject-name" type="text" placeholder="Subject name" aria-label="Subject name">
- <input class="subject-credits" type="number" min="0" max="30" step=".5" placeholder="Credits" aria-label="Credits">
- <div class="subject-assessment">
-  <select class="course-type" aria-label="Course type"><option value="theory">Theory</option><option value="theory-practical">Theory + Practical</option><option value="practical">Practical Only</option><option value="legacy">Overall marks / Grade</option></select>
-  <div class="component-fields"></div>
-  <div class="subject-status" aria-live="polite">Enter component marks</div>
- </div>
- <button class="icon-btn delete-subject" aria-label="Delete subject"><i class="fa-solid fa-xmark"></i></button>
+ <input class="subject-name" type="text" placeholder="e.g. Data Structures" aria-label="Subject name">
+ <input class="subject-credits" type="number" min="0" max="30" step=".5" placeholder="Credits" aria-label="Subject credits">
+ <div class="subject-assessment"><select class="course-type" aria-label="Course type"><option value="theory">Theory</option><option value="theory-practical">Theory + Practical</option><option value="practical">Practical Only</option><option value="legacy">Overall marks / Grade</option></select><div class="component-fields"></div><div class="subject-status" aria-live="polite">Enter assessment marks</div></div>
+ <button class="icon-btn delete-subject" aria-label="Remove subject"><i class="fa-solid fa-xmark"></i></button>
 </div></template>
 <script src="script.js"></script>
-</body></html>
+</body>
+</html>
