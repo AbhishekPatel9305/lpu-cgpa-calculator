@@ -944,3 +944,80 @@ tr:last-child td {
     gap: 20px;
   }
 }
+
+
+/* Professional academic copy and passing-criteria guide */
+.criteria-section {
+  margin-top: 28px;
+  padding: 26px;
+  scroll-margin-top: 100px;
+}
+.criteria-intro {
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin: -4px 0 18px;
+  max-width: 760px;
+}
+.criteria-list {
+  display: grid;
+  gap: 12px;
+}
+.criteria-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.24);
+  overflow: hidden;
+}
+.criteria-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--text-main);
+  font-weight: 600;
+}
+.criteria-item summary::-webkit-details-marker { display: none; }
+.criteria-item summary span {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.criteria-item summary span i {
+  color: var(--secondary);
+  width: 18px;
+  text-align: center;
+}
+.criteria-chevron {
+  color: var(--text-muted);
+  transition: transform .2s ease;
+}
+.criteria-item[open] .criteria-chevron { transform: rotate(180deg); }
+.criteria-content {
+  padding: 0 20px 18px 47px;
+  color: var(--text-muted);
+  line-height: 1.7;
+  font-size: .94rem;
+}
+.criteria-content ul { padding-left: 18px; margin: 0 0 10px; }
+.criteria-content li { margin: 7px 0; }
+.criteria-content strong { color: var(--text-main); }
+.criteria-content p { margin-top: 8px; }
+.criteria-note {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(37, 99, 235, .09);
+  border: 1px solid rgba(37, 99, 235, .2);
+  color: var(--text-muted);
+  font-size: .84rem;
+  line-height: 1.6;
+}
+.criteria-note i { color: var(--secondary); margin-right: 6px; }
+@media (max-width: 650px) {
+  .criteria-section { padding: 18px 14px; }
+  .criteria-item summary { padding: 14px; font-size: .94rem; }
+  .criteria-content { padding: 0 14px 16px 20px; }
+}
