@@ -1,61 +1,47 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1220"><meta name="description" content="Free LPU CGPA calculator, SGPA tracker, CGPA predictor, attendance and marks tools for Lovely Professional University students.">
-<title>LPU Academic Hub | CGPA Calculator</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f9fc">
+<meta name="description" content="A clean, free LPU CGPA calculator for Lovely Professional University students. Calculate semester SGPA and overall CGPA using subject credits and LPU passing criteria.">
+<title>LPU CGPA Calculator | LPU All Updates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
-<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<div class="top-follow"><span><i class="fa-brands fa-whatsapp"></i> Stay connected with campus updates</span><a href="https://whatsapp.com/channel/0029VbAg5sKFy72FtpxgY22V" target="_blank" rel="noopener">Follow LPU All Updates <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
 <header class="topbar">
- <a class="brand" href="#home"><span class="brand-icon">L</span><span>LPU <b>ACADEMIC HUB</b><small>BY LPU ALL UPDATES</small></span></a>
- <nav><a href="#calculator">Calculator</a><a href="#tools">Student tools</a><a href="#grades">Grade guide</a></nav>
- <div class="top-actions"><span class="save-status" id="save-status"><i class="fa-solid fa-cloud-check"></i> Saved locally</span><button class="icon-btn" id="theme-toggle" aria-label="Toggle theme"><i class="fa-solid fa-sun"></i></button></div>
+ <a class="brand" href="#home" aria-label="LPU CGPA Calculator home"><span class="brand-icon">L</span><span>LPU <b>CGPA CALCULATOR</b><small>BY LPU ALL UPDATES</small></span></a>
+ <a class="header-link" href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener">LPU grading guide <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
 </header>
 <main id="home" class="shell">
-<section class="hero">
- <div class="hero-copy"><span class="eyebrow"><i class="fa-solid fa-sparkles"></i> YOUR ACADEMIC COMMAND CENTRE</span>
- <h1>Make every semester <span>count.</span></h1><p>Calculate your grades, understand your progress and plan your next academic milestone — all in one place.</p>
- <div class="hero-buttons"><a class="btn btn-primary" href="#calculator"><i class="fa-solid fa-calculator"></i> Open calculator</a><button class="btn btn-quiet" id="export-pdf"><i class="fa-regular fa-file-pdf"></i> Export report</button></div>
- <div class="trust-line"><i class="fa-solid fa-shield-halved"></i> Your entries stay in this browser · No account required</div></div>
- <aside class="hero-card"><div class="hero-card-head"><span>ACADEMIC SNAPSHOT</span><i class="fa-solid fa-chart-line"></i></div><div class="hero-gpa" id="hero-cgpa">0.00</div><div class="hero-gpa-caption">Your calculated CGPA</div><div class="hero-card-foot"><span><b id="hero-semesters">0</b> semesters</span><span><b id="hero-credits">0</b> credits</span></div><div class="hero-progress"><span id="hero-progress"></span></div></aside>
+<section class="intro">
+ <span class="eyebrow">SIMPLE · ACCURATE · STUDENT-FRIENDLY</span>
+ <h1>Your LPU CGPA,<br><span>calculated simply.</span></h1>
+ <p>Add your subjects, enter marks and credits, and calculate your semester SGPA and overall CGPA in one place.</p>
+ <div class="privacy-note"><i class="fa-solid fa-shield-halved"></i> Your entries are saved only in this browser. No account required.</div>
 </section>
-<section class="metric-grid" aria-label="Academic summary">
- <article class="metric-card"><span class="metric-icon violet"><i class="fa-solid fa-award"></i></span><div><small>Overall CGPA</small><strong id="metric-cgpa">0.00</strong><em>Out of 10.00</em></div></article>
- <article class="metric-card"><span class="metric-icon blue"><i class="fa-solid fa-book-open"></i></span><div><small>Total credits</small><strong id="metric-credits">0</strong><em>Across all semesters</em></div></article>
- <article class="metric-card"><span class="metric-icon green"><i class="fa-solid fa-layer-group"></i></span><div><small>Semesters added</small><strong id="metric-semesters">0</strong><em>Your academic journey</em></div></article>
- <article class="metric-card"><span class="metric-icon amber"><i class="fa-solid fa-chart-simple"></i></span><div><small>Latest SGPA</small><strong id="metric-latest">—</strong><em>Most recent semester</em></div></article>
-</section>
-<section class="section-block" id="calculator">
- <div class="section-title"><div><span class="kicker">ACADEMIC WORKSPACE</span><h2>CGPA calculator</h2><p>Add subjects semester by semester. Your results update as you type.</p></div><div class="section-actions"><button class="btn btn-outline" id="add-semester"><i class="fa-solid fa-plus"></i> Add semester</button><button class="btn btn-danger-soft" id="reset-all"><i class="fa-solid fa-rotate-left"></i> Reset</button></div></div>
+<section class="calculator-section" id="calculator">
+ <div class="section-heading"><div><span class="kicker">CGPA WORKSPACE</span><h2>CGPA calculator</h2><p>Enter subject details semester by semester.</p></div>
+ <div class="section-actions"><button class="btn btn-outline" id="add-semester"><i class="fa-solid fa-plus"></i> Add semester</button><button class="btn btn-danger-soft" id="reset-all"><i class="fa-solid fa-rotate-left"></i> Reset</button></div></div>
  <div id="semesters" class="semester-stack"></div>
- <div class="result-banner"><div><span class="kicker">CUMULATIVE PERFORMANCE</span><h3 id="result-cgpa">0.00 <small>/ 10</small></h3><p id="result-caption">Add your subjects to calculate your CGPA.</p></div><div class="result-side"><span>Total credits</span><b id="result-credits">0</b></div></div>
- <p class="notice"><i class="fa-solid fa-circle-info"></i><span><b>Grade estimate:</b> Passing checks are applied component-wise using the criteria below. Grade points are assigned using the existing grade-point guide. Confirm official results in UMS.</span></p>
- <div class="passing-guide"><div class="passing-guide-title"><span class="kicker">LPU PASSING RULES</span><h3>Subject-wise passing criteria</h3><p>A subject is marked PASS only when every applicable condition is satisfied.</p></div><div class="passing-guide-grid">
- <article><b>Theory courses</b><ul><li>Theory ETE ≥ 30% <strong>OR</strong> combined MTE + ETE ≥ 30%.</li><li>Overall CA + MTE + ETE ≥ 40%.</li></ul></article>
- <article><b>Theory + Practical courses</b><ul><li>Theory ETE ≥ 30% <strong>OR</strong> combined Theory MTE + ETE ≥ 30%.</li><li>Practical ETE ≥ 30%.</li><li>Overall CA + Theory + Practical ≥ 40%.</li></ul></article>
- <article><b>Practical-only courses</b><ul><li>Practical ETE ≥ 30%.</li><li>Overall CA + Practical ≥ 40%.</li></ul></article>
- </div><small>Enter obtained marks and maximum marks for each component. The calculator treats a failed subject as 0 grade points.</small></div>
+ <div class="result-banner"><div><span class="kicker">YOUR OVERALL RESULT</span><h3 id="result-cgpa">0.00 <small>/ 10.00</small></h3><p id="result-caption">Add your subjects to calculate your CGPA.</p></div><div class="result-side"><span>Total credits</span><b id="result-credits">0</b></div></div>
+ <p class="notice"><i class="fa-solid fa-circle-info"></i><span>Grade points are assigned using the existing LPU grade scale. For the official grade reference, <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener">view the LPU grading guide</a>. Always confirm official results in UMS.</span></p>
 </section>
-<section class="section-block" id="analytics"><div class="section-title"><div><span class="kicker">SEE THE BIG PICTURE</span><h2>Performance analytics</h2><p>Track how your semester performance changes over time.</p></div></div>
- <div class="analytics-card"><div class="analytics-head"><div><b>SGPA by semester</b><small>Your semester-wise trend</small></div><span class="chart-legend"><i></i> SGPA</span></div><div id="performance-chart" class="chart-area"><div class="empty-state">Add semester results to see your performance chart.</div></div></div>
-</section>
-<section class="section-block" id="tools"><div class="section-title"><div><span class="kicker">QUICK CALCULATORS</span><h2>Student tools</h2><p>Useful planning tools for everyday academic decisions.</p></div></div>
- <div class="tools-grid">
-  <article class="tool-card"><div class="tool-heading"><span class="tool-icon violet"><i class="fa-solid fa-bullseye"></i></span><div><h3>CGPA predictor</h3><p>Find the SGPA needed to reach your target.</p></div></div><div class="field-grid"><label>Current CGPA<input id="pred-current" type="number" min="0" max="10" step=".01" placeholder="e.g. 7.50"></label><label>Completed credits<input id="pred-completed" type="number" min="0" step="1" placeholder="e.g. 100"></label><label>Next semester credits<input id="pred-next" type="number" min="1" step="1" placeholder="e.g. 20"></label><label>Target CGPA<input id="pred-target" type="number" min="0" max="10" step=".01" placeholder="e.g. 8.00"></label></div><button class="btn btn-primary btn-full" id="predict-btn">Calculate required SGPA</button><div class="tool-result" id="predict-result" aria-live="polite">Enter your details to see the required SGPA.</div></article>
-  <article class="tool-card"><div class="tool-heading"><span class="tool-icon green"><i class="fa-solid fa-calendar-check"></i></span><div><h3>Attendance calculator</h3><p>Check your attendance and plan future classes.</p></div></div><div class="field-grid"><label>Classes attended<input id="attended" type="number" min="0" placeholder="e.g. 32"></label><label>Total classes held<input id="held" type="number" min="0" placeholder="e.g. 40"></label><label>Target attendance (%)<input id="att-target" type="number" min="1" max="100" value="75"></label></div><button class="btn btn-primary btn-full" id="attendance-btn">Calculate attendance</button><div class="tool-result" id="attendance-result" aria-live="polite">Enter your class count to calculate attendance.</div></article>
-  <article class="tool-card"><div class="tool-heading"><span class="tool-icon amber"><i class="fa-solid fa-square-root-variable"></i></span><div><h3>Marks calculator</h3><p>Calculate weighted marks from assessment components.</p></div></div><div class="field-grid"><label>Internal marks obtained<input id="internal-obt" type="number" min="0" placeholder="e.g. 32"></label><label>Internal maximum<input id="internal-max" type="number" min="1" placeholder="e.g. 40"></label><label>External marks obtained<input id="external-obt" type="number" min="0" placeholder="e.g. 45"></label><label>External maximum<input id="external-max" type="number" min="1" placeholder="e.g. 60"></label></div><button class="btn btn-primary btn-full" id="marks-btn">Calculate total marks</button><div class="tool-result" id="marks-result" aria-live="polite">Enter your assessment marks to calculate the total.</div></article>
+<section class="passing-guide">
+ <div class="passing-guide-title"><span class="kicker">PASSING RULES</span><h2>Subject-wise passing criteria</h2><p>A subject is marked PASS only when every applicable condition is satisfied.</p></div>
+ <div class="passing-guide-grid">
+  <article><b>Theory courses</b><ul><li>Theory ETE ≥ 30% <strong>OR</strong> combined MTE + ETE ≥ 30%.</li><li>Overall CA + MTE + ETE ≥ 40%.</li></ul></article>
+  <article><b>Theory + Practical courses</b><ul><li>Theory ETE ≥ 30% <strong>OR</strong> combined Theory MTE + ETE ≥ 30%.</li><li>Practical ETE ≥ 30%.</li><li>Overall CA + Theory + Practical ≥ 40%.</li></ul></article>
+  <article><b>Practical-only courses</b><ul><li>Practical ETE ≥ 30%.</li><li>Overall CA + Practical ≥ 40%.</li></ul></article>
  </div>
+ <small>Enter obtained marks and maximum marks for each component. A failed subject is counted as 0 grade points.</small>
 </section>
-<section class="section-block" id="grades"><div class="section-title"><div><span class="kicker">QUICK REFERENCE</span><h2>Grade point guide</h2><p>Reference values currently used by this calculator.</p></div></div>
- <div class="grade-card"><div class="grade-row grade-head"><span>Marks range</span><span>Grade</span><span>Grade points</span></div>
- <div class="grade-row"><span>90–100</span><b>O</b><strong>10</strong></div><div class="grade-row"><span>80–89</span><b>A+</b><strong>9</strong></div><div class="grade-row"><span>70–79</span><b>A</b><strong>8</strong></div><div class="grade-row"><span>60–69</span><b>B+</b><strong>7</strong></div><div class="grade-row"><span>50–59</span><b>B</b><strong>6</strong></div><div class="grade-row"><span>45–49</span><b>C</b><strong>5</strong></div><div class="grade-row"><span>40–44</span><b>D</b><strong>4</strong></div><div class="grade-row"><span>Below 40</span><b class="fail-text">F</b><strong>0</strong></div></div>
-</section>
-<section class="community-cta"><div class="community-symbol"><i class="fa-brands fa-whatsapp"></i></div><div><h2>Stay connected with LPU students</h2><p>Get campus updates, study resources and important announcements from LPU ALL UPDATES.</p></div><a class="btn btn-whatsapp" href="https://whatsapp.com/channel/0029VbAg5sKFy72FtpxgY22V" target="_blank" rel="noopener">Join community <i class="fa-solid fa-arrow-up-right-from-square"></i></a></section>
-<footer><div class="footer-brand">LPU <b>ACADEMIC HUB</b></div><p>Made with care by <strong>LPU ALL UPDATES Team</strong></p><small>Independent student utility · Not an official LPU website</small><div class="footer-links"><a href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator" target="_blank" rel="noopener">GitHub</a><a href="https://www.instagram.com/abhishek.patel_45" target="_blank" rel="noopener">Instagram</a><a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener">Grading information</a></div></footer>
+<footer><div class="footer-brand">LPU <b>CGPA CALCULATOR</b></div><p>Made for students by <strong>LPU ALL UPDATES</strong></p><small>Independent student utility · Not an official LPU website</small><div class="footer-links"><a href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator" target="_blank" rel="noopener">GitHub</a><a href="https://www.instagram.com/abhishek.patel_45" target="_blank" rel="noopener">Instagram</a><a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener">LPU grading guide</a></div></footer>
 </main>
 <template id="semester-template"><article class="semester-card"><div class="semester-head"><div><span class="semester-label">SEMESTER 1</span><h3>Semester <span class="semester-number">1</span></h3></div><div class="semester-head-actions"><span class="sgpa-pill">SGPA <b class="sgpa-value">0.00</b></span><button class="icon-btn delete-semester" aria-label="Delete semester"><i class="fa-solid fa-trash"></i></button></div></div><div class="subject-table-head"><span>Subject name</span><span>Credits</span><span>Evaluation</span><span></span></div><div class="subjects"></div><div class="semester-foot"><button class="btn btn-small btn-outline add-subject"><i class="fa-solid fa-plus"></i> Add subject</button><label class="quick-add-label">Add multiple <input class="quick-count" type="number" min="1" max="12" value="3"></label><button class="btn btn-small btn-outline quick-add">Add</button></div></article></template>
 <template id="subject-template"><div class="subject-row subject-row-expanded">
