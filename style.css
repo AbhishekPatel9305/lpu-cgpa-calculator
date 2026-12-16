@@ -1341,3 +1341,127 @@ input[aria-invalid="true"] {
   .live-summary-values { font-size: 1.9rem; gap: 5px 7px; }
   .live-summary-values small { font-size: .62rem; }
 }
+
+
+/* Focused polish: compact first view and mobile-safe subject cards */
+html, body { width: 100%; max-width: 100%; overflow-x: clip; }
+.main-container { min-width: 0; }
+.hero {
+  align-items: center;
+  gap: clamp(20px, 3vw, 42px);
+  margin-top: 0;
+  margin-bottom: 10px;
+  padding-top: 2px;
+  padding-bottom: 0;
+}
+.hero-copy { min-width: 0; }
+.hero .eyebrow { margin-bottom: 12px; }
+.hero h1 {
+  font-size: clamp(2.35rem, 4vw, 3.7rem);
+  line-height: 1.02;
+  margin-bottom: 12px;
+}
+.hero-copy > p:not(.header-credit) {
+  max-width: 600px;
+  font-size: .98rem;
+  line-height: 1.55;
+}
+.hero-actions { margin-top: 16px; }
+.header-credit { margin-top: 10px; }
+.hero-panel {
+  min-height: 165px;
+  padding: 22px;
+  align-self: center;
+}
+.hero-panel p { margin-top: 10px; line-height: 1.5; }
+.calculator-wrapper { margin-top: 12px; }
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  flex-wrap: nowrap;
+  margin: 0 0 16px;
+}
+.controls .btn { min-width: 138px; justify-content: center; }
+.quick-add-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 16px;
+}
+.quick-add-toolbar .add-subject-btn { min-width: 150px; }
+@media (min-width: 701px) {
+  .hero { grid-template-columns: minmax(0, 1.35fr) minmax(250px, .65fr); }
+  .hero h1 { max-width: 620px; }
+}
+@media (max-width: 700px) {
+  html, body { overflow-x: clip; }
+  .main-container { width: calc(100% - 24px); max-width: 100%; }
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-bottom: 8px;
+    padding: 0;
+  }
+  .hero h1 { font-size: clamp(2.15rem, 9vw, 2.9rem); }
+  .hero-copy > p:not(.header-credit) { font-size: .9rem; line-height: 1.5; }
+  .hero-actions { margin-top: 12px; }
+  .hero-panel {
+    min-height: 0;
+    padding: 14px 16px;
+    display: block;
+  }
+  .hero-panel-top { margin-bottom: 4px; }
+  .hero-score { font-size: 1.85rem; }
+  .hero-panel p { margin: 5px 0 0; font-size: .8rem; }
+  .calculator-wrapper { margin-top: 8px; }
+  .calculator-wrapper .section-heading { margin-bottom: 12px; }
+  .calculator-wrapper .section-heading p { margin-top: 0; }
+  .controls {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+  }
+  .controls .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: nowrap;
+    padding: 10px 8px;
+    font-size: .82rem;
+  }
+  .semester-card { min-width: 0; padding: 15px 12px; }
+  .subjects-list, .subject-row, .input-group { min-width: 0; width: 100%; }
+  .subject-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 38px;
+    grid-template-areas:
+      "name delete"
+      "credits delete"
+      "marks marks"
+      "status status";
+    gap: 9px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+  }
+  .subject-row .col-name { grid-area: name; grid-column: auto; }
+  .subject-row .col-credits { grid-area: credits; grid-column: auto; }
+  .subject-row .col-marks { grid-area: marks; grid-column: auto; display: flex; width: 100%; min-width: 0; gap: 8px; }
+  .subject-row .col-action { grid-area: delete; grid-column: auto; grid-row: auto; justify-self: center; align-self: center; }
+  .subject-row .fail-indicator-container { grid-area: status; grid-column: auto; }
+  .subject-row .col-marks > * { min-width: 0; }
+  .subject-row .toggle-type { flex: 0 0 88px; width: 88px; }
+  .subject-row .marks-input,
+  .subject-row .grade-select { flex: 1 1 auto; width: 1%; min-width: 0; }
+  .subject-row input, .subject-row select { box-sizing: border-box; max-width: 100%; }
+  .quick-add-toolbar { margin-top: 12px; }
+  .quick-add-toolbar .add-subject-btn { width: 100%; min-height: 43px; }
+}
+@media (max-width: 380px) {
+  .controls .btn { font-size: .76rem; }
+  .subject-row .toggle-type { flex-basis: 78px; width: 78px; }
+}
