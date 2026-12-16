@@ -46,7 +46,7 @@
 <template id="subject-template"><div class="subject-row subject-row-expanded">
  <input class="subject-name" type="text" placeholder="e.g. Data Structures" aria-label="Subject name">
  <input class="subject-credits" type="number" min="0" max="30" step=".5" placeholder="Credits" aria-label="Subject credits">
- <div class="subject-assessment"><div class="component-options"><label><input class="mte-applicable" type="checkbox" checked> MTE applicable</label><label><input class="theory-applicable" type="checkbox" checked> Theory ETE</label><label><input class="practical-applicable" type="checkbox"> Practical ETE</label></div><div class="component-fields"></div><div class="subject-status" aria-live="polite">Enter obtained and maximum marks</div></div>
+ <div class="subject-assessment"><select class="course-type" aria-label="Course type"><option value="theory">Theory</option><option value="theory-practical">Theory + Practical</option><option value="practical">Practical Only</option><option value="legacy">Overall marks / Grade</option></select><div class="component-fields"></div><div class="subject-status" aria-live="polite">Enter assessment marks</div></div>
  <button class="icon-btn delete-subject" aria-label="Remove subject"><i class="fa-solid fa-xmark"></i></button>
 </div></template>
 <script src="script.js"></script>
