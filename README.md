@@ -100,7 +100,6 @@ You can also use a local development server or the Live Server extension in Visu
 
 - **Live Website:** https://lpu-cgpa-calculator-nu.vercel.app/
 - **GitHub Repository:** https://github.com/AbhishekPatel9305/lpu-cgpa-calculator
-- **LPU All Updates (WhatsApp):** https://whatsapp.com/channel/0029VbAg5sKFy72FtpxgY22V
 - **Developer – GitHub:** https://github.com/AbhishekPatel9305
 - **LinkedIn:** https://www.linkedin.com/in/abhishekkumar9305/
 - **Instagram:** https://www.instagram.com/abhishek.patel_45
