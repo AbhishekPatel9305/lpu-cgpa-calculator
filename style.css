@@ -1554,3 +1554,52 @@ html, body { width: 100%; max-width: 100%; overflow-x: clip; }
     height: 40px;
   }
 }
+
+
+/* Final compact hero polish: keep the calculator prominent */
+.hero {
+  padding-top: clamp(14px, 2.2vw, 26px);
+  padding-bottom: clamp(14px, 2vw, 22px);
+  margin-bottom: 12px;
+  gap: clamp(18px, 3vw, 34px);
+  align-items: center;
+}
+.hero .eyebrow { display: none; }
+.hero h1 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  font-size: clamp(2.35rem, 4.6vw, 4rem);
+  line-height: 1.04;
+}
+.hero-copy > p:not(.header-credit) {
+  max-width: 650px;
+  margin: 0;
+  font-size: clamp(.92rem, 1.25vw, 1.04rem);
+  line-height: 1.5;
+}
+.hero-actions { margin-top: 15px; }
+.hero-copy .header-credit { margin-top: 10px; margin-bottom: 0; }
+.hero-panel {
+  min-height: 0;
+  padding: clamp(17px, 2vw, 24px);
+  gap: 10px;
+}
+.hero-panel-top { margin-bottom: 0; }
+.hero-panel p { margin: 4px 0 0; line-height: 1.5; }
+.calculator-wrapper { scroll-margin-top: 100px; }
+@media (max-width: 760px) {
+  .hero {
+    padding-top: 12px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    gap: 13px;
+  }
+  .hero h1 {
+    font-size: clamp(2.15rem, 9vw, 3rem);
+    margin-bottom: 8px;
+  }
+  .hero-copy > p:not(.header-credit) { font-size: .9rem; line-height: 1.45; }
+  .hero-actions { margin-top: 12px; }
+  .hero-panel { padding: 15px; }
+  .hero-panel p { font-size: .82rem; }
+}
