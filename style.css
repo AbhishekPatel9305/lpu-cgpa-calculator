@@ -1603,3 +1603,103 @@ html, body { width: 100%; max-width: 100%; overflow-x: clip; }
   .hero-panel { padding: 15px; }
   .hero-panel p { font-size: .82rem; }
 }
+
+
+/* Mobile navigation and subject-entry refinement */
+.topbar {
+  z-index: 1000;
+  background: #111f34;
+  background-color: #111f34;
+  isolation: isolate;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  scroll-margin-top: 16px;
+}
+#calculator,
+#passing-criteria,
+#reference,
+.reference-section,
+.criteria-section,
+.semester-card {
+  scroll-margin-top: 112px;
+}
+@media (max-width: 700px) {
+  .topbar {
+    top: 0;
+    z-index: 1000;
+    background: #111f34;
+    background-color: #111f34;
+    margin-top: 0;
+    margin-bottom: 18px;
+    padding: 12px 12px 10px;
+    border-color: rgba(145, 174, 207, .24);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .42);
+  }
+  #calculator,
+  #passing-criteria,
+  #reference,
+  .reference-section,
+  .criteria-section,
+  .semester-card {
+    scroll-margin-top: 184px;
+  }
+  .main-container { scroll-padding-top: 184px; }
+  .subject-header-row { display: none; }
+  .subject-row {
+    grid-template-columns: minmax(0, 1fr) 40px;
+    grid-template-areas:
+      "name delete"
+      "credits credits"
+      "marks marks"
+      "status status";
+    gap: 10px;
+    padding: 13px;
+    border-radius: 13px;
+  }
+  .subject-row .col-name,
+  .subject-row .col-credits,
+  .subject-row .col-marks,
+  .subject-row .fail-indicator-container {
+    min-width: 0;
+    width: 100%;
+  }
+  .subject-row .col-name { grid-area: name; }
+  .subject-row .col-credits { grid-area: credits; }
+  .subject-row .col-marks {
+    grid-area: marks;
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 8px;
+    align-items: stretch;
+  }
+  .subject-row .col-marks .toggle-type { width: auto; min-width: 0; }
+  .subject-row .col-marks .marks-input,
+  .subject-row .col-marks .grade-select {
+    width: 100%;
+    min-width: 0;
+    flex: initial;
+  }
+  .subject-row .col-action {
+    grid-area: delete;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .subject-row .fail-indicator-container { grid-area: status; }
+  .subject-row input,
+  .subject-row select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .semester-card,
+  .subjects-list,
+  .subject-row,
+  .input-group { overflow-wrap: anywhere; }
+}
+@media (max-width: 380px) {
+  .topbar { padding-inline: 9px; }
+  .subject-row { padding: 10px; }
+  .subject-row .col-marks { grid-template-columns: 78px minmax(0, 1fr); }
+}
