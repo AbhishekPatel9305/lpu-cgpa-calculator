@@ -1,44 +1,314 @@
-document.addEventListener("DOMContentLoaded",function(){
-"use strict";
-const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>Array.from((r||document).querySelectorAll(s));
-const STORE="lpu-academic-hub-v2",pointsFromMarks=m=>m>=90?10:m>=80?9:m>=70?8:m>=60?7:m>=50?6:m>=45?5:m>=40?4:0;
-let saveTimer;
-const container=$("#semesters"),semesterTpl=$("#semester-template"),subjectTpl=$("#subject-template");
-function field(label,key){return '<label class="component-field"><span>'+label+'</span><div><input class="component-obtained" data-component="'+key+'" type="number" min="0" step=".01" placeholder="Obt." aria-label="'+label+' obtained"><span>/</span><input class="component-max" data-component="'+key+'" type="number" min=".01" step=".01" placeholder="Max" aria-label="'+label+' maximum"></div></label>'}
-function renderFields(row,data){
- const type=$(".course-type",row).value,host=$(".component-fields",row),legacy=type==="legacy";
- if(legacy){host.innerHTML='<div class="evaluation"><select class="entry-mode" aria-label="Entry mode"><option value="marks">Marks</option><option value="grade">Grade</option></select><input class="subject-marks" type="number" min="0" max="100" placeholder="Overall marks (0–100)" aria-label="Overall marks"><select class="subject-grade hidden" aria-label="Grade"><option value="10">O · 10</option><option value="9">A+ · 9</option><option value="8">A · 8</option><option value="7">B+ · 7</option><option value="6">B · 6</option><option value="5">C · 5</option><option value="4">D · 4</option><option value="0">F · 0</option></select></div>'}
- else if(type==="theory")host.innerHTML=field("CA","ca")+field("MTE","mte")+field("Theory ETE","ete");
- else if(type==="theory-practical")host.innerHTML=field("CA","ca")+field("MTE","mte")+field("Theory ETE","ete")+field("Practical ETE","practical");
- else host.innerHTML=field("CA","ca")+field("Practical ETE","practical");
- if(data){if(legacy){$(".entry-mode",host).value=data.mode||"marks";$(".subject-marks",host).value=data.marks??"";$(".subject-grade",host).value=String(data.grade??10);syncLegacy(row)}
- else ["ca","mte","ete","practical"].forEach(k=>{const v=data.components&&data.components[k];if(v){const o=$('.component-obtained[data-component="'+k+'"]',host),m=$('.component-max[data-component="'+k+'"]',host);if(o)o.value=v.obtained??"";if(m)m.value=v.max??""}})}
-}
-function syncLegacy(row){const grade=$(".entry-mode",row).value==="grade";$(".subject-marks",row).classList.toggle("hidden",grade);$(".subject-grade",row).classList.toggle("hidden",!grade)}
-function getComponent(row,key){const o=$('.component-obtained[data-component="'+key+'"]',row),m=$('.component-max[data-component="'+key+'"]',row);if(!o||!m||o.value===""||m.value==="")return null;const obtained=Number(o.value),max=Number(m.value);if(!Number.isFinite(obtained)||!Number.isFinite(max)||max<=0||obtained<0||obtained>max)return {invalid:true};return {obtained,max,pct:obtained/max*100}}
-function evaluate(row){
- const type=$(".course-type",row).value;
- if(type==="legacy"){if($(".entry-mode",row).value==="grade"){const p=Number($(".subject-grade",row).value);return {complete:true,pass:p>0,points:p,percent:null,detail:p>0?"Pass":"F grade"}}
- const raw=$(".subject-marks",row).value;if(raw==="")return {complete:false};const m=Number(raw);if(!Number.isFinite(m)||m<0||m>100)return {complete:false,invalid:true};const p=pointsFromMarks(m);return {complete:true,pass:m>=40,points:p,percent:m,detail:m>=40?"Pass":"Below 40% overall"}}
- const keys=type==="theory"?["ca","mte","ete"]:type==="theory-practical"?["ca","mte","ete","practical"]:["ca","practical"],comps={};
- for(const k of keys){comps[k]=getComponent(row,k);if(!comps[k])return {complete:false,invalid:keys.some(x=>comps[x]&&comps[x].invalid)};if(comps[k].invalid)return {complete:false,invalid:true}}
- let totalObt=0,totalMax=0;keys.forEach(k=>{totalObt+=comps[k].obtained;totalMax+=comps[k].max});const overallPct=totalObt/totalMax*100;
- let pass=true,reason="";
- if(type==="theory"||type==="theory-practical"){const etePass=comps.ete.pct>=30,combinedPass=(comps.mte.obtained+comps.ete.obtained)/(comps.mte.max+comps.ete.max)*100>=30;if(!(etePass||combinedPass)){pass=false;reason="Theory ETE and combined MTE + ETE are both below 30%"}}
- if((type==="theory-practical"||type==="practical")&&comps.practical.pct<30){pass=false;reason="Practical ETE is below 30%"}
- if(overallPct<40){pass=false;reason=reason?reason+"; overall marks are below 40%":"Overall marks are below 40%"}
- return {complete:true,pass,points:pass?pointsFromMarks(overallPct):0,percent:overallPct,detail:pass?"Pass":reason}
-}
-function buildSubject(data){const node=subjectTpl.content.cloneNode(true),row=$(".subject-row",node);$(".subject-name",row).value=data.name||"";$(".subject-credits",row).value=data.credits??"";const oldSaved=data.mode!==undefined||data.marks!==undefined;$(".course-type",row).value=data.courseType||(oldSaved?"legacy":"theory");renderFields(row,data);$(".course-type",row).addEventListener("change",()=>{renderFields(row);refresh()});row.addEventListener("input",refresh);row.addEventListener("change",e=>{if(e.target.classList.contains("entry-mode"))syncLegacy(row);refresh()});$(".delete-subject",row).addEventListener("click",()=>{row.remove();refresh()});return row}
-function addSubject(card,data){$(".subjects",card).appendChild(buildSubject(data||{}));refresh()}
-function addSemester(data){const node=semesterTpl.content.cloneNode(true),card=$(".semester-card",node);$(".delete-semester",card).addEventListener("click",()=>{if($$(".semester-card").length===1&&!confirm("Delete the only semester?"))return;card.remove();refresh()});$(".add-subject",card).addEventListener("click",()=>addSubject(card,{name:"Subject "+($$(".subject-row",card).length+1)}));$(".quick-add",card).addEventListener("click",()=>{const n=Math.min(12,Math.max(1,Number($(".quick-count",card).value)||1));for(let i=0;i<n;i++)addSubject(card,{name:"Subject "+($$(".subject-row",card).length+1)})});container.appendChild(card);(data&&data.subjects?data.subjects:[{name:"Subject 1"}]).forEach(s=>addSubject(card,s));renumber()}
-function renumber(){$$(".semester-card").forEach((card,i)=>{$(".semester-number",card).textContent=i+1;$(".semester-label",card).textContent="SEMESTER "+(i+1)})}
-function calculate(){let totalCredits=0,totalWeighted=0;$$(".semester-card").forEach(card=>{let credits=0,weighted=0;$$(".subject-row",card).forEach(row=>{const c=Number($(".subject-credits",row).value),ev=evaluate(row),status=$(".subject-status",row);if(!ev.complete){status.textContent=ev.invalid?"Check obtained/max marks":"Enter component marks";status.className="subject-status pending";return}status.textContent=(ev.pass?"PASS":"FAIL")+(ev.percent===null?"":" · "+ev.percent.toFixed(1)+"%")+(ev.detail?" · "+ev.detail:"");status.className="subject-status "+(ev.pass?"pass":"fail");if(c>0&&Number.isFinite(c)){credits+=c;weighted+=c*ev.points}});$(".sgpa-value",card).textContent=credits?(weighted/credits).toFixed(2):"—";totalCredits+=credits;totalWeighted+=weighted});return {credits:totalCredits,cgpa:totalCredits?totalWeighted/totalCredits:0}}
-function refresh(){renumber();const r=calculate();$("#result-cgpa").innerHTML=r.cgpa.toFixed(2)+' <small>/ 10.00</small>';$("#result-credits").textContent=r.credits;$("#result-caption").textContent=r.credits?"Your CGPA is calculated from the credits and grade points entered above.":"Add complete subject marks and credits to calculate your CGPA.";scheduleSave()}
-function serialize(){return {semesters:$$(".semester-card").map(card=>({subjects:$$(".subject-row",card).map(row=>{const type=$(".course-type",row).value,legacy=type==="legacy",item={name:$(".subject-name",row).value,credits:$(".subject-credits",row).value,courseType:type};if(legacy){item.mode=$(".entry-mode",row).value;item.marks=$(".subject-marks",row).value;item.grade=$(".subject-grade",row).value}else{item.components={};$$(".component-obtained",row).forEach(o=>{const k=o.dataset.component,m=$('.component-max[data-component="'+k+'"]',row);item.components[k]={obtained:o.value,max:m?m.value:""}})}return item})}))}}
-function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(STORE,JSON.stringify(serialize()))}catch(e){}},250)}
-function load(){try{const raw=localStorage.getItem(STORE);if(!raw)return false;const data=JSON.parse(raw);if(Array.isArray(data.semesters)&&data.semesters.length){data.semesters.forEach(addSemester);return true}}catch(e){console.warn("Could not restore saved calculator data",e)}return false}
-$("#add-semester").addEventListener("click",()=>addSemester());
-$("#reset-all").addEventListener("click",()=>{if(!confirm("Clear all semesters and saved calculator data?"))return;container.innerHTML="";addSemester();refresh()});
-if(!load())addSemester();refresh();
+document.addEventListener("DOMContentLoaded", () => {
+  // State
+  let semesters = [];
+
+  // DOM Elements
+  const semestersContainer = document.getElementById("semesters-container");
+  const addSemesterBtn = document.getElementById("add-semester-btn");
+  const resetBtn = document.getElementById("reset-btn");
+  const finalCgpaEl = document.getElementById("final-cgpa");
+  const finalCreditsEl = document.getElementById("final-credits");
+
+  // Templates
+  const semesterTemplate = document.getElementById("semester-template");
+  const subjectRowTemplate = document.getElementById("subject-row-template");
+
+  // Grade to Points Map
+  const gradeMap = {
+    O: 10,
+    o: 10,
+    "A+": 9,
+    "a+": 9,
+    A: 8,
+    a: 8,
+    "B+": 7,
+    "b+": 7,
+    B: 6,
+    b: 6,
+    C: 5,
+    c: 5,
+    D: 4,
+    d: 4,
+    F: 0,
+    f: 0,
+  };
+
+  // Helper functions
+  function getPointsFromMarks(marks) {
+    if (marks >= 90) return 10;
+    if (marks >= 80) return 9;
+    if (marks >= 70) return 8;
+    if (marks >= 60) return 7;
+    if (marks >= 50) return 6;
+    if (marks >= 45) return 5;
+    if (marks >= 40) return 4;
+    return 0; // F
+  }
+
+  // Initialize with one semester
+  addSemester();
+
+  // Event Listeners
+  addSemesterBtn.addEventListener("click", addSemester);
+  resetBtn.addEventListener("click", () => {
+    if (confirm("Are you sure you want to reset everything?")) {
+      semestersContainer.innerHTML = "";
+      semesters = [];
+      addSemester();
+      updateOverallResults();
+    }
+  });
+
+  function addSemester() {
+    const semesterId = Date.now();
+    const semesterIndex = semestersContainer.children.length + 1;
+
+    // Clone Template
+    const clone = semesterTemplate.content.cloneNode(true);
+    const semesterEl = clone.querySelector(".semester-card");
+    semesterEl.dataset.id = semesterId;
+
+    // Update Semester Number
+    semesterEl.querySelector(".semester-number").textContent = semesterIndex;
+
+    // Add Subject Button Handler (Single)
+    const addSubjectBtn = semesterEl.querySelector(".add-subject-btn");
+    const subjectsList = semesterEl.querySelector(".subjects-list");
+    addSubjectBtn.addEventListener("click", () =>
+      addSubject(subjectsList, semesterEl)
+    );
+
+    // Quick Add Handler
+    const quickAddBtn = semesterEl.querySelector(".quick-add-btn");
+    const quickAddInput = semesterEl.querySelector(".quick-add-count");
+
+    quickAddBtn.addEventListener("click", () => {
+      const count = parseInt(quickAddInput.value) || 1;
+      for (let i = 0; i < count; i++) {
+        addSubject(subjectsList, semesterEl);
+      }
+    });
+
+    // Delete Semester Handler
+    const deleteSemBtn = semesterEl.querySelector(".delete-semester");
+    deleteSemBtn.addEventListener("click", () => {
+      semesterEl.remove();
+      renumberSemesters();
+      updateOverallResults();
+    });
+
+    // Add initial subject
+    addSubject(subjectsList, semesterEl);
+
+    semestersContainer.appendChild(semesterEl);
+  }
+
+  function addSubject(listEl, semesterEl) {
+    const clone = subjectRowTemplate.content.cloneNode(true);
+    const row = clone.querySelector(".subject-row");
+
+    // Auto-generate name based on count
+    const currentCount = listEl.querySelectorAll(".subject-row").length + 1;
+
+    // Inputs
+    const nameInput = row.querySelector(".subject-name");
+    const creditInput = row.querySelector(".credit-input");
+    const marksInput = row.querySelector(".marks-input");
+    const gradeSelect = row.querySelector(".grade-select");
+    const typeSelector = row.querySelector(".input-type-selector");
+    const deleteBtn = row.querySelector(".delete-subject");
+
+    // Set default name
+    nameInput.value = `Subject ${currentCount}`;
+
+    // Toggle Marks/Grade
+    typeSelector.addEventListener("change", (e) => {
+      if (e.target.value === "grade") {
+        marksInput.classList.add("hidden");
+        gradeSelect.classList.remove("hidden");
+        marksInput.value = ""; // clear marks
+      } else {
+        marksInput.classList.remove("hidden");
+        gradeSelect.classList.add("hidden");
+        gradeSelect.value = "10"; // reset default
+      }
+      calculateSemester(semesterEl);
+    });
+
+    // Live Calculations
+    [creditInput, marksInput, gradeSelect].forEach((input) => {
+      input.addEventListener("input", () => calculateSemester(semesterEl));
+    });
+
+    // Delete Subject
+    deleteBtn.addEventListener("click", () => {
+      // Allow deleting even the last one if they want to clear it?
+      // We'll allow deleting all subjects to let users clear the slate if they used quick add wrongly
+      if (listEl.querySelectorAll(".subject-row").length > 0) {
+        row.remove();
+        calculateSemester(semesterEl);
+      }
+    });
+
+    listEl.appendChild(row);
+
+    // Auto-focus credit input (better UX)
+    // Check if this was a user interaction vs initial load?
+    // Simple heuristic: if element is in document, focus it.
+    creditInput.focus();
+  }
+
+  function renumberSemesters() {
+    const semesterCards = document.querySelectorAll(".semester-card");
+    semesterCards.forEach((card, index) => {
+      card.querySelector(".semester-number").textContent = index + 1;
+    });
+  }
+
+  function calculateSemester(semesterEl) {
+    const subjects = semesterEl.querySelectorAll(".subject-row");
+    let totalCredits = 0;
+    let totalPoints = 0;
+
+    // Projected totals (for 4-credit subject variation)
+    let projectedTotalPoints = 0;
+
+    subjects.forEach((row) => {
+      const credits = parseFloat(row.querySelector(".credit-input").value) || 0;
+      const type = row.querySelector(".input-type-selector").value;
+      let points = 0;
+      let projectedPoints = 0;
+      let isFail = false;
+
+      if (type === "marks") {
+        const marksVal = row.querySelector(".marks-input").value;
+        if (marksVal !== "") {
+          const marks = parseFloat(marksVal);
+          points = getPointsFromMarks(marks); // Standard
+
+          // Fail Check
+          if (marks < 40) isFail = true;
+
+          // Projected Logic for 4-Credit Subjects (Boosted / Relative Grading)
+          if (credits === 4) {
+            if (marks < 40) projectedPoints = 0;
+            else if (marks >= 87) projectedPoints = 10; // Boosted O
+            else if (marks >= 77) projectedPoints = 9; // Boosted A+
+            else if (marks >= 67) projectedPoints = 8; // Boosted A
+            else if (marks >= 57) projectedPoints = 7; // Boosted B+
+            else if (marks >= 47) projectedPoints = 6; // Boosted B
+            else if (marks >= 40) projectedPoints = 5; // Boosted C (Optimistic)
+          } else {
+            projectedPoints = points;
+          }
+        }
+      } else {
+        points = parseFloat(row.querySelector(".grade-select").value);
+        projectedPoints = points;
+        if (points === 0) isFail = true;
+      }
+
+      // Update UI for Fail
+      const failIndicator = row.querySelector(".fail-indicator");
+      if (isFail) {
+        row.classList.add("is-fail");
+        if (failIndicator) failIndicator.textContent = "FAIL (F)";
+      } else {
+        row.classList.remove("is-fail");
+        if (failIndicator) failIndicator.textContent = "";
+      }
+
+      // Calculation
+      if (credits > 0) {
+        totalCredits += credits;
+        totalPoints += points * credits;
+        projectedTotalPoints += projectedPoints * credits;
+      }
+    });
+
+    const sgpa =
+      totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : "0.00";
+    semesterEl.querySelector(".sgpa-value").textContent = sgpa;
+    semesterEl.dataset.credits = totalCredits;
+    semesterEl.dataset.points = totalPoints;
+    semesterEl.dataset.projectedPoints = projectedTotalPoints;
+
+    updateOverallResults();
+  }
+
+  function updateOverallResults() {
+    let grandTotalCredits = 0;
+    let grandTotalPoints = 0;
+    let grandProjectedPoints = 0;
+
+    document.querySelectorAll(".semester-card").forEach((card) => {
+      grandTotalCredits += parseFloat(card.dataset.credits || 0);
+      grandTotalPoints += parseFloat(card.dataset.points || 0);
+      grandProjectedPoints += parseFloat(card.dataset.projectedPoints || 0);
+    });
+
+    const cgpa =
+      grandTotalCredits > 0
+        ? (grandTotalPoints / grandTotalCredits).toFixed(2)
+        : "0.00";
+    const projectedCgpa =
+      grandTotalCredits > 0
+        ? (grandProjectedPoints / grandTotalCredits).toFixed(2)
+        : "0.00";
+
+    finalCgpaEl.textContent = cgpa;
+    finalCreditsEl.textContent = grandTotalCredits;
+
+    // Show projected if different
+    const projectedEl = document.getElementById("projected-cgpa-row");
+    const projectedValueEl = document.getElementById("projected-cgpa");
+
+    if (
+      grandTotalCredits > 0 &&
+      Math.abs(parseFloat(cgpa) - parseFloat(projectedCgpa)) > 0.009
+    ) {
+      projectedEl.classList.remove("hidden");
+      projectedValueEl.textContent = projectedCgpa;
+    } else {
+      projectedEl.classList.add("hidden");
+    }
+
+    // Animation attempt for the number
+    animateValue(
+      finalCgpaEl,
+      parseFloat(finalCgpaEl.textContent),
+      parseFloat(cgpa),
+      500
+    );
+  }
+
+  // Simple number animation
+  function animateValue(obj, start, end, duration) {
+    let startTimestamp = null;
+    const step = (timestamp) => {
+      if (!startTimestamp) startTimestamp = timestamp;
+      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+      obj.innerHTML = (progress * (end - start) + start).toFixed(2);
+      if (progress < 1) {
+        window.requestAnimationFrame(step);
+      } else {
+        // Animation Complete
+        if (end > 8.5) {
+          triggerConfetti();
+        }
+      }
+    };
+    window.requestAnimationFrame(step);
+  }
+
+  function triggerConfetti() {
+    // Trigger generic confetti
+    if (typeof confetti !== "undefined") {
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 },
+      });
+    }
+  }
 });
