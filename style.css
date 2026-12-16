@@ -257,3 +257,80 @@ body{background:radial-gradient(ellipse at 8% 8%,rgba(107,119,255,.075),transpar
  .result-number{font-size:37px}
 }
 @media(hover:none){.semester-card:hover{transform:none}}
+
+
+/* PREMIUM DARK — NAVY + CYAN */
+:root{
+ color-scheme:dark;
+ --ink:#edf5ff;--ink-2:#c3d2e4;--muted:#91a5bc;--muted-2:#71869e;
+ --navy:#071426;--navy-2:#0c2038;--blue:#31c7ed;--blue-soft:#102c43;
+ --teal:#31d6c1;--teal-soft:#0d302f;--gold:#e5bd72;--gold-soft:#332a19;
+ --line:#1b3048;--line-strong:#29415c;--paper:#0d1d32;--canvas:#071426;
+ --red:#ff7185;--red-soft:#351c2a;--shadow:0 12px 36px rgba(0,0,0,.22);
+}
+html{color-scheme:dark}
+body{background:radial-gradient(ellipse at 8% 5%,rgba(31,144,190,.13),transparent 29%),radial-gradient(ellipse at 95% 30%,rgba(27,211,194,.07),transparent 25%),#071426;color:var(--ink)}
+.follow-strip{background:#030d1b;color:#d6e9f7;border-bottom:1px solid #17334c}
+.follow-inner span{color:#9bb4ca}.follow-inner span i{color:#37d6b5}.follow-inner a{color:#54d9f4}.follow-inner a:hover{color:#a5efff}
+.site-header{background:rgba(8,24,43,.94);border-bottom:1px solid #1b344d;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.brand{color:#f0f7ff}.brand-mark{background:linear-gradient(145deg,#13b8df,#08799f);color:#041522;box-shadow:0 0 22px rgba(49,199,237,.2)}
+.brand-copy b,.footer-brand b{color:#45d4f1}.brand-copy small{color:#7f9ab2}
+.independent-note{color:#91a8bf}.independent-note i{color:#36d5b8}.grading-link{color:#52d6f2}
+.hero{background:linear-gradient(115deg,#08182b 0%,#0b2945 58%,#0b3d52 100%);border:1px solid #1b4961;box-shadow:0 22px 60px rgba(0,0,0,.28)}
+.hero:before{border-color:rgba(75,218,245,.13);box-shadow:0 0 0 48px rgba(75,218,245,.035),0 0 0 96px rgba(75,218,245,.022),0 0 0 145px rgba(75,218,245,.015)}
+.hero:after{background:rgba(21,197,185,.15)}
+.hero-eyebrow{color:#9bc8dc}.hero-eyebrow span{background:#48e0c5;box-shadow:0 0 0 5px rgba(72,224,197,.13)}
+.hero h1{color:#f3f8ff}.hero h1 em{color:#4ed9f5}
+.hero-main>p{color:#b2c7d9}.hero-meta{color:#9db5ca}.hero-meta i{color:#4edbc4}
+.hero-aside{border-color:rgba(79,207,235,.22);background:linear-gradient(145deg,rgba(33,135,165,.2),rgba(255,255,255,.035));box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.aside-label{color:#82b9ce}.aside-value{color:#b7ccdc}.aside-value strong{color:#58dcf4}.hero-aside>p{color:#a9bfd1}.aside-rule{background:rgba(113,192,214,.2)}.aside-foot{color:#c7dbe8}.aside-foot i{color:#49d9c4}
+.calculator-section,.criteria-section{background:#0b1b2f;border-color:#1c344c;box-shadow:0 12px 38px rgba(0,0,0,.2)}
+.section-eyebrow{color:#42d2ed}.section-heading h2,.criteria-heading h2{color:#f0f6ff}.section-heading p,.criteria-heading p{color:#91a7bd}
+.btn-secondary{background:linear-gradient(120deg,#12a9d0,#16c5d0);color:#031725;box-shadow:0 5px 18px rgba(27,190,220,.16)}
+.btn-secondary:hover{background:linear-gradient(120deg,#20c3e8,#32d9d7);box-shadow:0 8px 22px rgba(27,190,220,.24)}
+.btn-reset{background:#10243a;border-color:#29425b;color:#b7c9da}.btn-reset:hover{background:#172c43;border-color:#3b617d;color:#ff9bab}
+.semester-card{background:#0e2035;border-color:#203a54;box-shadow:0 3px 12px rgba(0,0,0,.13)}
+.semester-card:hover{border-color:#28718b;box-shadow:0 8px 26px rgba(0,0,0,.22)}
+.semester-label{color:#43d2ed}.semester-head h3{color:#eef6ff}
+.sgpa-pill{border-color:#1d5b5a;background:#0d3436;color:#53e0ca}
+.icon-btn{background:#10243a;border-color:#294158;color:#8da5bb}.icon-btn:hover{background:#321d2b;border-color:#77404c;color:#ff8295}
+.subject-table-head{color:#7892aa}.subject-row{border-top-color:#1c344b}
+.subject-row input,.subject-row select{background:#091a2d;border-color:#294159;color:#eaf4ff}
+.subject-row input::placeholder{color:#647d94}
+.subject-row input:focus,.subject-row select:focus{border-color:#34c9e9;box-shadow:0 0 0 3px rgba(49,199,237,.12)}
+.component-field{color:#9bb0c5}.component-field span{color:#688198}
+.subject-status{color:#7f96ac}.subject-status.pass{color:#4ee0bf}.subject-status.fail{color:#ff8295}.subject-status.pending{color:#e5bd72}
+.semester-foot{border-top-color:#1c344b}
+.btn-add-subject{background:#102c40;border-color:#24516a;color:#54d9ed}.btn-add-subject:hover{background:#143b50;border-color:#347b91}
+.quick-add-controls{color:#8ca2b8}.quick-count{background:#091a2d;border-color:#294159;color:#edf6ff}
+.btn-quick{background:#10243a;border-color:#294159;color:#c6d7e6}.btn-quick:hover{background:#17324a;border-color:#3b617d}
+.result-panel{background:linear-gradient(112deg,#08182b 0%,#0c2d49 62%,#0b4557 100%);border-color:#1d4b62;box-shadow:0 15px 36px rgba(0,0,0,.24)}
+.result-panel:before{background:linear-gradient(180deg,#4ce3c6,#42d5f4)}
+.result-label{color:#a3bed1}.result-dot{background:#4ee2c8;box-shadow:0 0 0 4px rgba(78,226,200,.12)}
+.result-number{color:#f5fbff;text-shadow:0 0 24px rgba(58,208,239,.16)}.result-number small{color:#8da9c0}.result-main p{color:#94acc1}
+.result-divider{background:#29475e}.result-credit span{color:#91a9be}.result-credit strong{color:#52d8ef}
+.calculator-note{color:#8198ad}.calculator-note i{color:#4ac9e5}.calculator-note a{color:#4ed5ef}
+.criteria-tag{background:#102b40;border-color:#245068;color:#9fc4d7}.criteria-tag i{color:#48d5e9}
+.criteria-list{border-top-color:#20364d}.criteria-item{border-bottom-color:#20364d}
+.criteria-item summary:hover{background:#10243a}
+.criteria-index{background:#102b40;border-color:#24465f;color:#79b9d1}
+.criteria-summary b{color:#e5f0fa}.criteria-summary small{color:#829bb1}
+.criteria-chevron{background:#0d2034;border-color:#29445c;color:#8da9bf}
+.criteria-item[open] summary{background:#0e293b}
+.criteria-item[open] .criteria-index,.criteria-item[open] .criteria-chevron{background:#103b47;border-color:#216b77;color:#50d8e8}
+.criteria-content{color:#a5b8ca}.criteria-content strong{color:#e0edf7}.criteria-content em{color:#4ed9ef}
+.criteria-footnote{background:#102d3b;border-left-color:#35cbbd;color:#a6d6d1}
+.criteria-disclaimer{color:#8199af}.criteria-disclaimer i{color:#4bcde7}
+.site-footer{color:#8299ae}.footer-brand{color:#e6f0fa}.footer-brand .brand-mark{background:linear-gradient(145deg,#13b8df,#08799f);color:#041522}
+.site-footer p strong{color:#4dd7c9}.footer-links a{color:#51d6ee}.site-footer>small{color:#71869b}
+@media(max-width:620px){
+ .hero{background:linear-gradient(145deg,#08182b 0%,#0c2945 60%,#0b4052 100%)}
+}
+@media print{
+ body{background:#fff!important;color:#111!important}
+ .calculator-section,.criteria-section,.semester-card{background:#fff!important;border-color:#ddd!important;color:#111!important}
+ .semester-head h3,.criteria-summary b,.criteria-content strong{color:#111!important}
+ .subject-row input,.subject-row select{background:#fff!important;color:#111!important}
+ .result-panel{background:#eaf2f7!important;color:#111!important}
+ .result-number,.result-credit strong{color:#123!important}
+}
