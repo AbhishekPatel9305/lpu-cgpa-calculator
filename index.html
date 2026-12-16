@@ -1,413 +1,58 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LPU CGPA Calculator | Premium Grade Tracker</title>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <!-- CSS -->
-    <link rel="stylesheet" href="style.css" />
-    <!-- Font Awesome for Icons -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
-  </head>
-  <body>
-    <div class="background-globes">
-      <div class="globe globe-1"></div>
-      <div class="globe globe-2"></div>
-      <div class="globe globe-3"></div>
-    </div>
-
-    <div class="main-container" id="top">
-      <nav class="topbar" aria-label="Profile links">
-        <a class="brand-mark" href="#top" aria-label="LPU CGPA Calculator">
-          <span>LPU</span> CGPA
-        </a>
-        <div class="nav-actions">
-          <a href="#calculator" class="nav-link">Calculator</a>
-          <a href="#reference" class="nav-link">Grades</a>
-        </div>
-        <div class="top-social-links">
-          <a
-            href="https://github.com/AbhishekPatel9305"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="GitHub"
-            aria-label="GitHub profile"
-            ><i class="fab fa-github"></i><span>GitHub</span
-          ></a>
-          <a
-            href="https://www.linkedin.com/in/abhishekkumar9305/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="LinkedIn"
-            aria-label="LinkedIn profile"
-            ><i class="fab fa-linkedin"></i><span>LinkedIn</span
-          ></a>
-          <a
-            href="https://www.instagram.com/abhishek.patel_45"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Instagram"
-            aria-label="Instagram profile"
-            ><i class="fab fa-instagram"></i><span>Instagram</span
-          ></a>
-        </div>
-      </nav>
-
-      <header class="hero">
-        <div class="hero-copy">
-          <span class="eyebrow">Academic performance tracker</span>
-          <h1>LPU <span class="highlight">CGPA</span> Calculator</h1>
-          <p>
-            Calculate semester grades, credits, and overall CGPA with a clean
-            professional dashboard made for LPU students.
-          </p>
-          <div class="hero-actions">
-            <a href="#calculator" class="btn btn-primary">
-              <i class="fas fa-calculator"></i> Start Calculating
-            </a>
-            <a
-              href="https://whatsapp.com/channel/0029VbAg5sKFy72FtpxgY22V"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-secondary"
-            >
-              <i class="fab fa-whatsapp"></i> WhatsApp Updates
-            </a>
-          </div>
-          <p class="header-credit">
-            Made by <span class="highlight-name">LPU ALL UPDATES Team</span>
-          </p>
-        </div>
-        <div class="hero-panel glass-panel">
-          <div class="hero-panel-top">
-            <span>Live summary</span>
-            <i class="fas fa-chart-line"></i>
-          </div>
-          <div class="hero-score">10.00</div>
-          <p>Plan your marks, credits, SGPA, and CGPA in one focused workspace.</p>
-        </div>
-      </header>
-
-      <section class="stats-strip" aria-label="Highlights">
-        <div class="stat-card">
-          <i class="fas fa-users"></i>
-          <div>
-            <strong>15000+</strong>
-            <span>Student community</span>
-          </div>
-        </div>
-        <div class="stat-card">
-          <i class="fas fa-table"></i>
-          <div>
-            <strong>LPU</strong>
-            <span>Grade reference</span>
-          </div>
-        </div>
-        <div class="stat-card">
-          <i class="fas fa-bolt"></i>
-          <div>
-            <strong>Instant</strong>
-            <span>CGPA calculation</span>
-          </div>
-        </div>
-      </section>
-
-      <div class="community-banner glass-panel">
-        <h2>
-          <i class="fab fa-whatsapp"></i> Join Our Student Community of 15000+
-          students!
-        </h2>
-        <p>
-          Get exclusive updates, study materials, and connect with fellow LPU
-          students.
-        </p>
-        <a
-          href="https://whatsapp.com/channel/0029VbAg5sKFy72FtpxgY22V"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn-whatsapp-large"
-        >
-          <i class="fab fa-whatsapp"></i> Join WhatsApp Channel Now
-        </a>
-      </div>
-
-      <section class="calculator-wrapper" id="calculator">
-        <div class="section-heading">
-          <div>
-            <span class="section-kicker">Workspace</span>
-            <h2>CGPA Calculator</h2>
-          </div>
-          <p>Add semesters, enter credits and marks, and track the result instantly.</p>
-        </div>
-
-        <!-- Controls -->
-        <div class="controls">
-          <button id="add-semester-btn" class="btn btn-secondary">
-            <i class="fas fa-plus-circle"></i> Add Semester
-          </button>
-          <button id="reset-btn" class="btn btn-danger">
-            <i class="fas fa-trash-alt"></i> Reset All
-          </button>
-        </div>
-
-        <!-- Semesters Container -->
-        <div id="semesters-container">
-          <!-- Semester 1 will be added by default via JS -->
-        </div>
-
-        <!-- Overall Result -->
-        <div class="overall-result-card glass-panel">
-          <div class="result-column">
-            <div class="result-item">
-              <span class="label">Overall CGPA (Min)</span>
-              <span class="value" id="final-cgpa">0.00</span>
-            </div>
-            <div class="result-item hidden" id="projected-cgpa-row">
-              <span class="label">Expected CGPA</span>
-              <span class="value sub-value" id="projected-cgpa">0.00</span>
-            </div>
-          </div>
-          <div class="divider-vertical huge"></div>
-          <div class="result-item">
-            <span class="label">Total Credits</span>
-            <span class="value" id="final-credits">0</span>
-          </div>
-        </div>
-
-        <div class="disclaimer-box">
-          <i class="fas fa-exclamation-triangle"></i>
-          <p>
-            <strong>Note:</strong> This is the minimum CGPA calculated based on
-            standard LPU tables. Your actual CGPA is most likely to increase due
-            to <strong>Relative Grading</strong>. Passing criteria is 40 Marks.
-          </p>
-        </div>
-      </section>
-
-      <!-- Reference Table -->
-      <div class="reference-section glass-panel" id="reference">
-        <div class="section-heading compact">
-          <div>
-            <span class="section-kicker">Reference</span>
-            <h2><i class="fas fa-info-circle"></i> Grade Point Table</h2>
-          </div>
-        </div>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>Marks Range</th>
-                <th>Grade</th>
-                <th>Points</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>90 - 100</td>
-                <td>O</td>
-                <td>10</td>
-              </tr>
-              <tr>
-                <td>80 - 89</td>
-                <td>A+</td>
-                <td>9</td>
-              </tr>
-              <tr>
-                <td>70 - 79</td>
-                <td>A</td>
-                <td>8</td>
-              </tr>
-              <tr>
-                <td>60 - 69</td>
-                <td>B+</td>
-                <td>7</td>
-              </tr>
-              <tr>
-                <td>50 - 59</td>
-                <td>B</td>
-                <td>6</td>
-              </tr>
-              <tr>
-                <td>45 - 49</td>
-                <td>C</td>
-                <td>5</td>
-              </tr>
-              <tr>
-                <td>40 - 44</td>
-                <td>D</td>
-                <td>4</td>
-              </tr>
-              <tr>
-                <td>Below 40</td>
-                <td>F</td>
-                <td>0</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <footer class="main-footer">
-        <div class="footer-content">
-          <div class="footer-links">
-            <a
-              href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="footer-link"
-              ><i class="fas fa-book"></i> Grading System Info</a
-            >
-            <a
-              href="https://whatsapp.com/channel/0029VbAg5sKFy72FtpxgY22V"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="footer-link whatsapp"
-              ><i class="fab fa-whatsapp"></i> Join WhatsApp Group</a
-            >
-          </div>
-
-          <p class="credits">
-            Made by <span class="author-name">LPU ALL UPDATES Team</span>
-          </p>
-
-          <div class="social-icons">
-            <a
-              href="https://github.com/AbhishekPatel9305"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="GitHub"
-              ><i class="fab fa-github"></i
-            ></a>
-            <a
-              href="https://www.linkedin.com/in/abhishekkumar9305/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="LinkedIn"
-              ><i class="fab fa-linkedin"></i
-            ></a>
-            <a
-              href="https://www.instagram.com/abhishek.patel_45"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Instagram"
-              ><i class="fab fa-instagram"></i
-            ></a>
-          </div>
-
-          <p class="copyright">Designed for LPU Students</p>
-        </div>
-      </footer>
-    </div>
-
-    <!-- Templates for JS to clone -->
-    <template id="semester-template">
-      <div class="semester-card glass-panel fade-in">
-        <div class="semester-header">
-          <h2>Semester <span class="semester-number">1</span></h2>
-          <div class="semester-actions">
-            <span class="semester-sgpa"
-              >SGPA / TGPA: <strong class="sgpa-value">0.00</strong></span
-            >
-            <button class="btn-icon delete-semester" title="Delete Semester">
-              <i class="fas fa-times"></i>
-            </button>
-          </div>
-        </div>
-
-        <div class="subjects-list">
-          <div class="subject-header-row">
-            <div class="col-name">Subject Name</div>
-            <div class="col-credits">Credits</div>
-            <div class="col-marks">Marks / Grade</div>
-            <div class="col-action"></div>
-          </div>
-          <!-- Subjects will go here -->
-        </div>
-
-        <div class="quick-add-toolbar">
-          <input
-            type="number"
-            class="quick-add-count"
-            value="1"
-            min="1"
-            max="10"
-          />
-          <button class="btn btn-sm btn-secondary quick-add-btn">
-            Add Subjects
-          </button>
-          <div class="divider-vertical"></div>
-          <button class="btn btn-sm btn-primary add-subject-btn">
-            <i class="fas fa-plus"></i> Add One
-          </button>
-        </div>
-      </div>
-    </template>
-
-    <template id="subject-row-template">
-      <div class="subject-row slide-in">
-        <div class="input-group col-name">
-          <input type="text" placeholder="e.g. CAP 101" class="subject-name" />
-        </div>
-        <div class="input-group col-credits">
-          <input
-            type="number"
-            min="1"
-            max="10"
-            placeholder="Credits"
-            class="credit-input"
-          />
-        </div>
-        <div class="input-group col-marks">
-          <div class="toggle-type">
-            <select class="input-type-selector">
-              <option value="marks">Marks</option>
-              <option value="grade">Grade</option>
-            </select>
-          </div>
-          <input
-            type="number"
-            min="0"
-            max="100"
-            placeholder="0-100"
-            class="marks-input"
-          />
-          <select class="grade-select hidden">
-            <option value="10">O (90-100)</option>
-            <option value="9">A+ (80-89)</option>
-            <option value="8">A (70-79)</option>
-            <option value="7">B+ (60-69)</option>
-            <option value="6">B (50-59)</option>
-            <option value="5">C (45-49)</option>
-            <option value="4">D (40-44)</option>
-            <option value="0">F (<40)</option>
-          </select>
-        </div>
-        <div class="col-action">
-          <button class="btn-icon delete-subject">
-            <i class="fas fa-trash"></i>
-          </button>
-        </div>
-        <div class="fail-indicator-container">
-          <span class="fail-indicator"></span>
-        </div>
-      </div>
-    </template>
-
-    <!-- Confetti Canvas -->
-    <canvas id="confetti-canvas"></canvas>
-
-    <!-- Confetti Library -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <script src="script.js"></script>
-  </body>
-</html>
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220"><meta name="description" content="Free LPU CGPA calculator, SGPA tracker, CGPA predictor, attendance and marks tools for Lovely Professional University students.">
+<title>LPU Academic Hub | CGPA Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<header class="topbar">
+ <a class="brand" href="#home"><span class="brand-icon">L</span><span>LPU <b>ACADEMIC HUB</b><small>BY LPU ALL UPDATES</small></span></a>
+ <nav><a href="#calculator">Calculator</a><a href="#tools">Student tools</a><a href="#grades">Grade guide</a></nav>
+ <div class="top-actions"><span class="save-status" id="save-status"><i class="fa-solid fa-cloud-check"></i> Saved locally</span><button class="icon-btn" id="theme-toggle" aria-label="Toggle theme"><i class="fa-solid fa-sun"></i></button></div>
+</header>
+<main id="home" class="shell">
+<section class="hero">
+ <div class="hero-copy"><span class="eyebrow"><i class="fa-solid fa-sparkles"></i> YOUR ACADEMIC COMMAND CENTRE</span>
+ <h1>Make every semester <span>count.</span></h1><p>Calculate your grades, understand your progress and plan your next academic milestone — all in one place.</p>
+ <div class="hero-buttons"><a class="btn btn-primary" href="#calculator"><i class="fa-solid fa-calculator"></i> Open calculator</a><button class="btn btn-quiet" id="export-pdf"><i class="fa-regular fa-file-pdf"></i> Export report</button></div>
+ <div class="trust-line"><i class="fa-solid fa-shield-halved"></i> Your entries stay in this browser · No account required</div></div>
+ <aside class="hero-card"><div class="hero-card-head"><span>ACADEMIC SNAPSHOT</span><i class="fa-solid fa-chart-line"></i></div><div class="hero-gpa" id="hero-cgpa">0.00</div><div class="hero-gpa-caption">Your calculated CGPA</div><div class="hero-card-foot"><span><b id="hero-semesters">0</b> semesters</span><span><b id="hero-credits">0</b> credits</span></div><div class="hero-progress"><span id="hero-progress"></span></div></aside>
+</section>
+<section class="metric-grid" aria-label="Academic summary">
+ <article class="metric-card"><span class="metric-icon violet"><i class="fa-solid fa-award"></i></span><div><small>Overall CGPA</small><strong id="metric-cgpa">0.00</strong><em>Out of 10.00</em></div></article>
+ <article class="metric-card"><span class="metric-icon blue"><i class="fa-solid fa-book-open"></i></span><div><small>Total credits</small><strong id="metric-credits">0</strong><em>Across all semesters</em></div></article>
+ <article class="metric-card"><span class="metric-icon green"><i class="fa-solid fa-layer-group"></i></span><div><small>Semesters added</small><strong id="metric-semesters">0</strong><em>Your academic journey</em></div></article>
+ <article class="metric-card"><span class="metric-icon amber"><i class="fa-solid fa-chart-simple"></i></span><div><small>Latest SGPA</small><strong id="metric-latest">—</strong><em>Most recent semester</em></div></article>
+</section>
+<section class="section-block" id="calculator">
+ <div class="section-title"><div><span class="kicker">ACADEMIC WORKSPACE</span><h2>CGPA calculator</h2><p>Add subjects semester by semester. Your results update as you type.</p></div><div class="section-actions"><button class="btn btn-outline" id="add-semester"><i class="fa-solid fa-plus"></i> Add semester</button><button class="btn btn-danger-soft" id="reset-all"><i class="fa-solid fa-rotate-left"></i> Reset</button></div></div>
+ <div id="semesters" class="semester-stack"></div>
+ <div class="result-banner"><div><span class="kicker">CUMULATIVE PERFORMANCE</span><h3 id="result-cgpa">0.00 <small>/ 10</small></h3><p id="result-caption">Add your subjects to calculate your CGPA.</p></div><div class="result-side"><span>Total credits</span><b id="result-credits">0</b></div></div>
+ <p class="notice"><i class="fa-solid fa-circle-info"></i><span><b>Grade estimate:</b> This calculator uses the grade-point table shown below. LPU may apply relative grading and course-specific rules, so treat this as an estimate and confirm your official result in UMS.</span></p>
+</section>
+<section class="section-block" id="analytics"><div class="section-title"><div><span class="kicker">SEE THE BIG PICTURE</span><h2>Performance analytics</h2><p>Track how your semester performance changes over time.</p></div></div>
+ <div class="analytics-card"><div class="analytics-head"><div><b>SGPA by semester</b><small>Your semester-wise trend</small></div><span class="chart-legend"><i></i> SGPA</span></div><div id="performance-chart" class="chart-area"><div class="empty-state">Add semester results to see your performance chart.</div></div></div>
+</section>
+<section class="section-block" id="tools"><div class="section-title"><div><span class="kicker">QUICK CALCULATORS</span><h2>Student tools</h2><p>Useful planning tools for everyday academic decisions.</p></div></div>
+ <div class="tools-grid">
+  <article class="tool-card"><div class="tool-heading"><span class="tool-icon violet"><i class="fa-solid fa-bullseye"></i></span><div><h3>CGPA predictor</h3><p>Find the SGPA needed to reach your target.</p></div></div><div class="field-grid"><label>Current CGPA<input id="pred-current" type="number" min="0" max="10" step=".01" placeholder="e.g. 7.50"></label><label>Completed credits<input id="pred-completed" type="number" min="0" step="1" placeholder="e.g. 100"></label><label>Next semester credits<input id="pred-next" type="number" min="1" step="1" placeholder="e.g. 20"></label><label>Target CGPA<input id="pred-target" type="number" min="0" max="10" step=".01" placeholder="e.g. 8.00"></label></div><button class="btn btn-primary btn-full" id="predict-btn">Calculate required SGPA</button><div class="tool-result" id="predict-result" aria-live="polite">Enter your details to see the required SGPA.</div></article>
+  <article class="tool-card"><div class="tool-heading"><span class="tool-icon green"><i class="fa-solid fa-calendar-check"></i></span><div><h3>Attendance calculator</h3><p>Check your attendance and plan future classes.</p></div></div><div class="field-grid"><label>Classes attended<input id="attended" type="number" min="0" placeholder="e.g. 32"></label><label>Total classes held<input id="held" type="number" min="0" placeholder="e.g. 40"></label><label>Target attendance (%)<input id="att-target" type="number" min="1" max="100" value="75"></label></div><button class="btn btn-primary btn-full" id="attendance-btn">Calculate attendance</button><div class="tool-result" id="attendance-result" aria-live="polite">Enter your class count to calculate attendance.</div></article>
+  <article class="tool-card"><div class="tool-heading"><span class="tool-icon amber"><i class="fa-solid fa-square-root-variable"></i></span><div><h3>Marks calculator</h3><p>Calculate weighted marks from assessment components.</p></div></div><div class="field-grid"><label>Internal marks obtained<input id="internal-obt" type="number" min="0" placeholder="e.g. 32"></label><label>Internal maximum<input id="internal-max" type="number" min="1" placeholder="e.g. 40"></label><label>External marks obtained<input id="external-obt" type="number" min="0" placeholder="e.g. 45"></label><label>External maximum<input id="external-max" type="number" min="1" placeholder="e.g. 60"></label></div><button class="btn btn-primary btn-full" id="marks-btn">Calculate total marks</button><div class="tool-result" id="marks-result" aria-live="polite">Enter your assessment marks to calculate the total.</div></article>
+ </div>
+</section>
+<section class="section-block" id="grades"><div class="section-title"><div><span class="kicker">QUICK REFERENCE</span><h2>Grade point guide</h2><p>Reference values currently used by this calculator.</p></div></div>
+ <div class="grade-card"><div class="grade-row grade-head"><span>Marks range</span><span>Grade</span><span>Grade points</span></div>
+ <div class="grade-row"><span>90–100</span><b>O</b><strong>10</strong></div><div class="grade-row"><span>80–89</span><b>A+</b><strong>9</strong></div><div class="grade-row"><span>70–79</span><b>A</b><strong>8</strong></div><div class="grade-row"><span>60–69</span><b>B+</b><strong>7</strong></div><div class="grade-row"><span>50–59</span><b>B</b><strong>6</strong></div><div class="grade-row"><span>45–49</span><b>C</b><strong>5</strong></div><div class="grade-row"><span>40–44</span><b>D</b><strong>4</strong></div><div class="grade-row"><span>Below 40</span><b class="fail-text">F</b><strong>0</strong></div></div>
+</section>
+<section class="community-cta"><div class="community-symbol"><i class="fa-brands fa-whatsapp"></i></div><div><h2>Stay connected with LPU students</h2><p>Get campus updates, study resources and important announcements from LPU ALL UPDATES.</p></div><a class="btn btn-whatsapp" href="https://whatsapp.com/channel/0029VbAg5sKFy72FtpxgY22V" target="_blank" rel="noopener">Join community <i class="fa-solid fa-arrow-up-right-from-square"></i></a></section>
+<footer><div class="footer-brand">LPU <b>ACADEMIC HUB</b></div><p>Made with care by <strong>LPU ALL UPDATES Team</strong></p><small>Independent student utility · Not an official LPU website</small><div class="footer-links"><a href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator" target="_blank" rel="noopener">GitHub</a><a href="https://www.instagram.com/abhishek.patel_45" target="_blank" rel="noopener">Instagram</a><a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener">Grading information</a></div></footer>
+</main>
+<template id="semester-template"><article class="semester-card"><div class="semester-head"><div><span class="semester-label">SEMESTER 1</span><h3>Semester <span class="semester-number">1</span></h3></div><div class="semester-head-actions"><span class="sgpa-pill">SGPA <b class="sgpa-value">0.00</b></span><button class="icon-btn delete-semester" aria-label="Delete semester"><i class="fa-solid fa-trash"></i></button></div></div><div class="subject-table-head"><span>Subject name</span><span>Credits</span><span>Evaluation</span><span></span></div><div class="subjects"></div><div class="semester-foot"><button class="btn btn-small btn-outline add-subject"><i class="fa-solid fa-plus"></i> Add subject</button><label class="quick-add-label">Add multiple <input class="quick-count" type="number" min="1" max="12" value="3"></label><button class="btn btn-small btn-outline quick-add">Add</button></div></article></template>
+<template id="subject-template"><div class="subject-row"><input class="subject-name" type="text" placeholder="Subject name" aria-label="Subject name"><input class="subject-credits" type="number" min="0" max="30" step=".5" placeholder="Credits" aria-label="Credits"><div class="evaluation"><select class="entry-mode" aria-label="Entry mode"><option value="marks">Marks</option><option value="grade">Grade</option></select><input class="subject-marks" type="number" min="0" max="100" placeholder="0–100" aria-label="Marks"><select class="subject-grade hidden" aria-label="Grade"><option value="10">O · 10</option><option value="9">A+ · 9</option><option value="8">A · 8</option><option value="7">B+ · 7</option><option value="6">B · 6</option><option value="5">C · 5</option><option value="4">D · 4</option><option value="0">F · 0</option></select></div><button class="icon-btn delete-subject" aria-label="Delete subject"><i class="fa-solid fa-xmark"></i></button></div></template>
+<script src="script.js"></script>
+</body></html>
