@@ -1742,3 +1742,32 @@ html, body { width: 100%; max-width: 100%; overflow-x: clip; }
     background-color: #0b1a2d !important;
   }
 }
+
+
+/* Glass navbar: remain sticky while page content softly shows behind it */
+.topbar {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 99999 !important;
+  background: rgba(11, 26, 45, 0.72) !important;
+  background-color: rgba(11, 26, 45, 0.72) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
+  border: 1px solid rgba(148, 190, 220, 0.22);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+  isolation: isolate;
+  opacity: 1;
+}
+.topbar::before { display: none !important; }
+.topbar > * { position: relative; z-index: 1; }
+@media (max-width: 700px) {
+  .topbar {
+    top: 0 !important;
+    background: rgba(11, 26, 45, 0.68) !important;
+    background-color: rgba(11, 26, 45, 0.68) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+    backdrop-filter: blur(20px) saturate(150%) !important;
+  }
+}
