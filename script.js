@@ -187,7 +187,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (creditInput.value.trim() !== "" && credits === null) hasInvalid = true;
       const failIndicator = row.querySelector(".fail-indicator");
       row.classList.toggle("is-fail", isFail && hasValue);
-      if (failIndicator) failIndicator.textContent = isFail && hasValue ? "FAIL (F)" : "";
+      if (failIndicator) failIndicator.textContent = isFail && hasValue ? "FAIL (E)" : "";
 
       if (credits !== null && hasValue) {
         totalCredits += credits;
