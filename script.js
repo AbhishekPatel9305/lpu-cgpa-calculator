@@ -1,3 +1,4 @@
+import { inject } from "@vercel/analytics";
 import {
   LPU_GRADES,
   calculateRequiredTgpa,
@@ -5,6 +6,9 @@ import {
   computeSemesterStats,
   semestersToCsv,
 } from "./calc.js";
+
+// Initialize Vercel Web Analytics
+inject();
 
 const STORAGE_KEY = "lpu_academic_planner_v2";
 const THEME_KEY = "lpu_academic_theme";

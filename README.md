@@ -9,11 +9,30 @@ Fast, zero-dependency academic planner tailored for **Lovely Professional Univer
 - **Backup & print:** Auto-saves to `localStorage`, exports CSV & JSON, imports JSON backups, and prints cleanly to PDF.
 - **Dark / Light theme** & responsive mobile layout.
 - **Automated Node.js tests & GitHub Actions CI.**
+- **Vercel Web Analytics:** Integrated analytics tracking for visitor insights.
 
-## Run Locally / Tests
+## Development
 
-Open `index.html` in any browser (or serve with `npx serve .`).
-
+### Install dependencies
 ```bash
-node --test tests/calc.test.mjs
+npm install
 ```
+
+### Run development server
+```bash
+npm run dev
+```
+
+### Build for production
+```bash
+npm run build
+```
+
+### Run tests
+```bash
+npm test
+```
+
+## Deployment
+
+This project is configured for deployment on Vercel with automatic builds. The build process uses Vite to bundle the application and includes Vercel Web Analytics for tracking.
