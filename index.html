@@ -11,14 +11,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
       rel="stylesheet"
     />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=handcrafted-1" />
+    <link rel="stylesheet" href="style.css?v=precision-2" />
   </head>
   <body>
     <header class="topbar">
@@ -61,6 +61,7 @@
           ><i class="fab fa-instagram"></i></a>
         </div>
       </div>
+      <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     </header>
 
     <div class="main-container" id="top">
@@ -85,8 +86,11 @@
 
       <section class="hero">
         <div class="hero-copy">
-          <span class="hero-kicker">Lovely Professional University</span>
-          <h1>LPU CGPA Calculator</h1>
+          <span class="hero-kicker">
+            <span class="live-pulse" aria-hidden="true"></span>
+            Lovely Professional University
+          </span>
+          <h1>LPU <span class="hero-accent-word">CGPA</span><br />Calculator</h1>
           <p>
             Calculate your term TGPA and cumulative CGPA in seconds using marks or direct grades. Saved automatically in your browser.
           </p>
@@ -98,24 +102,37 @@
           </div>
         </div>
 
-        <aside class="summary-card" aria-label="Live academic summary">
+        <aside class="summary-card" data-spotlight aria-label="Live academic summary">
           <div class="summary-card-head">
-            <span>Live Summary</span>
-            <i class="fas fa-chart-line"></i>
+            <span>Academic Dial</span>
+            <span class="live-tag"><span class="live-pulse" aria-hidden="true"></span> LIVE</span>
           </div>
-          <div class="summary-metrics">
-            <div class="summary-stat">
-              <span class="stat-val" id="live-tgpa">--</span>
-              <small>Current TGPA</small>
+
+          <div class="gauge-layout">
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 140 140" role="img" aria-label="CGPA radial gauge">
+                <circle class="gauge-track" cx="70" cy="70" r="58" />
+                <circle class="gauge-arc" id="gauge-arc" cx="70" cy="70" r="58" />
+              </svg>
+              <div class="gauge-center">
+                <span class="stat-val" id="live-cgpa">--</span>
+                <small>CGPA</small>
+              </div>
             </div>
-            <div class="summary-divider" aria-hidden="true"></div>
-            <div class="summary-stat">
-              <span class="stat-val accent" id="live-cgpa">--</span>
-              <small>Overall CGPA</small>
+
+            <div class="gauge-side">
+              <div class="mini-metric">
+                <small>Current TGPA</small>
+                <strong id="live-tgpa">--</strong>
+              </div>
+              <div>
+                <span class="status-pill" id="standing-pill">Awaiting marks</span>
+              </div>
             </div>
           </div>
+
           <p class="summary-note">
-            Updates instantaneously as you add credits, marks, or grades below.
+            Dial color &amp; standing react instantly as you type marks or pick grades.
           </p>
         </aside>
       </section>
@@ -140,21 +157,32 @@
 
         <div id="semesters-container"></div>
 
-        <div class="overall-result-card">
-          <div class="result-column">
-            <div class="result-item">
-              <span class="label">Overall CGPA</span>
-              <span class="value" id="final-cgpa">0.00</span>
+        <div class="overall-result-card" data-spotlight>
+          <div class="overall-grid">
+            <div class="result-column">
+              <div class="result-item">
+                <span class="label">Overall CGPA</span>
+                <span class="value" id="final-cgpa">0.00</span>
+              </div>
+              <div class="result-item hidden" id="projected-cgpa-row">
+                <span class="label">Expected CGPA</span>
+                <span class="value sub-value" id="projected-cgpa">0.00</span>
+              </div>
             </div>
-            <div class="result-item hidden" id="projected-cgpa-row">
-              <span class="label">Expected CGPA</span>
-              <span class="value sub-value" id="projected-cgpa">0.00</span>
+            <div class="divider-vertical huge" aria-hidden="true"></div>
+            <div class="result-item">
+              <span class="label">Total Credits</span>
+              <span class="value" id="final-credits">0</span>
             </div>
           </div>
-          <div class="divider-vertical huge" aria-hidden="true"></div>
-          <div class="result-item">
-            <span class="label">Total Credits</span>
-            <span class="value" id="final-credits">0</span>
+
+          <div class="meter-wrap">
+            <div class="meter-track">
+              <div class="meter-fill" id="cgpa-meter-fill"></div>
+            </div>
+            <div class="meter-scale">
+              <span>0.0</span><span>2.5</span><span>5.0</span><span>7.5</span><span>10.0</span>
+            </div>
           </div>
         </div>
 
@@ -244,14 +272,14 @@
                 </tr>
               </thead>
               <tbody>
-                <tr><td>90 – 100</td><td>O</td><td>10</td></tr>
-                <tr><td>80 – 89</td><td>A+</td><td>9</td></tr>
-                <tr><td>70 – 79</td><td>A</td><td>8</td></tr>
-                <tr><td>60 – 69</td><td>B+</td><td>7</td></tr>
-                <tr><td>50 – 59</td><td>B</td><td>6</td></tr>
-                <tr><td>45 – 49</td><td>C</td><td>5</td></tr>
-                <tr><td>40 – 44</td><td>D</td><td>4</td></tr>
-                <tr class="grade-fail"><td>Below 40</td><td>E</td><td>0</td></tr>
+                <tr><td>90 – 100</td><td><span class="grade-pill gp-hi">O</span></td><td>10</td></tr>
+                <tr><td>80 – 89</td><td><span class="grade-pill gp-hi">A+</span></td><td>9</td></tr>
+                <tr><td>70 – 79</td><td><span class="grade-pill gp-hi">A</span></td><td>8</td></tr>
+                <tr><td>60 – 69</td><td><span class="grade-pill gp-mid">B+</span></td><td>7</td></tr>
+                <tr><td>50 – 59</td><td><span class="grade-pill gp-mid">B</span></td><td>6</td></tr>
+                <tr><td>45 – 49</td><td><span class="grade-pill gp-low">C</span></td><td>5</td></tr>
+                <tr><td>40 – 44</td><td><span class="grade-pill gp-low">D</span></td><td>4</td></tr>
+                <tr><td>Below 40</td><td><span class="grade-pill gp-fail">E</span></td><td>0</td></tr>
               </tbody>
             </table>
           </div>
@@ -354,5 +382,6 @@
     </template>
 
     <script src="script.js"></script>
+    <script src="motion.js"></script>
   </body>
 </html>
