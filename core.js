@@ -345,6 +345,93 @@
     };
   }
 
+  function buildFormattedSummary(terms, overall, dateLabel) {
+    const lines = [];
+    const sep = "=".repeat(44);
+    const dash = "-".repeat(44);
+    lines.push(sep);
+    lines.push("LPU ACADEMIC SUMMARY");
+    if (dateLabel) lines.push(`Generated: ${dateLabel}`);
+    lines.push(sep);
+    lines.push("");
+
+    const list = Array.isArray(terms) ? terms : [];
+    overall.termResults.forEach((tr, idx) => {
+      const t = list[idx] || {};
+      if (tr.mode === "quick") {
+        const tgpaTxt = tr.valid ? tr.tgpa.toFixed(2) : "--";
+        lines.push(`TERM ${tr.index} (Quick Entry)`);
+        lines.push(`  TGPA: ${tgpaTxt}  |  Credits: ${tr.credits || 0}`);
+        lines.push("");
+        return;
+      }
+
+      const subjects = Array.isArray(t.subjects) ? t.subjects : [];
+      const tgpaTxt = tr.valid ? tr.tgpa.toFixed(2) : "--";
+      lines.push(`TERM ${tr.index} — TGPA: ${tgpaTxt}  |  Credits: ${tr.credits || 0}`);
+      let rowCount = 0;
+      subjects.forEach((s, sIdx) => {
+        const crRaw = String(s.credits ?? "").trim();
+        const crNum = Number(crRaw);
+        const type = s.type === "grade" ? "grade" : "marks";
+        let scoreStr = "--";
+        let gradeStr = "--";
+        let ptsStr = "--";
+
+        if (type === "marks") {
+          const mRaw = String(s.marks ?? "").trim();
+          if (mRaw !== "" && Number.isFinite(Number(mRaw))) {
+            const mNum = Number(mRaw);
+            const pts = getPointsFromMarks(mNum);
+            const gLetter = getGradeLabel(pts);
+            scoreStr = `${mNum}/100`;
+            gradeStr = mNum < 40 ? "E (Reappear)" : gLetter;
+            ptsStr = String(pts);
+          } else if (crRaw === "") {
+            return;
+          }
+        } else {
+          const parsed = parseGradeSelection(s.grade);
+          if (parsed) {
+            scoreStr = "Grade";
+            gradeStr =
+              parsed.letter === "F"
+                ? "F (Backlog)"
+                : parsed.letter === "I"
+                  ? "I (Incomplete)"
+                  : parsed.letter === "E"
+                    ? "E (Reappear)"
+                    : parsed.letter;
+            ptsStr = String(parsed.points);
+          } else if (crRaw === "") {
+            return;
+          }
+        }
+
+        const name = String(s.name ?? "").trim() || `Course ${sIdx + 1}`;
+        const crTxt = Number.isFinite(crNum) && crNum > 0 ? `${crNum} cr` : "--";
+        lines.push(`  • ${name.padEnd(12)} | ${crTxt.padEnd(5)} | ${scoreStr.padEnd(7)} | ${gradeStr} (${ptsStr})`);
+        rowCount += 1;
+      });
+      if (!rowCount) lines.push("  (No subjects entered)");
+      lines.push("");
+    });
+
+    lines.push(dash);
+    lines.push(`OVERALL CGPA       : ${overall.hasData ? overall.cgpa.toFixed(2) : "--"} / 10.00`);
+    lines.push(`OFFICIAL % (x10)   : ${overall.hasData ? overall.percentage.toFixed(1) + "%" : "--"}`);
+    lines.push(`TOTAL CREDITS      : ${overall.hasData ? overall.totalCredits : 0}`);
+    lines.push(`STANDING           : ${overall.standing.label}`);
+    if (overall.totalBacklogs > 0) lines.push(`BACKLOGS (F)       : ${overall.totalBacklogs}`);
+    if (overall.totalFails > 0) lines.push(`REAPPEAR / INC     : ${overall.totalFails}`);
+    if (overall.hasData && Math.abs(overall.projectedCgpa - overall.cgpa) > 0.009) {
+      lines.push(`EXPECTED (4-Cr)    : ${overall.projectedCgpa.toFixed(2)}`);
+    }
+    lines.push(dash);
+    lines.push("Calculated via lpu-cgpa-calculator-nu.vercel.app");
+    return lines.join("\n");
+  }
+
   return {
     GRADE_META,
     POINTS_TO_GRADE,
@@ -358,5 +445,6 @@
     computeOverall,
     computeAttendance,
     checkPassingCriteria,
+    buildFormattedSummary,
   };
 });

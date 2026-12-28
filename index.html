@@ -32,7 +32,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=suite-2" />
+    <link rel="stylesheet" href="style.css?v=suite-3" />
   </head>
   <body>
     <div class="ambient-cursor" aria-hidden="true"></div>
@@ -130,38 +130,17 @@
           <div class="hero-copy">
             <span class="hero-kicker">
               <span class="live-pulse" aria-hidden="true"></span>
-              Official LPU &times;10 Scale &middot; Auto-Saved Locally
+              Official LPU &times;10 Scale
             </span>
-            <h1>
-              Precision <span class="hero-accent">CGPA</span><br />
-              for LPU students.
-            </h1>
-            <p class="hero-sub">
-              Built around LPU&rsquo;s real grading system: live TGPA &amp; CGPA dial, SGPA trend
-              chart, credit-weighted grade mix, 4-credit relative-curve preview, and print-ready
-              marksheet.
-            </p>
+            <h1>LPU <span class="hero-accent">CGPA</span> Calculator</h1>
+            <p class="hero-sub">Fast TGPA &amp; CGPA tracker &mdash; auto-saved locally.</p>
             <div class="hero-actions no-print">
               <button type="button" id="hero-demo-btn" class="btn btn-primary">
                 <i class="fas fa-wand-magic-sparkles"></i> Try Sample Data
               </button>
-              <a href="#/attendance" class="btn" data-route="attendance">
-                <i class="fas fa-calendar-check"></i> 75% Attendance
-              </a>
               <span class="header-credit">
                 By <strong>LPU ALL UPDATES Team</strong>
               </span>
-            </div>
-            <div class="hero-shortcuts no-print">
-              <a href="#/guidelines" class="shortcut-chip" data-route="guidelines">
-                <i class="fas fa-check-double"></i> Pass / Fail Self-Check
-              </a>
-              <a href="#/grades" class="shortcut-chip" data-route="grades">
-                <i class="fas fa-sliders"></i> Marks &rarr; Grade Explorer
-              </a>
-              <button type="button" id="hero-print-chip" class="shortcut-chip" style="cursor:pointer;font-family:inherit">
-                <i class="fas fa-print"></i> Print Marksheet
-              </button>
             </div>
           </div>
 
@@ -231,28 +210,25 @@
             </button>
           </div>
           <div class="controls-group">
-            <button type="button" id="copy-summary-btn" class="btn btn-sm" title="Copy summary">
+            <button type="button" id="copy-summary-btn" class="btn btn-sm" title="Copy formatted subject-wise summary">
               <i class="fas fa-copy"></i><span>Copy</span>
             </button>
-            <button type="button" id="export-json-btn" class="btn btn-sm" title="Export JSON backup">
-              <i class="fas fa-download"></i><span>Export</span>
+            <button type="button" id="export-pdf-btn" class="btn btn-sm btn-primary" title="Download formatted A4 PDF marksheet">
+              <i class="fas fa-file-pdf"></i><span>Export PDF</span>
             </button>
-            <label class="btn btn-sm" for="import-json-input" title="Import JSON backup">
-              <i class="fas fa-upload"></i><span>Import</span>
-            </label>
-            <input
-              type="file"
-              id="import-json-input"
-              accept=".json,application/json"
-              class="hidden"
-            />
-            <button type="button" id="print-btn" class="btn btn-sm" title="Print A4 marksheet">
+            <button type="button" id="print-btn" class="btn btn-sm" title="Print formatted A4 marksheet">
               <i class="fas fa-print"></i><span>Print</span>
             </button>
             <button type="button" id="reset-btn" class="btn btn-danger btn-sm" title="Reset all">
               <i class="fas fa-trash-alt"></i><span>Reset</span>
             </button>
           </div>
+          <input
+            type="file"
+            id="import-json-input"
+            accept=".json,application/json"
+            class="hidden"
+          />
         </div>
 
         <div id="semesters-container"></div>
@@ -701,6 +677,12 @@
               rel="noopener noreferrer"
               ><i class="fab fa-instagram"></i> Instagram</a
             >
+            <button type="button" id="export-json-btn">
+              <i class="fas fa-download"></i> Backup JSON
+            </button>
+            <label for="import-json-input" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;color:var(--ink-secondary);font-size:0.75rem;font-weight:500">
+              <i class="fas fa-upload"></i> Restore JSON
+            </label>
             <button type="button" id="footer-cmd-btn">
               <i class="fas fa-keyboard"></i> Shortcuts (Ctrl+K)
             </button>
@@ -916,7 +898,12 @@
       </div>
     </template>
 
-    <script src="core.js?v=suite-2"></script>
-    <script src="app.js?v=suite-2"></script>
+    <!-- Dedicated Formatted A4 Print Marksheet (mirrors PDF export) -->
+    <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
+
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="core.js?v=suite-3"></script>
+    <script src="app.js?v=suite-3"></script>
   </body>
 </html>

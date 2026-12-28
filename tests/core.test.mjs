@@ -106,4 +106,29 @@ test("Passing criteria self-checker covers Theory, Both, Practical-only", () => 
   assert.equal(core.checkPassingCriteria("practical", { pracEte: 30, overall: 40 }).passed, true);
 });
 
+test("buildFormattedSummary produces clean subject-wise transcript", () => {
+  const terms = [
+    { mode: "quick", tgpa: "7.62", credits: "22" },
+    {
+      mode: "detailed",
+      subjects: [
+        { name: "CSE306", credits: "4", type: "marks", marks: "84", grade: "9" },
+        { name: "MTH166", credits: "3", type: "grade", marks: "", grade: "F" },
+        { name: "PHY110", credits: "2", type: "grade", marks: "", grade: "I" },
+      ],
+    },
+  ];
+  const overall = core.computeOverall(terms);
+  const txt = core.buildFormattedSummary(terms, overall, "29 Dec 2026");
+  assert.ok(txt.includes("LPU ACADEMIC SUMMARY"));
+  assert.ok(txt.includes("TERM 1 (Quick Entry)"));
+  assert.ok(txt.includes("CSE306"));
+  assert.ok(txt.includes("84/100"));
+  assert.ok(txt.includes("A+ (9)"));
+  assert.ok(txt.includes("F (Backlog)"));
+  assert.ok(txt.includes("I (Incomplete)"));
+  assert.ok(txt.includes("OFFICIAL % (x10)"));
+  assert.ok(txt.includes("BACKLOGS (F)       : 1"));
+});
+
 console.log(`\nALL ${passed} TEST SUITES PASSED!`);

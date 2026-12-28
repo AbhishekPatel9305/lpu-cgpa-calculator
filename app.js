@@ -654,11 +654,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   document.getElementById("hero-demo-btn").addEventListener("click", loadSampleDemo);
-  document.getElementById("hero-print-chip").addEventListener("click", () => {
-    const ts = document.getElementById("print-timestamp");
-    if (ts) ts.textContent = `Generated: ${new Date().toLocaleString()}`;
-    window.print();
-  });
   document.getElementById("add-semester-btn").addEventListener("click", () => {
     addSemester();
     recomputeAll();
@@ -688,13 +683,318 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function getFormatDate() {
+    return new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  }
+
+  function getTranscriptRows(term, sIdxOffset = 0) {
+    const rows = [];
+    const subjects = Array.isArray(term?.subjects) ? term.subjects : [];
+    subjects.forEach((s, idx) => {
+      const crRaw = String(s.credits ?? "").trim();
+      const crNum = Number(crRaw);
+      const type = s.type === "grade" ? "grade" : "marks";
+      let score = "--";
+      let grade = "--";
+      let pts = "--";
+      let isAlert = false;
+
+      if (type === "marks") {
+        const mRaw = String(s.marks ?? "").trim();
+        if (mRaw !== "" && Number.isFinite(Number(mRaw))) {
+          const m = Number(mRaw);
+          const p = core.getPointsFromMarks(m);
+          score = `${m} / 100`;
+          grade = m < 40 ? "E (Reappear)" : core.getGradeLabel(p);
+          pts = String(p);
+          isAlert = m < 40;
+        } else if (crRaw === "") {
+          return;
+        }
+      } else {
+        const parsed = core.parseGradeSelection(s.grade);
+        if (parsed) {
+          score = "Grade Entry";
+          grade =
+            parsed.letter === "F"
+              ? "F (Backlog)"
+              : parsed.letter === "I"
+                ? "I (Incomplete)"
+                : parsed.letter === "E"
+                  ? "E (Reappear)"
+                  : parsed.letter;
+          pts = String(parsed.points);
+          isAlert = parsed.isZero;
+        } else if (crRaw === "") {
+          return;
+        }
+      }
+
+      const name = String(s.name ?? "").trim() || `Course ${idx + 1 + sIdxOffset}`;
+      rows.push({ name, credits: Number.isFinite(crNum) && crNum > 0 ? String(crNum) : "--", score, grade, pts, isAlert });
+    });
+    return rows;
+  }
+
+  function copyWithFallback(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(() => fallbackExecCopy(text));
+    }
+    return Promise.resolve(fallbackExecCopy(text));
+  }
+
+  function fallbackExecCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+    } catch {}
+    ta.remove();
+  }
+
+  function buildPrintSheet() {
+    const terms = serializeData();
+    const overall = latestOverall;
+    const dateLabel = getFormatDate();
+    const cgpaTxt = overall.hasData ? overall.cgpa.toFixed(2) : "--";
+    const pctTxt = overall.hasData ? `${overall.percentage.toFixed(1)}%` : "--";
+    const crTxt = overall.hasData ? String(overall.totalCredits) : "0";
+
+    const termBlocks = overall.termResults
+      .map((tr, idx) => {
+        const term = terms[idx] || {};
+        const headRight = `TGPA: ${tr.valid ? tr.tgpa.toFixed(2) : "--"}  ·  ${tr.credits || 0} cr`;
+        if (tr.mode === "quick") {
+          return `<div class="ps-term">
+            <div class="ps-term-head"><div>Term ${tr.index} — Quick Entry</div><span>${headRight}</span></div>
+            <table class="ps-table"><tbody><tr><td>Past term summary entered directly via TGPA &amp; total credits.</td><td class="ps-num" style="text-align:right">${headRight}</td></tr></tbody></table>
+          </div>`;
+        }
+        const rows = getTranscriptRows(term);
+        const body = rows.length
+          ? rows
+              .map(
+                (r) => `<tr>
+                  <td><strong>${escapeHtml(r.name)}</strong></td>
+                  <td class="ps-num">${escapeHtml(r.credits)}</td>
+                  <td class="ps-num">${escapeHtml(r.score)}</td>
+                  <td class="${r.isAlert ? "ps-fail" : ""}">${escapeHtml(r.grade)}</td>
+                  <td class="ps-num">${escapeHtml(r.pts)}</td>
+                </tr>`
+              )
+              .join("")
+          : `<tr><td colspan="5" style="color:#6b7280">No subjects entered for this term.</td></tr>`;
+
+        return `<div class="ps-term">
+          <div class="ps-term-head"><div>Term ${tr.index}</div><span>${headRight}</span></div>
+          <table class="ps-table">
+            <thead><tr><th style="width:38%">Subject Code / Name</th><th style="width:12%">Credits</th><th style="width:18%">Marks / Mode</th><th style="width:20%">Grade</th><th style="width:12%">Points</th></tr></thead>
+            <tbody>${body}</tbody>
+          </table>
+        </div>`;
+      })
+      .join("");
+
+    const extraNote =
+      overall.totalBacklogs > 0 || overall.totalFails > 0
+        ? ` · Alerts: ${overall.totalBacklogs} Backlog (F), ${overall.totalFails} Reappear/Incomplete (E/I)`
+        : "";
+
+    document.getElementById("print-sheet").innerHTML = `
+      <div class="ps-header">
+        <div>
+          <h1>LPU Academic Summary</h1>
+          <p>Unofficial Grade &amp; CGPA Report &middot; Official LPU Formula (CGPA &times; 10)</p>
+        </div>
+        <div class="ps-meta">Generated: ${escapeHtml(dateLabel)}<br/>lpu-cgpa-calculator-nu.vercel.app</div>
+      </div>
+      <div class="ps-kpi-grid">
+        <div class="ps-kpi"><small>Overall CGPA</small><strong>${cgpaTxt} / 10</strong></div>
+        <div class="ps-kpi"><small>Official % (&times;10)</small><strong>${pctTxt}</strong></div>
+        <div class="ps-kpi"><small>Total Credits</small><strong>${crTxt}</strong></div>
+        <div class="ps-kpi"><small>Standing</small><strong>${escapeHtml(overall.standing.label)}</strong></div>
+      </div>
+      ${termBlocks}
+      <div class="ps-footer">
+        <span>Estimate based on LPU standard grade table; actual grades may vary due to relative grading.${escapeHtml(extraNote)}</span>
+        <span>LPU All Updates</span>
+      </div>`;
+  }
+
+  function exportFormattedPdf() {
+    const terms = serializeData();
+    const overall = latestOverall;
+    const dateLabel = getFormatDate();
+    const jsPdfLib = window.jspdf && window.jspdf.jsPDF;
+
+    if (!jsPdfLib || typeof jsPdfLib.API?.autoTable !== "function") {
+      buildPrintSheet();
+      showToast("Opening print-to-PDF dialog (A4 formatted marksheet).");
+      window.print();
+      return;
+    }
+
+    const doc = new jsPdfLib({ orientation: "portrait", unit: "mm", format: "a4" });
+    const W = doc.internal.pageSize.getWidth();
+    const margin = 14;
+
+    // Header band
+    doc.setFillColor(17, 17, 16);
+    doc.rect(0, 0, W, 28, "F");
+    doc.setFillColor(229, 83, 0);
+    doc.rect(0, 28, W, 1.5, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(17);
+    doc.text("LPU Academic Summary", margin, 13);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.8);
+    doc.setTextColor(210, 214, 222);
+    doc.text("Official Percentage Formula: CGPA x 10  |  Unofficial Student Marksheet", margin, 20.5);
+    doc.setFont("courier", "normal");
+    doc.text(`Generated: ${dateLabel}`, W - margin, 13, { align: "right" });
+    doc.text("lpu-cgpa-calculator-nu.vercel.app", W - margin, 20.5, { align: "right" });
+
+    // 4 KPI Boxes
+    const boxY = 35;
+    const gap = 3.5;
+    const boxW = (W - margin * 2 - gap * 3) / 4;
+    const kpis = [
+      ["OVERALL CGPA", overall.hasData ? `${overall.cgpa.toFixed(2)} / 10` : "--"],
+      ["OFFICIAL % (x10)", overall.hasData ? `${overall.percentage.toFixed(1)}%` : "--"],
+      ["TOTAL CREDITS", overall.hasData ? String(overall.totalCredits) : "0"],
+      ["STANDING", overall.standing.label],
+    ];
+    kpis.forEach(([lbl, val], i) => {
+      const x = margin + i * (boxW + gap);
+      doc.setFillColor(250, 249, 245);
+      doc.setDrawColor(212, 212, 216);
+      doc.roundedRect(x, boxY, boxW, 17, 1.5, 1.5, "FD");
+      doc.setFillColor(229, 83, 0);
+      doc.rect(x, boxY, 1.6, 17, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(6.6);
+      doc.setTextColor(113, 113, 122);
+      doc.text(lbl, x + 4, boxY + 5.5);
+      doc.setFont("courier", "bold");
+      doc.setFontSize(i === 3 ? 9.5 : 12);
+      doc.setTextColor(17, 17, 16);
+      doc.text(val, x + 4, boxY + 12.6);
+    });
+
+    let y = 59;
+    overall.termResults.forEach((tr, idx) => {
+      if (y > 258) {
+        doc.addPage();
+        y = 18;
+      }
+      const term = terms[idx] || {};
+      const title = tr.mode === "quick" ? `Term ${tr.index} (Quick Entry)` : `Term ${tr.index}`;
+      const rightTxt = `TGPA: ${tr.valid ? tr.tgpa.toFixed(2) : "--"}   |   Credits: ${tr.credits || 0}`;
+
+      doc.setFillColor(24, 24, 27);
+      doc.roundedRect(margin, y, W - margin * 2, 7.5, 1, 1, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(255, 255, 255);
+      doc.text(title, margin + 3.5, y + 5.1);
+      doc.setFont("courier", "bold");
+      doc.setTextColor(255, 176, 122);
+      doc.text(rightTxt, W - margin - 3.5, y + 5.1, { align: "right" });
+
+      if (tr.mode === "quick") {
+        doc.autoTable({
+          startY: y + 7.5,
+          margin: { left: margin, right: margin },
+          body: [["Past term summary entered directly via TGPA & total credits.", tr.valid ? tr.tgpa.toFixed(2) : "--", String(tr.credits || 0)]],
+          columns: [
+            { header: "Summary", dataKey: 0 },
+            { header: "TGPA", dataKey: 1 },
+            { header: "Credits", dataKey: 2 },
+          ],
+          styles: { fontSize: 8.5, cellPadding: 2.8, textColor: [30, 30, 30] },
+          headStyles: { fillColor: [243, 244, 246], textColor: [75, 85, 99], fontSize: 7.5 },
+          theme: "grid",
+        });
+      } else {
+        const rows = getTranscriptRows(term);
+        const bodyRows = rows.length
+          ? rows.map((r) => [r.name, r.credits, r.score, r.grade, r.pts])
+          : [["No subjects entered", "--", "--", "--", "--"]];
+        doc.autoTable({
+          startY: y + 7.5,
+          margin: { left: margin, right: margin },
+          head: [["Subject Code / Name", "Credits", "Marks / Mode", "Grade", "Points"]],
+          body: bodyRows,
+          styles: { fontSize: 8.5, cellPadding: 2.6, textColor: [24, 24, 27] },
+          headStyles: { fillColor: [243, 244, 246], textColor: [75, 85, 99], fontSize: 7.5, fontStyle: "bold" },
+          columnStyles: {
+            0: { cellWidth: 68 },
+            1: { cellWidth: 20, halign: "center" },
+            2: { cellWidth: 34, halign: "center" },
+            3: { cellWidth: 38, halign: "center" },
+            4: { cellWidth: 22, halign: "center" },
+          },
+          didParseCell: (data) => {
+            if (data.section === "body" && data.column.index === 3) {
+              const t = String(data.cell.raw || "");
+              if (t.includes("Backlog") || t.includes("Reappear")) {
+                data.cell.styles.textColor = [190, 18, 60];
+                data.cell.styles.fontStyle = "bold";
+              } else if (t.includes("Incomplete")) {
+                data.cell.styles.textColor = [124, 58, 237];
+                data.cell.styles.fontStyle = "bold";
+              }
+            }
+          },
+          theme: "grid",
+        });
+      }
+      y = doc.lastAutoTable.finalY + 7;
+    });
+
+    // Footer disclaimer on last page
+    const pageH = doc.internal.pageSize.getHeight();
+    doc.setDrawColor(212, 212, 216);
+    doc.line(margin, pageH - 15, W - margin, pageH - 15);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
+    doc.setTextColor(107, 114, 128);
+    const alertNote =
+      overall.totalBacklogs > 0 || overall.totalFails > 0
+        ? ` | Alerts: ${overall.totalBacklogs} Backlog (F), ${overall.totalFails} Reappear/Inc (E/I)`
+        : "";
+    doc.text(
+      `Estimate based on LPU standard grade table; actual grades may vary due to relative grading.${alertNote}`,
+      margin,
+      pageH - 9.5
+    );
+    doc.text("LPU All Updates", W - margin, pageH - 9.5, { align: "right" });
+
+    const fname = overall.hasData ? `LPU_Academic_Summary_${overall.cgpa.toFixed(2)}.pdf` : "LPU_Academic_Summary.pdf";
+    doc.save(fname);
+    showToast(`Downloaded ${fname}`);
+  }
+
   document.getElementById("copy-summary-btn").addEventListener("click", () => {
-    const cgpa = latestOverall.hasData ? latestOverall.cgpa.toFixed(2) : "0.00";
-    const pct = latestOverall.hasData ? latestOverall.percentage.toFixed(1) : "0.0";
-    const msg = `LPU Academic Summary\nCGPA: ${cgpa} / 10.00\nOfficial % (×10): ${pct}%\nTotal Credits: ${latestOverall.totalCredits}\nVia lpu-cgpa-calculator-nu.vercel.app`;
-    navigator.clipboard?.writeText(msg).catch(() => {});
-    showToast("Summary copied for WhatsApp / Resume!");
+    const text = core.buildFormattedSummary(serializeData(), latestOverall, getFormatDate());
+    copyWithFallback(text).then(() => showToast("Subject-wise summary copied!"));
   });
+
+  document.getElementById("export-pdf-btn").addEventListener("click", exportFormattedPdf);
 
   document.getElementById("export-json-btn").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(serializeData(), null, 2)], { type: "application/json" });
@@ -726,10 +1026,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("print-btn").addEventListener("click", () => {
-    const ts = document.getElementById("print-timestamp");
-    if (ts) ts.textContent = `Generated: ${new Date().toLocaleString()}`;
+    buildPrintSheet();
     window.print();
   });
+
+  window.addEventListener("beforeprint", buildPrintSheet);
 
   // ================= PAGE 2: ATTENDANCE GUARD & TRACKER =================
   const attDone = document.getElementById("att-attended");
@@ -968,9 +1269,11 @@ document.addEventListener("DOMContentLoaded", () => {
     { label: "Go to Passing Criteria & Self-Check", icon: "fa-clipboard-check", key: "Rules", run: () => navigate("guidelines") },
     { label: "Go to Grade Point Table & Explorer", icon: "fa-table", key: "Grades", run: () => navigate("grades") },
     { label: "Try Sample 3-Term LPU Data", icon: "fa-wand-magic-sparkles", key: "Demo", run: () => { navigate("calculator"); loadSampleDemo(); } },
-    { label: "Copy Summary (WhatsApp / Resume)", icon: "fa-copy", key: "Copy", run: () => document.getElementById("copy-summary-btn").click() },
+    { label: "Copy Subject-Wise Summary", icon: "fa-copy", key: "Copy", run: () => document.getElementById("copy-summary-btn").click() },
+    { label: "Export Formatted PDF Marksheet", icon: "fa-file-pdf", key: "PDF", run: () => exportFormattedPdf() },
+    { label: "Print A4 Academic Summary", icon: "fa-print", key: "Print", run: () => { buildPrintSheet(); window.print(); } },
+    { label: "Backup Data as JSON", icon: "fa-download", key: "JSON", run: () => document.getElementById("export-json-btn").click() },
     { label: "Toggle Dark / Light Theme", icon: "fa-moon", key: "Theme", run: () => themeBtn.click() },
-    { label: "Print A4 Academic Summary", icon: "fa-print", key: "Print", run: () => { navigate("calculator"); setTimeout(() => window.print(), 120); } },
   ];
 
   function openCmd() {
