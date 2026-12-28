@@ -42,7 +42,7 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305070b'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%23ff6b1a'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' fill='%23ffffff' opacity='.85'/%3E%3Crect x='7' y='17' width='18' height='8' rx='2' fill='%23ffffff' opacity='.22'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141413'/%3E%3Crect x='6' y='17' width='4.8' height='8' rx='1' fill='%2394a3b8'/%3E%3Crect x='13.6' y='12' width='4.8' height='13' rx='1' fill='%23ffffff'/%3E%3Crect x='21.2' y='7' width='4.8' height='18' rx='1' fill='%23e86a2a'/%3E%3C/svg%3E"
     />
     <script>
       try {
@@ -62,17 +62,21 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=suite-5" />
+    <link rel="stylesheet" href="style.css?v=suite-6" />
   </head>
   <body>
-    <div class="ambient-cursor" aria-hidden="true"></div>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
     <!-- Sticky 4-Route Header -->
     <header class="topbar" aria-label="Primary navigation">
       <div class="topbar-inner">
         <a class="brand-mark" href="#/calculator" data-route="calculator">
-          <span class="brand-badge" aria-hidden="true">L</span>
+          <svg class="brand-logo-svg" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="7" fill="#141413" stroke="#343c4b" stroke-width="1" />
+            <rect x="6.5" y="17" width="4.6" height="8" rx="1" fill="#94a3b8" />
+            <rect x="13.7" y="12" width="4.6" height="13" rx="1" fill="#f8f9fa" />
+            <rect x="20.9" y="7" width="4.6" height="18" rx="1" fill="#e86a2a" />
+          </svg>
           <span>LPU CGPA</span>
         </a>
 
@@ -180,10 +184,7 @@
       <section class="page-view" id="view-calculator" data-view="calculator" aria-label="CGPA Calculator">
         <div class="hero">
           <div class="hero-copy">
-            <span class="hero-kicker">
-              <span class="live-pulse" aria-hidden="true"></span>
-              Official LPU Grading Scale
-            </span>
+            <span class="hero-kicker">Official LPU Grading Scale</span>
             <h1>LPU <span class="hero-accent">CGPA</span> Calculator</h1>
             <p class="hero-sub">Accurate TGPA, CGPA, and percentage calculation on the 10-point scale.</p>
             <div class="hero-actions no-print">
@@ -196,10 +197,10 @@
             </div>
           </div>
 
-          <aside class="summary-card" data-spotlight aria-label="Academic Summary">
+          <aside class="summary-card" aria-label="Academic Summary">
             <div class="summary-card-head">
               <span>Academic Summary</span>
-              <span class="live-tag"><span class="live-pulse" aria-hidden="true"></span> Live</span>
+              <span class="live-tag"><span class="live-dot" aria-hidden="true"></span> Live</span>
             </div>
             <div class="gauge-layout">
               <div class="gauge-wrap">
@@ -288,7 +289,7 @@
         <div id="semesters-container"></div>
 
         <!-- Overall Dark Result Card -->
-        <div class="overall-result-card" data-spotlight>
+        <div class="overall-result-card">
           <div class="overall-grid">
             <div class="result-item">
               <span class="label">Overall CGPA</span>
@@ -390,16 +391,16 @@
                 <circle class="gauge-arc" id="att-gauge-arc" cx="70" cy="70" r="56"></circle>
               </svg>
               <div class="gauge-center">
-                <span class="stat-val" id="att-dial-pct">78.9%</span>
-                <small id="att-dial-label">Safe</small>
+                <span class="stat-val" id="att-dial-pct">--</span>
+                <small id="att-dial-label">Enter data</small>
               </div>
             </div>
             <div class="att-bar-track" aria-hidden="true">
               <div class="att-bar-fill" id="att-bar-fill"></div>
             </div>
             <div class="att-meta-row">
-              <span class="att-zone-pill eligible" id="att-zone-pill">Eligible (&ge;75%)</span>
-              <span class="att-zone-pill bonus" id="att-bonus-pill">Bonus: +2 / 5*</span>
+              <span class="att-zone-pill bonus" id="att-zone-pill">No data yet</span>
+              <span class="att-zone-pill bonus" id="att-bonus-pill">Bonus: —</span>
             </div>
             <p class="criteria-note" style="margin-top: 8px">
               <strong>65–74.9%</strong> requires approved Medical/DL condonation. *Indicative
@@ -413,11 +414,11 @@
             <div class="tool-form tool-form-3">
               <label>
                 Attended Classes
-                <input type="number" id="att-attended" min="0" step="1" value="30" />
+                <input type="number" id="att-attended" min="0" step="1" placeholder="e.g. 30" />
               </label>
               <label>
                 Total Classes Held
-                <input type="number" id="att-total" min="1" step="1" value="38" />
+                <input type="number" id="att-total" min="1" step="1" placeholder="e.g. 38" />
               </label>
               <label>
                 Required % (50–99)
@@ -447,8 +448,8 @@
             <label>
               Attended / Total (optional)
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
-                <input type="number" id="course-att-input" min="0" value="0" placeholder="Att" />
-                <input type="number" id="course-tot-input" min="0" value="0" placeholder="Tot" />
+                <input type="number" id="course-att-input" min="0" placeholder="Attended" />
+                <input type="number" id="course-tot-input" min="0" placeholder="Total" />
               </div>
             </label>
             <button type="submit" class="btn btn-primary" style="height: 35px">
@@ -575,19 +576,19 @@
               </label>
               <label id="wrap-pass-ete">
                 Theory ETE %
-                <input type="number" id="pass-ete" min="0" max="100" value="32" />
+                <input type="number" id="pass-ete" min="0" max="100" placeholder="e.g. 35" />
               </label>
               <label id="wrap-pass-mte-ete">
                 Combined MTE + ETE %
-                <input type="number" id="pass-mte-ete" min="0" max="100" value="36" />
+                <input type="number" id="pass-mte-ete" min="0" max="100" placeholder="e.g. 42" />
               </label>
               <label id="wrap-pass-prac" class="hidden">
                 Practical ETE %
-                <input type="number" id="pass-prac" min="0" max="100" value="45" />
+                <input type="number" id="pass-prac" min="0" max="100" placeholder="e.g. 45" />
               </label>
               <label>
                 Overall Total % (CA+Att+MTE+ETE)
-                <input type="number" id="pass-overall" min="0" max="100" value="48" />
+                <input type="number" id="pass-overall" min="0" max="100" placeholder="e.g. 52" />
               </label>
             </div>
             <div class="tool-output" id="pass-result-box"></div>
@@ -984,7 +985,7 @@
 
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <script src="core.js?v=suite-5"></script>
-    <script src="app.js?v=suite-5"></script>
+    <script src="core.js?v=suite-6"></script>
+    <script src="app.js?v=suite-6"></script>
   </body>
 </html>

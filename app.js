@@ -421,7 +421,12 @@ document.addEventListener("DOMContentLoaded", () => {
     cards.forEach((card, i) => {
       const res = overall.termResults[i];
       card.querySelector(".sgpa-value").textContent = res.valid ? res.tgpa.toFixed(2) : "--";
-      card.querySelector(".term-meta").textContent = res.credits > 0 ? `${res.credits} cr` : "";
+      if (card.dataset.mode === "detailed") {
+        const subCount = card.querySelectorAll(".subject-row").length;
+        card.querySelector(".term-meta").textContent = res.credits > 0 ? `${subCount} subj · ${res.credits} cr` : `${subCount} subj`;
+      } else {
+        card.querySelector(".term-meta").textContent = res.credits > 0 ? `${res.credits} cr` : "";
+      }
 
       if (card.dataset.mode === "detailed") {
         card.querySelectorAll(".subject-row").forEach((row) => {
@@ -835,11 +840,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("print-sheet").innerHTML = `
       <div class="ps-header">
-        <div>
-          <h1>LPU Academic Summary</h1>
-          <p>Unofficial Grade &amp; CGPA Report &middot; Official LPU Formula (CGPA &times; 10)</p>
+        <div class="ps-brand">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="7" fill="#141413"/>
+            <rect x="6.5" y="17" width="4.6" height="8" rx="1" fill="#94a3b8"/>
+            <rect x="13.7" y="12" width="4.6" height="13" rx="1" fill="#ffffff"/>
+            <rect x="20.9" y="7" width="4.6" height="18" rx="1" fill="#c94700"/>
+          </svg>
+          <div>
+            <h1>LPU CGPA Calculator — Academic Report</h1>
+            <p>Unofficial Grade &amp; CGPA Summary &middot; Official Conversion (CGPA &times; 10)</p>
+          </div>
         </div>
-        <div class="ps-meta">Generated: ${escapeHtml(dateLabel)}<br/>lpu-cgpa-calculator-nu.vercel.app</div>
+        <div class="ps-meta">Report Date: ${escapeHtml(dateLabel)}<br/>lpu-cgpa-calculator-nu.vercel.app</div>
       </div>
       <div class="ps-kpi-grid">
         <div class="ps-kpi"><small>Overall CGPA</small><strong>${cgpaTxt} / 10</strong></div>
@@ -849,8 +862,8 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
       ${termBlocks}
       <div class="ps-footer">
-        <span>Estimate based on LPU standard grade table; actual grades may vary due to relative grading.${escapeHtml(extraNote)}</span>
-        <span>LPU All Updates</span>
+        <span>Estimate based on LPU standard grade table; actual results may vary due to relative grading.${escapeHtml(extraNote)}</span>
+        <span>LPU CGPA Calculator · LPU All Updates</span>
       </div>`;
   }
 
@@ -871,22 +884,35 @@ document.addEventListener("DOMContentLoaded", () => {
     const W = doc.internal.pageSize.getWidth();
     const margin = 14;
 
-    // Header band
-    doc.setFillColor(17, 17, 16);
+    // Header band with vector brand monogram
+    doc.setFillColor(20, 20, 19);
     doc.rect(0, 0, W, 28, "F");
-    doc.setFillColor(229, 83, 0);
+    doc.setFillColor(201, 71, 0);
     doc.rect(0, 28, W, 1.5, "F");
+
+    // Draw ascending-bars brand monogram in vector
+    const lx = margin;
+    const ly = 7.5;
+    doc.setFillColor(34, 38, 46);
+    doc.roundedRect(lx, ly, 12.5, 12.5, 2.2, 2.2, "F");
+    doc.setFillColor(148, 163, 184);
+    doc.rect(lx + 2.4, ly + 6.9, 1.9, 3.3, "F");
+    doc.setFillColor(255, 255, 255);
+    doc.rect(lx + 5.3, ly + 4.8, 1.9, 5.4, "F");
+    doc.setFillColor(232, 106, 42);
+    doc.rect(lx + 8.2, ly + 2.5, 1.9, 7.7, "F");
+
     doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(17);
-    doc.text("LPU Academic Summary", margin, 13);
+    doc.setFontSize(14.5);
+    doc.text("LPU CGPA Calculator", margin + 16, 13.2);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.8);
-    doc.setTextColor(210, 214, 222);
-    doc.text("Official Percentage Formula: CGPA x 10  |  Unofficial Student Marksheet", margin, 20.5);
+    doc.setFontSize(8.2);
+    doc.setTextColor(205, 210, 218);
+    doc.text("Academic Performance Report  ·  Official Formula: CGPA × 10", margin + 16, 19.2);
     doc.setFont("courier", "normal");
-    doc.text(`Generated: ${dateLabel}`, W - margin, 13, { align: "right" });
-    doc.text("lpu-cgpa-calculator-nu.vercel.app", W - margin, 20.5, { align: "right" });
+    doc.text(`Date: ${dateLabel}`, W - margin, 12.8, { align: "right" });
+    doc.text("lpu-cgpa-calculator-nu.vercel.app", W - margin, 19.2, { align: "right" });
 
     // 4 KPI Boxes
     const boxY = 35;
@@ -1034,9 +1060,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const attDialLabel = document.getElementById("att-dial-label");
 
   function updateAttendanceUI() {
-    const res = core.computeAttendance(Number(attDone.value), Number(attTotal.value), Number(attTarget.value));
+    const rawAtt = attDone.value.trim();
+    const rawTot = attTotal.value.trim();
     const zonePill = document.getElementById("att-zone-pill");
     const bonusPill = document.getElementById("att-bonus-pill");
+    if (rawAtt === "" || rawTot === "") {
+      attOut.className = "tool-output";
+      attOut.textContent = "Enter your attended and total classes to check eligibility and safe absences.";
+      attFill.style.width = "0%";
+      attDialPct.textContent = "--";
+      attDialLabel.textContent = "Enter data";
+      attSkipGrid.innerHTML = "";
+      attGaugeArc.style.strokeDashoffset = `${CIRCUMFERENCE}`;
+      if (zonePill) { zonePill.className = "att-zone-pill bonus"; zonePill.textContent = "No data yet"; }
+      if (bonusPill) bonusPill.textContent = "Bonus: —";
+      return;
+    }
+    const res = core.computeAttendance(Number(rawAtt), Number(rawTot), Number(attTarget.value));
     if (!res.valid) {
       attOut.className = "tool-output";
       attOut.textContent = "Enter valid attended and total classes (attended ≤ total, total > 0).";
@@ -1085,10 +1125,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const parsed = JSON.parse(localStorage.getItem(COURSES_KEY) || "null");
       if (Array.isArray(parsed)) return parsed;
     } catch {}
-    return [
-      { id: 1, name: "CSE306 · DBMS", attended: 28, total: 34 },
-      { id: 2, name: "MTH166 · Math", attended: 21, total: 30 },
-    ];
+    return [];
   }
 
   function saveCourses() {
@@ -1153,8 +1190,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!name) return;
     courses.push({ id: Date.now(), name, attended: att, total: tot });
     nameEl.value = "";
-    document.getElementById("course-att-input").value = "0";
-    document.getElementById("course-tot-input").value = "0";
+    document.getElementById("course-att-input").value = "";
+    document.getElementById("course-tot-input").value = "";
     saveCourses();
     renderCourseTracker();
     showToast(`Added ${name} to attendance tracker.`);
@@ -1173,14 +1210,23 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("wrap-pass-mte-ete").classList.toggle("hidden", t === "practical");
     document.getElementById("wrap-pass-prac").classList.toggle("hidden", t === "theory");
 
+    const box = document.getElementById("pass-result-box");
+    const list = document.getElementById("pass-check-list");
+    const missingOverall = passOverall.value.trim() === "";
+    const missingTheory = t !== "practical" && (passEte.value.trim() === "" || passMteEte.value.trim() === "");
+    const missingPrac = t !== "theory" && passPrac.value.trim() === "";
+    if (missingOverall || missingTheory || missingPrac) {
+      box.className = "tool-output";
+      box.textContent = "Enter your component and overall percentage scores above to verify pass eligibility.";
+      list.innerHTML = "";
+      return;
+    }
     const res = core.checkPassingCriteria(t, {
       ete: Number(passEte.value),
       mteEte: Number(passMteEte.value),
       pracEte: Number(passPrac.value),
       overall: Number(passOverall.value),
     });
-    const box = document.getElementById("pass-result-box");
-    const list = document.getElementById("pass-check-list");
     if (!res.valid) {
       box.className = "tool-output";
       box.textContent = res.message;
@@ -1245,23 +1291,6 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     { passive: true }
   );
-
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      document.documentElement.style.setProperty("--cx", `${e.clientX}px`);
-      document.documentElement.style.setProperty("--cy", `${e.clientY}px`);
-    },
-    { passive: true }
-  );
-
-  document.querySelectorAll("[data-spotlight]").forEach((card) => {
-    card.addEventListener("pointermove", (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      card.style.setProperty("--my", `${e.clientY - r.top}px`);
-    });
-  });
 
   // ================= COMMAND PALETTE (Ctrl/Cmd + K) =================
   const COMMANDS = [

@@ -120,15 +120,15 @@ test("buildFormattedSummary produces clean subject-wise transcript", () => {
   ];
   const overall = core.computeOverall(terms);
   const txt = core.buildFormattedSummary(terms, overall, "29 Dec 2026");
-  assert.ok(txt.includes("LPU ACADEMIC SUMMARY"));
-  assert.ok(txt.includes("TERM 1 (Quick Entry)"));
+  assert.ok(txt.includes("LPU CGPA CALCULATOR"));
+  assert.ok(txt.includes("Term 1 (Completed Term Summary)"));
   assert.ok(txt.includes("CSE306"));
   assert.ok(txt.includes("84/100"));
   assert.ok(txt.includes("A+ (9)"));
   assert.ok(txt.includes("F (Backlog)"));
   assert.ok(txt.includes("I (Incomplete)"));
-  assert.ok(txt.includes("OFFICIAL % (x10)"));
-  assert.ok(txt.includes("BACKLOGS (F)       : 1"));
+  assert.ok(txt.includes("Official % (×10)"));
+  assert.ok(txt.includes("Backlogs (F)       : 1"));
 });
 
 test("Attendance 65% condonation zone & indicative bonus marks tiers", () => {

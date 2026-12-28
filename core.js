@@ -482,12 +482,10 @@
 
   function buildFormattedSummary(terms, overall, dateLabel) {
     const lines = [];
-    const sep = "=".repeat(44);
-    const dash = "-".repeat(44);
-    lines.push(sep);
-    lines.push("LPU ACADEMIC SUMMARY");
-    if (dateLabel) lines.push(`Generated: ${dateLabel}`);
-    lines.push(sep);
+    const rule = "────────────────────────────────────────────";
+    lines.push("LPU CGPA CALCULATOR  ·  ACADEMIC SUMMARY");
+    lines.push(dateLabel ? `Report Date: ${dateLabel}` : "Official 10-Point Scale (CGPA × 10)");
+    lines.push(rule);
     lines.push("");
 
     const list = Array.isArray(terms) ? terms : [];
@@ -495,15 +493,15 @@
       const t = list[idx] || {};
       if (tr.mode === "quick") {
         const tgpaTxt = tr.valid ? tr.tgpa.toFixed(2) : "--";
-        lines.push(`TERM ${tr.index} (Quick Entry)`);
-        lines.push(`  TGPA: ${tgpaTxt}  |  Credits: ${tr.credits || 0}`);
+        lines.push(`Term ${tr.index} (Completed Term Summary)`);
+        lines.push(`  TGPA: ${tgpaTxt}   |   Credits: ${tr.credits || 0}`);
         lines.push("");
         return;
       }
 
       const subjects = Array.isArray(t.subjects) ? t.subjects : [];
       const tgpaTxt = tr.valid ? tr.tgpa.toFixed(2) : "--";
-      lines.push(`TERM ${tr.index} — TGPA: ${tgpaTxt}  |  Credits: ${tr.credits || 0}`);
+      lines.push(`Term ${tr.index}  ·  TGPA: ${tgpaTxt}  ·  Credits: ${tr.credits || 0}`);
       let rowCount = 0;
       subjects.forEach((s, sIdx) => {
         const crRaw = String(s.credits ?? "").trim();
@@ -545,25 +543,26 @@
 
         const name = String(s.name ?? "").trim() || `Course ${sIdx + 1}`;
         const crTxt = Number.isFinite(crNum) && crNum > 0 ? `${crNum} cr` : "--";
-        lines.push(`  • ${name.padEnd(12)} | ${crTxt.padEnd(5)} | ${scoreStr.padEnd(7)} | ${gradeStr} (${ptsStr})`);
+        lines.push(`  ${name.padEnd(12)} | ${crTxt.padEnd(5)} | ${scoreStr.padEnd(7)} | ${gradeStr} (${ptsStr})`);
         rowCount += 1;
       });
       if (!rowCount) lines.push("  (No subjects entered)");
       lines.push("");
     });
 
-    lines.push(dash);
-    lines.push(`OVERALL CGPA       : ${overall.hasData ? overall.cgpa.toFixed(2) : "--"} / 10.00`);
-    lines.push(`OFFICIAL % (x10)   : ${overall.hasData ? overall.percentage.toFixed(1) + "%" : "--"}`);
-    lines.push(`TOTAL CREDITS      : ${overall.hasData ? overall.totalCredits : 0}`);
-    lines.push(`STANDING           : ${overall.standing.label}`);
-    if (overall.totalBacklogs > 0) lines.push(`BACKLOGS (F)       : ${overall.totalBacklogs}`);
-    if (overall.totalFails > 0) lines.push(`REAPPEAR / INC     : ${overall.totalFails}`);
+    lines.push(rule);
+    lines.push(`Overall CGPA       : ${overall.hasData ? overall.cgpa.toFixed(2) : "--"} / 10.00`);
+    lines.push(`Official % (×10)   : ${overall.hasData ? overall.percentage.toFixed(1) + "%" : "--"}`);
+    lines.push(`Total Credits      : ${overall.hasData ? overall.totalCredits : 0}`);
+    lines.push(`Academic Standing  : ${overall.standing.label}`);
+    if (overall.totalBacklogs > 0) lines.push(`Backlogs (F)       : ${overall.totalBacklogs}`);
+    if (overall.totalFails > 0) lines.push(`Reappear / Inc     : ${overall.totalFails}`);
     if (overall.hasData && Math.abs(overall.projectedCgpa - overall.cgpa) > 0.009) {
-      lines.push(`EXPECTED (4-Cr)    : ${overall.projectedCgpa.toFixed(2)}`);
+      lines.push(`Projected (4-Cr)   : ${overall.projectedCgpa.toFixed(2)}`);
     }
-    lines.push(dash);
-    lines.push("Report generated via lpu-cgpa-calculator-nu.vercel.app");
+    lines.push(rule);
+    lines.push("LPU CGPA Calculator  ·  lpu-cgpa-calculator-nu.vercel.app");
+    lines.push("Unofficial estimate · LPU All Updates");
     return lines.join("\n");
   }
 
