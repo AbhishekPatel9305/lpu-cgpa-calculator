@@ -309,6 +309,27 @@ body {
   transform: translateY(-1px);
   box-shadow: 0 0 12px var(--accent-glow);
 }
+.icon-btn.social-li:hover { border-color: rgba(56, 189, 248, 0.55); color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+.icon-btn.social-ig:hover { border-color: rgba(244, 114, 182, 0.55); color: #f472b6; box-shadow: 0 0 12px rgba(244, 114, 182, 0.25); }
+.icon-btn.social-gh:hover { border-color: var(--ink); color: var(--ink); box-shadow: 0 0 12px rgba(148, 163, 184, 0.25); }
+
+.install-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--emerald-border);
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 140ms ease;
+}
+.install-pill:hover { transform: translateY(-1px); box-shadow: 0 0 14px rgba(52, 211, 153, 0.28); }
 
 /* ================= MAIN SHELL ================= */
 .main-container {
@@ -517,7 +538,7 @@ body {
 .header-credit { font-size: 0.73rem; color: var(--ink-muted); margin-left: 4px; }
 .header-credit strong { color: var(--ink-secondary); }
 
-/* Summary Dial Card */
+/* Summary Dial Card with rotating ember edge glow in Dark Mode */
 .summary-card {
   position: relative;
   overflow: hidden;
@@ -529,9 +550,28 @@ body {
 }
 
 [data-theme="dark"] .summary-card {
-  background: linear-gradient(165deg, rgba(19, 25, 39, 0.96), rgba(9, 12, 19, 0.96));
-  border-color: rgba(255, 107, 26, 0.3);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 22px 54px rgba(0, 0, 0, 0.65), 0 0 36px rgba(255, 107, 26, 0.12);
+  background: linear-gradient(165deg, rgba(16, 22, 34, 0.98), rgba(8, 11, 18, 0.98));
+  border-color: rgba(255, 107, 26, 0.34);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 22px 54px rgba(0, 0, 0, 0.65), 0 0 38px rgba(255, 107, 26, 0.14);
+}
+
+[data-theme="dark"] .summary-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -45%;
+  width: 42%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ff6b1a, #fbbf24, transparent);
+  animation: topShimmer 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.stat-pop { animation: statPop 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes statPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.07); color: var(--accent-bright); }
+  100% { transform: scale(1); }
 }
 
 .summary-card::before {
@@ -1011,6 +1051,26 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .ums-textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
 .ums-preview { max-height: 185px; overflow-y: auto; margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; }
 
+/* Interactive SGPA Chart Tooltip */
+.trend-wrap-rel { position: relative; }
+.trend-dot { cursor: pointer; transition: r 150ms ease; }
+.trend-dot:hover { r: 7; }
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 15;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: var(--result-bg);
+  color: #fff;
+  border: 1px solid var(--accent-border);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.68rem;
+  white-space: nowrap;
+  transform: translate(-50%, -120%);
+  box-shadow: var(--shadow-sm);
+}
+
 /* ================= ANALYTICS ================= */
 .analytics-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 12px; margin-top: 12px; }
 .goal-pills { display: inline-flex; gap: 3px; background: var(--surface-subtle); padding: 2.5px; border-radius: 7px; border: 1px solid var(--line); }
@@ -1187,7 +1247,10 @@ tbody td:nth-child(3) { font-family: "JetBrains Mono", ui-monospace, monospace; 
 
 @media (max-width: 680px) {
   body { padding-bottom: 72px; }
-  .topbar-inner { padding: 8px 12px; }
+  .topbar-inner { padding: 8px 10px; gap: 6px; }
+  .topbar-right { gap: 4px; }
+  .topbar-right .icon-btn { width: 28px; height: 28px; font-size: 0.78rem; }
+  .install-pill span { display: none; }
   .route-nav, .kbd-btn { display: none; }
   .main-container { padding: 10px 12px 26px; }
   .community-follow-strip { padding: 7px 10px; gap: 9px; margin-bottom: 12px; }

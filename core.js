@@ -82,12 +82,12 @@
   }
 
   function getStanding(cgpa, hasData) {
-    if (!hasData) return { label: "Awaiting marks", tier: "idle", insight: "Enter credits & marks to unlock your live insight." };
-    if (cgpa >= 8.5) return { label: "Distinction", tier: "great", insight: `Top-tier standing! Keep averaging ${(Math.max(8.5, cgpa)).toFixed(2)}+ to lock Honors.` };
-    if (cgpa >= 7.0) return { label: "First Class", tier: "good", insight: `Only +${(8.5 - cgpa).toFixed(2)} CGPA away from Distinction (8.50).` };
-    if (cgpa >= 5.0) return { label: "Good Standing", tier: "mid", insight: `Only +${(7.0 - cgpa).toFixed(2)} CGPA away from First Class (7.00).` };
-    if (cgpa >= 4.0) return { label: "Pass Standing", tier: "mid", insight: `Focus on 4-credit subjects to lift past 5.00 quickly.` };
-    return { label: "Needs Focus", tier: "low", insight: "Clear any Reappear (E) or Backlog (F) grades first for maximum CGPA jump." };
+    if (!hasData) return { label: "No data yet", tier: "idle", insight: "Enter course credits and marks or grades to generate your academic summary." };
+    if (cgpa >= 8.5) return { label: "Distinction", tier: "great", insight: `Distinction standing maintained. Target ${Math.max(8.5, cgpa).toFixed(2)}+ in upcoming terms to sustain this tier.` };
+    if (cgpa >= 7.0) return { label: "First Class", tier: "good", insight: `Within +${(8.5 - cgpa).toFixed(2)} CGPA of Distinction (8.50).` };
+    if (cgpa >= 5.0) return { label: "Good Standing", tier: "mid", insight: `Within +${(7.0 - cgpa).toFixed(2)} CGPA of First Class (7.00).` };
+    if (cgpa >= 4.0) return { label: "Pass Standing", tier: "mid", insight: "Prioritize high-credit core courses to raise your cumulative average." };
+    return { label: "Academic Alert", tier: "low", insight: "Clearing pending Reappear (E) or Backlog (F) courses delivers the largest CGPA improvement." };
   }
 
   function computeTermMetrics(term) {
@@ -241,11 +241,11 @@
 
     let insight = standing.insight;
     if (totalBacklogs > 0) {
-      insight = `You have ${totalBacklogs} Backlog (F) course${totalBacklogs > 1 ? "s" : ""}${totalFails > 0 ? ` & ${totalFails} Reappear/Incomplete` : ""} — clearing high-credit backlogs boosts CGPA fastest.`;
+      insight = `${totalBacklogs} Backlog (F) course${totalBacklogs > 1 ? "s" : ""}${totalFails > 0 ? ` and ${totalFails} Reappear/Incomplete` : ""} recorded. Clearing high-credit pending courses yields the highest CGPA gain.`;
     } else if (totalFails > 0) {
-      insight = `You have ${totalFails} Reappear/Incomplete (E/I) course${totalFails > 1 ? "s" : ""} — clearing them lifts your CGPA significantly.`;
+      insight = `${totalFails} Reappear/Incomplete (E/I) course${totalFails > 1 ? "s" : ""} recorded. Completing them will raise your cumulative average.`;
     } else if (topOpportunity && hasData && cgpa < 9.5) {
-      insight = `${standing.insight} Biggest boost chance: T${topOpportunity.term} ${topOpportunity.name} (${topOpportunity.credits} cr, ${topOpportunity.grade}).`;
+      insight = `${standing.insight} Highest improvement weight: Term ${topOpportunity.term} · ${topOpportunity.name} (${topOpportunity.credits} cr, ${topOpportunity.grade}).`;
     }
 
     return {
@@ -563,7 +563,7 @@
       lines.push(`EXPECTED (4-Cr)    : ${overall.projectedCgpa.toFixed(2)}`);
     }
     lines.push(dash);
-    lines.push("Calculated via lpu-cgpa-calculator-nu.vercel.app");
+    lines.push("Report generated via lpu-cgpa-calculator-nu.vercel.app");
     return lines.join("\n");
   }
 

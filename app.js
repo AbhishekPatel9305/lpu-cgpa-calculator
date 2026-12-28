@@ -11,13 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
     grades: "Grade Point Table & Explorer | LPU CGPA Suite",
   };
   const CIRCUMFERENCE = 2 * Math.PI * 56;
-  const PRESET_PLACEHOLDERS = [
-    "Write subject code e.g. CSE111",
-    "Write subject code e.g. MTH166",
-    "Write subject code e.g. PHY110",
-    "Write subject code e.g. CSE202",
-    "Write subject code e.g. PEL121",
-  ];
 
   const semestersContainer = document.getElementById("semesters-container");
   const semesterTemplate = document.getElementById("semester-template");
@@ -171,7 +164,9 @@ document.addEventListener("DOMContentLoaded", () => {
         link.classList.toggle("active", link.dataset.route === target);
       }
     });
-    document.title = PAGE_TITLES[target] || PAGE_TITLES.calculator;
+    document.title = latestOverall?.hasData
+      ? `${latestOverall.cgpa.toFixed(2)} CGPA · LPU Calculator`
+      : (PAGE_TITLES[target] || PAGE_TITLES.calculator);
     window.scrollTo({ top: 0, behavior: "auto" });
 
     if (target === "attendance") {
@@ -336,16 +331,6 @@ document.addEventListener("DOMContentLoaded", () => {
       saveData();
     });
 
-    card.querySelector(".add-preset-btn").addEventListener("click", () => {
-      const defaultCredits = ["4", "4", "4", "2", "3"];
-      defaultCredits.forEach((cr, i) => {
-        addSubject(listEl, card, { name: "", credits: cr, type: "marks", marks: "" }, PRESET_PLACEHOLDERS[i]);
-      });
-      recomputeAll();
-      saveData();
-      showToast("Added 5 blank LPU credit rows — type your course codes!");
-    });
-
     wireCardHeaderActions(card);
     semestersContainer.appendChild(card);
     renumberSemesters();
@@ -468,10 +453,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const has = overall.hasData;
-    tweenNumber(document.getElementById("live-cgpa"), has ? overall.cgpa : null, 2);
+    const cgpaEl = document.getElementById("live-cgpa");
+    const prevCgpaTxt = cgpaEl.textContent;
+    tweenNumber(cgpaEl, has ? overall.cgpa : null, 2);
+    if (has && prevCgpaTxt !== overall.cgpa.toFixed(2)) {
+      cgpaEl.classList.remove("stat-pop");
+      void cgpaEl.offsetWidth;
+      cgpaEl.classList.add("stat-pop");
+    }
     tweenNumber(document.getElementById("live-tgpa"), overall.tgpa !== null ? overall.tgpa : null, 2);
     tweenNumber(document.getElementById("live-pct"), has ? overall.percentage : null, 1, "%");
     document.getElementById("live-credits").textContent = has ? String(overall.totalCredits) : "--";
+    document.title = has
+      ? `${overall.cgpa.toFixed(2)} CGPA · LPU Calculator`
+      : (PAGE_TITLES[parseRoute()] || PAGE_TITLES.calculator);
 
     document.getElementById("final-cgpa").textContent = has ? overall.cgpa.toFixed(2) : "--";
     document.getElementById("final-pct").textContent = has ? `${overall.percentage.toFixed(1)}%` : "--";
@@ -570,13 +565,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const dots = pts
       .map(
         (p) =>
-          `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="var(--surface)" stroke="var(--accent-bright)" stroke-width="2.5"><title>Term ${p.idx}: ${p.val.toFixed(2)} TGPA</title></circle>
+          `<circle class="trend-dot" data-term="${p.idx}" data-tgpa="${p.val.toFixed(2)}" data-cr="${valid.find((v) => v.index === p.idx)?.credits ?? 0}" data-px="${((p.x / W) * 100).toFixed(2)}" data-py="${((p.y / H) * 100).toFixed(2)}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="var(--surface)" stroke="var(--accent-bright)" stroke-width="2.5"></circle>
            <text x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${p.val.toFixed(2)}</text>
            <text x="${p.x.toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="var(--ink-muted)" font-size="10" font-family="Inter, sans-serif">T${p.idx}</text>`
       )
       .join("");
 
-    wrap.innerHTML = `
+    wrap.innerHTML = `<div class="trend-wrap-rel">
+      <div class="chart-tooltip hidden" id="trend-tooltip"></div>
       <svg class="trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Term-by-term TGPA trend">
         <defs>
           <linearGradient id="sgpaArea" x1="0" y1="0" x2="0" y2="1">
@@ -590,7 +586,19 @@ document.addEventListener("DOMContentLoaded", () => {
         ${areaPath ? `<path d="${areaPath}" fill="url(#sgpaArea)" />` : ""}
         ${valid.length > 1 ? `<path class="trend-line" d="${linePath}" fill="none" stroke="var(--accent-bright)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />` : ""}
         ${dots}
-      </svg>`;
+      </svg>
+    </div>`;
+
+    const tip = wrap.querySelector("#trend-tooltip");
+    wrap.querySelectorAll(".trend-dot").forEach((dot) => {
+      dot.addEventListener("pointerenter", () => {
+        tip.textContent = `Term ${dot.dataset.term} · ${dot.dataset.tgpa} TGPA · ${dot.dataset.cr} cr`;
+        tip.style.left = `${dot.dataset.px}%`;
+        tip.style.top = `${dot.dataset.py}%`;
+        tip.classList.remove("hidden");
+      });
+      dot.addEventListener("pointerleave", () => tip.classList.add("hidden"));
+    });
   }
 
   document.querySelectorAll(".goal-pill").forEach((pill) => {
@@ -1008,35 +1016,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("export-pdf-btn").addEventListener("click", exportFormattedPdf);
 
-  document.getElementById("export-json-btn").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(serializeData(), null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "lpu_cgpa_backup.json";
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast("Exported lpu_cgpa_backup.json");
-  });
-
-  document.getElementById("import-json-input").addEventListener("change", async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const parsed = JSON.parse(await file.text());
-      if (Array.isArray(parsed)) {
-        restoreFromData(parsed);
-        saveData();
-        showToast("Backup restored successfully!");
-      } else {
-        showToast("Invalid backup structure.");
-      }
-    } catch {
-      showToast("Could not parse JSON backup file.");
-    }
-    e.target.value = "";
-  });
-
   document.getElementById("print-btn").addEventListener("click", () => {
     buildPrintSheet();
     window.print();
@@ -1286,17 +1265,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ================= COMMAND PALETTE (Ctrl/Cmd + K) =================
   const COMMANDS = [
-    { label: "Go to CGPA Calculator", icon: "fa-calculator", key: "Home", run: () => navigate("calculator") },
-    { label: "Go to 75% Attendance Guard", icon: "fa-calendar-check", key: "Attend", run: () => navigate("attendance") },
-    { label: "Go to Passing Criteria & Self-Check", icon: "fa-clipboard-check", key: "Rules", run: () => navigate("guidelines") },
-    { label: "Go to Grade Point Table & Explorer", icon: "fa-table", key: "Grades", run: () => navigate("grades") },
-    { label: "Paste UMS Result Rows", icon: "fa-paste", key: "UMS", run: () => { navigate("calculator"); openUmsModal(); } },
-    { label: "Try Sample 3-Term LPU Data", icon: "fa-wand-magic-sparkles", key: "Demo", run: () => { navigate("calculator"); loadSampleDemo(); } },
-    { label: "Copy Subject-Wise Summary", icon: "fa-copy", key: "Copy", run: () => document.getElementById("copy-summary-btn").click() },
-    { label: "Export Formatted PDF Marksheet", icon: "fa-file-pdf", key: "PDF", run: () => exportFormattedPdf() },
-    { label: "Print A4 Academic Summary", icon: "fa-print", key: "Print", run: () => { buildPrintSheet(); window.print(); } },
-    { label: "Backup Data as JSON", icon: "fa-download", key: "JSON", run: () => document.getElementById("export-json-btn").click() },
-    { label: "Toggle Dark / Light Theme", icon: "fa-moon", key: "Theme", run: () => themeBtn.click() },
+    { label: "Calculator", icon: "fa-calculator", key: "Home", run: () => navigate("calculator") },
+    { label: "Attendance Eligibility", icon: "fa-calendar-check", key: "Attend", run: () => navigate("attendance") },
+    { label: "Passing Criteria", icon: "fa-clipboard-check", key: "Rules", run: () => navigate("guidelines") },
+    { label: "Grade Point Reference", icon: "fa-table", key: "Grades", run: () => navigate("grades") },
+    { label: "Import from UMS", icon: "fa-paste", key: "UMS", run: () => { navigate("calculator"); openUmsModal(); } },
+    { label: "Load Sample Data", icon: "fa-play", key: "Sample", run: () => { navigate("calculator"); loadSampleDemo(); } },
+    { label: "Copy Academic Summary", icon: "fa-copy", key: "Copy", run: () => document.getElementById("copy-summary-btn").click() },
+    { label: "Export PDF Report", icon: "fa-file-pdf", key: "PDF", run: () => exportFormattedPdf() },
+    { label: "Print A4 Report", icon: "fa-print", key: "Print", run: () => { buildPrintSheet(); window.print(); } },
+    { label: "Toggle Color Theme", icon: "fa-moon", key: "Theme", run: () => themeBtn.click() },
   ];
 
   // ================= UMS PASTE IMPORT MODAL =================
@@ -1390,7 +1368,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   document.getElementById("open-cmd-btn").addEventListener("click", openCmd);
-  document.getElementById("footer-cmd-btn").addEventListener("click", openCmd);
   document.getElementById("cmd-close-btn").addEventListener("click", closeCmd);
   cmdBackdrop.addEventListener("click", (e) => {
     if (e.target === cmdBackdrop) closeCmd();
@@ -1429,7 +1406,28 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Register Offline Service Worker (PWA)
+  // Register Offline Service Worker & PWA Install Prompt
+  let deferredPrompt = null;
+  const installBtn = document.getElementById("install-pwa-btn");
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtn) installBtn.classList.remove("hidden");
+  });
+  if (installBtn) {
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice.catch(() => {});
+      deferredPrompt = null;
+      installBtn.classList.add("hidden");
+    });
+  }
+  window.addEventListener("appinstalled", () => {
+    if (installBtn) installBtn.classList.add("hidden");
+    showToast("App installed for offline access.");
+  });
+
   if ("serviceWorker" in navigator && /^https?:/.test(window.location.protocol)) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});

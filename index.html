@@ -62,7 +62,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=suite-4" />
+    <link rel="stylesheet" href="style.css?v=suite-5" />
   </head>
   <body>
     <div class="ambient-cursor" aria-hidden="true"></div>
@@ -94,13 +94,22 @@
         <div class="topbar-right">
           <button
             type="button"
+            id="install-pwa-btn"
+            class="install-pill hidden"
+            title="Install app for offline access"
+            aria-label="Install app"
+          >
+            <i class="fas fa-download"></i><span>Install</span>
+          </button>
+          <button
+            type="button"
             id="open-cmd-btn"
             class="kbd-btn"
-            title="Quick jump (Ctrl + K)"
-            aria-label="Open quick jump palette"
+            title="Quick navigation (Ctrl + K)"
+            aria-label="Open quick navigation"
           >
             <i class="fas fa-search"></i>
-            <span class="kbd-label">Jump</span>
+            <span class="kbd-label">Search</span>
             <kbd>Ctrl K</kbd>
           </button>
           <button
@@ -116,10 +125,28 @@
             href="https://github.com/AbhishekPatel9305"
             target="_blank"
             rel="noopener noreferrer"
-            class="icon-btn"
+            class="icon-btn social-gh"
             title="GitHub"
             aria-label="GitHub profile"
             ><i class="fab fa-github"></i
+          ></a>
+          <a
+            href="https://www.linkedin.com/in/abhishekkumar9305/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="icon-btn social-li"
+            title="LinkedIn"
+            aria-label="LinkedIn profile"
+            ><i class="fab fa-linkedin"></i
+          ></a>
+          <a
+            href="https://www.instagram.com/abhishek.patel_45"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="icon-btn social-ig"
+            title="Instagram"
+            aria-label="Instagram profile"
+            ><i class="fab fa-instagram"></i
           ></a>
         </div>
       </div>
@@ -139,8 +166,8 @@
           <img src="data:image/jpeg;base64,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" alt="LPU All Updates emblem" />
         </span>
         <span class="community-follow-copy">
-          <strong>Follow LPU All Updates</strong>
-          <small>Be part of our 20K+ LPU community for campus updates and student resources</small>
+          <strong>LPU All Updates</strong>
+          <small>Campus announcements, exam schedules, and verified student resources</small>
         </span>
         <span class="community-follow-cta">
           <i class="fab fa-whatsapp"></i> Follow <i class="fas fa-arrow-right"></i>
@@ -151,33 +178,28 @@
       <!-- PAGE 1: CGPA CALCULATOR (PRIMARY HOME TARGET)                    -->
       <!-- ================================================================ -->
       <section class="page-view" id="view-calculator" data-view="calculator" aria-label="CGPA Calculator">
-        <div class="print-only">
-          <h2>LPU Academic Summary Sheet</h2>
-          <p id="print-timestamp" class="mono"></p>
-        </div>
-
         <div class="hero">
           <div class="hero-copy">
             <span class="hero-kicker">
               <span class="live-pulse" aria-hidden="true"></span>
-              Official LPU &times;10 Scale
+              Official LPU Grading Scale
             </span>
             <h1>LPU <span class="hero-accent">CGPA</span> Calculator</h1>
-            <p class="hero-sub">Fast TGPA &amp; CGPA tracker &mdash; auto-saved locally.</p>
+            <p class="hero-sub">Accurate TGPA, CGPA, and percentage calculation on the 10-point scale.</p>
             <div class="hero-actions no-print">
               <button type="button" id="hero-demo-btn" class="btn btn-primary">
-                <i class="fas fa-wand-magic-sparkles"></i> Try Sample Data
+                <i class="fas fa-play"></i> Load Sample
               </button>
               <span class="header-credit">
-                By <strong>LPU ALL UPDATES Team</strong>
+                Maintained by <strong>LPU All Updates</strong>
               </span>
             </div>
           </div>
 
-          <aside class="summary-card" data-spotlight aria-label="Live academic summary">
+          <aside class="summary-card" data-spotlight aria-label="Academic Summary">
             <div class="summary-card-head">
-              <span>Live Academic Dial</span>
-              <span class="live-tag"><span class="live-pulse" aria-hidden="true"></span> Real-time</span>
+              <span>Academic Summary</span>
+              <span class="live-tag"><span class="live-pulse" aria-hidden="true"></span> Live</span>
             </div>
             <div class="gauge-layout">
               <div class="gauge-wrap">
@@ -213,7 +235,7 @@
                   </div>
                 </div>
                 <div class="status-row">
-                  <span class="status-pill" id="standing-pill">Awaiting marks</span>
+                  <span class="status-pill" id="standing-pill">No data yet</span>
                   <span class="fail-badge" id="fail-count-badge"></span>
                 </div>
               </div>
@@ -231,17 +253,17 @@
               type="button"
               id="add-quick-term-btn"
               class="btn btn-sm"
-              title="Add a past term using only TGPA and total credits"
+              title="Add a completed term using TGPA and total credits"
             >
-              <i class="fas fa-bolt"></i> Quick Past Term
+              <i class="fas fa-bolt"></i> Past Term
             </button>
             <button
               type="button"
               id="open-ums-btn"
               class="btn btn-sm"
-              title="Paste rows directly from UMS grade table"
+              title="Import rows copied directly from UMS"
             >
-              <i class="fas fa-paste"></i> Paste UMS
+              <i class="fas fa-paste"></i> Import UMS
             </button>
             <button type="button" id="collapse-all-btn" class="btn btn-sm">
               <i class="fas fa-compress-alt"></i> Collapse All
@@ -251,22 +273,16 @@
             <button type="button" id="copy-summary-btn" class="btn btn-sm" title="Copy formatted subject-wise summary">
               <i class="fas fa-copy"></i><span>Copy</span>
             </button>
-            <button type="button" id="export-pdf-btn" class="btn btn-sm btn-primary" title="Download formatted A4 PDF marksheet">
+            <button type="button" id="export-pdf-btn" class="btn btn-sm btn-primary" title="Download formatted A4 PDF report">
               <i class="fas fa-file-pdf"></i><span>Export PDF</span>
             </button>
-            <button type="button" id="print-btn" class="btn btn-sm" title="Print formatted A4 marksheet">
+            <button type="button" id="print-btn" class="btn btn-sm" title="Print formatted A4 report">
               <i class="fas fa-print"></i><span>Print</span>
             </button>
-            <button type="button" id="reset-btn" class="btn btn-danger btn-sm" title="Reset all">
+            <button type="button" id="reset-btn" class="btn btn-danger btn-sm" title="Clear all terms">
               <i class="fas fa-trash-alt"></i><span>Reset</span>
             </button>
           </div>
-          <input
-            type="file"
-            id="import-json-input"
-            accept=".json,application/json"
-            class="hidden"
-          />
         </div>
 
         <div id="semesters-container"></div>
@@ -304,8 +320,8 @@
             </div>
           </div>
           <div class="insight-line">
-            <i class="fas fa-bolt"></i>
-            <span id="live-insight">Enter credits &amp; marks to unlock your live insight.</span>
+            <i class="fas fa-circle-info"></i>
+            <span id="live-insight">Enter course credits and marks or grades to generate your academic summary.</span>
           </div>
           <div class="ref-badges hidden" id="placement-ref-strip" aria-label="Typical reference thresholds"></div>
         </div>
@@ -337,11 +353,11 @@
         </div>
 
         <div class="disclaimer-box">
-          <i class="fas fa-info-circle"></i>
+          <i class="fas fa-circle-info"></i>
           <p>
-            Estimate based on LPU&rsquo;s standard grade table &amp; official
-            <strong>CGPA &times; 10</strong> percentage formula. Actual grades may vary due to
-            relative grading. Data stays saved privately in your browser (<code>lpu-cgpa-calculator-v3</code>).
+            Calculations follow the standard LPU grade table and official
+            <strong>CGPA &times; 10</strong> percentage formula. Final results may vary due to
+            relative grading. Entries are saved locally in your browser.
           </p>
         </div>
       </section>
@@ -352,11 +368,11 @@
       <section class="page-view hidden" id="view-attendance" data-view="attendance" aria-label="Attendance Guard">
         <div class="page-header">
           <div>
-            <span class="section-kicker">Exam Eligibility Guard</span>
-            <h1>LPU 75% Attendance Checker &amp; Tracker</h1>
+            <span class="section-kicker">Academic Eligibility</span>
+            <h1>Attendance Eligibility Tracker</h1>
             <p>
-              Know immediately how many classes you can skip safely—or must attend consecutively—plus
-              log daily Present/Absent across your subjects.
+              Calculate safe absences, required recovery classes, and medical/duty leave
+              condonation thresholds across your courses.
             </p>
           </div>
           <a href="#/calculator" class="btn btn-sm" data-route="calculator">
@@ -449,11 +465,11 @@
       <section class="page-view hidden" id="view-guidelines" data-view="guidelines" aria-label="Passing Criteria and Rules">
         <div class="page-header">
           <div>
-            <span class="section-kicker">Academic Guidelines</span>
-            <h1>Subject-wise Passing Criteria</h1>
+            <span class="section-kicker">Academic Regulations</span>
+            <h1>Passing Criteria</h1>
             <p>
-              Official component-wise &amp; overall rules—plus an interactive pass/fail self-checker
-              before results drop.
+              Review component-wise and aggregate pass thresholds, then verify your percentage
+              scores before final results are published.
             </p>
           </div>
           <a href="#/calculator" class="btn btn-sm" data-route="calculator">
@@ -586,11 +602,11 @@
       <section class="page-view hidden" id="view-grades" data-view="grades" aria-label="Grade Point Table">
         <div class="page-header">
           <div>
-            <span class="section-kicker">Grading System Reference</span>
-            <h1>Grade Point Table &amp; Marks Explorer</h1>
+            <span class="section-kicker">Grading Scale</span>
+            <h1>Grade Point Reference</h1>
             <p>
-              Explore how raw marks map to LPU grades, points, Backlog (F), Reappear (E), and the
-              4-credit relative-curve buffer.
+              Standard marks-to-grade mapping, zero-point designations (E, F, I), and 4-credit
+              relative grading expectations.
             </p>
           </div>
           <a href="#/calculator" class="btn btn-sm" data-route="calculator">
@@ -685,8 +701,8 @@
               <p>All three carry 0 grade points until cleared: <strong>E = Reappear</strong>, <strong>F = Backlog</strong>, and <strong>I = Incomplete</strong>.</p>
             </div>
             <div class="faq-card">
-              <strong>Is my marks data sent to any server?</strong>
-              <p>Never. Everything lives only in your browser&rsquo;s <code>localStorage</code> with JSON backup export/import.</p>
+              <strong>Is my academic data stored on a server?</strong>
+              <p>No. All calculations and saved entries remain strictly in your browser&rsquo;s local storage with instant PDF and summary export.</p>
             </div>
           </div>
         </div>
@@ -720,17 +736,8 @@
               rel="noopener noreferrer"
               ><i class="fab fa-instagram"></i> Instagram</a
             >
-            <button type="button" id="export-json-btn">
-              <i class="fas fa-download"></i> Backup JSON
-            </button>
-            <label for="import-json-input" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;color:var(--ink-secondary);font-size:0.75rem;font-weight:500">
-              <i class="fas fa-upload"></i> Restore JSON
-            </label>
-            <button type="button" id="footer-cmd-btn">
-              <i class="fas fa-keyboard"></i> Shortcuts (Ctrl+K)
-            </button>
           </div>
-          <p class="copyright">Designed for LPU Students</p>
+          <p class="copyright">Built for Lovely Professional University students.</p>
         </div>
       </footer>
     </main>
@@ -817,15 +824,10 @@
           </div>
 
           <div class="quick-add-toolbar no-print">
-            <div class="controls-group">
-              <button type="button" class="btn btn-sm btn-primary add-subject-btn">
-                <i class="fas fa-plus"></i> Add Subject
-              </button>
-              <button type="button" class="btn btn-xs btn-ghost add-preset-btn">
-                <i class="fas fa-bolt"></i> +5 Blank LPU Rows
-              </button>
-            </div>
-            <span class="hint-sm">Tip: Press <kbd class="mono">Enter</kbd> in marks to add next</span>
+            <button type="button" class="btn btn-sm btn-primary add-subject-btn">
+              <i class="fas fa-plus"></i> Add Subject
+            </button>
+            <span class="hint-sm">Press <kbd class="mono">Enter</kbd> in marks to add the next row</span>
           </div>
         </div>
       </div>
@@ -982,7 +984,7 @@
 
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <script src="core.js?v=suite-4"></script>
-    <script src="app.js?v=suite-4"></script>
+    <script src="core.js?v=suite-5"></script>
+    <script src="app.js?v=suite-5"></script>
   </body>
 </html>
