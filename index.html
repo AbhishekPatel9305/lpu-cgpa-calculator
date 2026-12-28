@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LPU CGPA Calculator | Pro Academic Suite</title>
+    <title>LPU CGPA Calculator | Academic Suite</title>
     <meta
       name="description"
-      content="Fast, handcrafted LPU CGPA & TGPA calculator with official CGPA × 10 percentage, target planner, reappear simulator, 75% attendance checker, dark mode, JSON backup, and print marksheet."
+      content="Multi-page LPU CGPA & TGPA web app with official CGPA × 10 percentage, SGPA trend chart, target planner, reappear simulator, 75% attendance tracker, passing criteria self-checker, and print marksheet."
     />
     <meta name="theme-color" content="#e55300" />
     <link
@@ -31,21 +31,50 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=pro-4" />
+    <link rel="stylesheet" href="style.css?v=suite-1" />
   </head>
   <body>
+    <div class="ambient-cursor" aria-hidden="true"></div>
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Sticky Multi-Page Header -->
     <header class="topbar" aria-label="Primary navigation">
       <div class="topbar-inner">
-        <a class="brand-mark" href="#top" aria-label="LPU CGPA Calculator">
-          <span class="brand-dot" aria-hidden="true"></span>
+        <a class="brand-mark" href="#/calculator" data-route="calculator">
+          <span class="brand-badge" aria-hidden="true">L</span>
           <span>LPU CGPA</span>
         </a>
-        <nav class="nav-actions" aria-label="Page sections">
-          <a href="#calculator" class="nav-link">Calculator</a>
-          <a href="#passing-criteria" class="nav-link">Passing Criteria</a>
-          <a href="#reference" class="nav-link">Grade Table</a>
+
+        <nav class="route-nav" aria-label="App pages">
+          <a href="#/calculator" class="route-link active" data-route="calculator">
+            <i class="fas fa-calculator"></i><span>Calculator</span>
+          </a>
+          <a href="#/planner" class="route-link" data-route="planner">
+            <i class="fas fa-bullseye"></i><span>Planner</span>
+          </a>
+          <a href="#/attendance" class="route-link" data-route="attendance">
+            <i class="fas fa-calendar-check"></i><span>Attendance</span>
+          </a>
+          <a href="#/guidelines" class="route-link" data-route="guidelines">
+            <i class="fas fa-clipboard-check"></i><span>Passing Rules</span>
+          </a>
+          <a href="#/grades" class="route-link" data-route="grades">
+            <i class="fas fa-table"></i><span>Grade Table</span>
+          </a>
         </nav>
+
         <div class="topbar-right">
+          <button
+            type="button"
+            id="open-cmd-btn"
+            class="kbd-btn"
+            title="Quick jump (Ctrl + K)"
+            aria-label="Open quick jump palette"
+          >
+            <i class="fas fa-search"></i>
+            <span class="kbd-label">Jump</span>
+            <kbd>Ctrl K</kbd>
+          </button>
           <button
             type="button"
             id="theme-toggle-btn"
@@ -64,30 +93,13 @@
             aria-label="GitHub profile"
             ><i class="fab fa-github"></i
           ></a>
-          <a
-            href="https://www.linkedin.com/in/abhishekkumar9305/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="icon-btn"
-            title="LinkedIn"
-            aria-label="LinkedIn profile"
-            ><i class="fab fa-linkedin"></i
-          ></a>
-          <a
-            href="https://www.instagram.com/abhishek.patel_45"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="icon-btn"
-            title="Instagram"
-            aria-label="Instagram profile"
-            ><i class="fab fa-instagram"></i
-          ></a>
         </div>
       </div>
       <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     </header>
 
-    <main class="main-container" id="top">
+    <main class="main-container" id="app-top">
+      <!-- Slim Community Strip (shared across pages) -->
       <a
         class="community-follow-strip"
         href="https://whatsapp.com/channel/0029VbAg5sKFy72FtpxgY22V"
@@ -103,470 +115,702 @@
           <small>Be part of our 20K+ LPU community for campus updates and student resources</small>
         </span>
         <span class="community-follow-cta">
-          <i class="fab fa-whatsapp"></i> Follow Channel <i class="fas fa-arrow-right"></i>
+          <i class="fab fa-whatsapp"></i> Follow <i class="fas fa-arrow-right"></i>
         </span>
       </a>
 
-      <section class="hero" aria-label="Overview">
-        <div class="hero-copy">
-          <span class="hero-kicker">
-            <span class="live-pulse" aria-hidden="true"></span>
-            LPU Official &times;10 Scale &middot; Local Auto-Save
-          </span>
-          <h1>
-            Track your <span class="hero-accent-word">CGPA</span>,<br />
-            plan every term.
-          </h1>
-          <p>
-            Calculate TGPA, cumulative CGPA, and official LPU percentage (&times;10)
-            with a target planner, reappear simulator, and 75% attendance checker.
-          </p>
-          <div class="hero-actions no-print">
-            <a href="#calculator" class="btn btn-primary">
-              <i class="fas fa-calculator"></i> Start Calculating
-            </a>
-            <span class="header-credit">
-              Made by <strong>LPU ALL UPDATES Team</strong>
+      <!-- ================================================================ -->
+      <!-- PAGE 1: CGPA CALCULATOR (PRIMARY HOME TARGET)                    -->
+      <!-- ================================================================ -->
+      <section class="page-view" id="view-calculator" data-view="calculator" aria-label="CGPA Calculator">
+        <div class="print-only">
+          <h2>LPU Academic Summary Sheet</h2>
+          <p id="print-timestamp" class="mono"></p>
+        </div>
+
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="hero-kicker">
+              <span class="live-pulse" aria-hidden="true"></span>
+              Official LPU &times;10 Scale &middot; Auto-Saved Locally
             </span>
+            <h1>
+              Precision <span class="hero-accent">CGPA</span><br />
+              for LPU students.
+            </h1>
+            <p class="hero-sub">
+              Your dedicated CGPA &amp; TGPA workspace with live SGPA trend chart,
+              credit-weighted grade distribution, 4-credit relative-curve preview, and
+              print-ready marksheet.
+            </p>
+            <div class="hero-actions no-print">
+              <button type="button" id="hero-demo-btn" class="btn btn-primary">
+                <i class="fas fa-wand-magic-sparkles"></i> Try Sample Data
+              </button>
+              <a href="#/planner" class="btn" data-route="planner">
+                <i class="fas fa-bullseye"></i> Plan Target CGPA
+              </a>
+              <span class="header-credit">
+                By <strong>LPU ALL UPDATES Team</strong>
+              </span>
+            </div>
+            <div class="hero-shortcuts no-print">
+              <a href="#/attendance" class="shortcut-chip" data-route="attendance">
+                <i class="fas fa-calendar-check"></i> 75% Attendance Guard
+              </a>
+              <a href="#/guidelines" class="shortcut-chip" data-route="guidelines">
+                <i class="fas fa-check-double"></i> Pass / Fail Self-Check
+              </a>
+              <a href="#/grades" class="shortcut-chip" data-route="grades">
+                <i class="fas fa-sliders"></i> Marks &rarr; Grade Explorer
+              </a>
+            </div>
+          </div>
+
+          <aside class="summary-card" data-spotlight aria-label="Live academic summary">
+            <div class="summary-card-head">
+              <span>Live Academic Dial</span>
+              <span class="live-tag"><span class="live-pulse" aria-hidden="true"></span> Real-time</span>
+            </div>
+            <div class="gauge-layout">
+              <div class="gauge-wrap">
+                <svg class="gauge-svg" viewBox="0 0 140 140" aria-hidden="true">
+                  <circle class="gauge-ticks" cx="70" cy="70" r="65"></circle>
+                  <circle class="gauge-track" cx="70" cy="70" r="56"></circle>
+                  <circle class="gauge-arc" id="gauge-arc" cx="70" cy="70" r="56"></circle>
+                </svg>
+                <div class="gauge-center">
+                  <span class="stat-val" id="live-cgpa">--</span>
+                  <small>CGPA</small>
+                </div>
+              </div>
+              <div class="gauge-side">
+                <div class="mini-row">
+                  <div class="mini-metric">
+                    <small>Term TGPA</small>
+                    <strong id="live-tgpa">--</strong>
+                  </div>
+                  <div class="mini-metric">
+                    <small>LPU % (&times;10)</small>
+                    <strong id="live-pct">--</strong>
+                  </div>
+                </div>
+                <div class="mini-row">
+                  <div class="mini-metric">
+                    <small>Credits</small>
+                    <strong id="live-credits">--</strong>
+                  </div>
+                  <div class="mini-metric">
+                    <small>Terms</small>
+                    <strong id="live-terms">1</strong>
+                  </div>
+                </div>
+                <div class="status-row">
+                  <span class="status-pill" id="standing-pill">Awaiting marks</span>
+                  <span class="fail-badge" id="fail-count-badge"></span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Calculator Workspace Controls -->
+        <div class="controls no-print">
+          <div class="controls-group">
+            <button type="button" id="add-semester-btn" class="btn btn-primary btn-sm">
+              <i class="fas fa-plus"></i> Add Term
+            </button>
+            <button
+              type="button"
+              id="add-quick-term-btn"
+              class="btn btn-sm"
+              title="Add a past term using only TGPA and total credits"
+            >
+              <i class="fas fa-bolt"></i> Quick Past Term
+            </button>
+            <button type="button" id="collapse-all-btn" class="btn btn-sm">
+              <i class="fas fa-compress-alt"></i> Collapse All
+            </button>
+          </div>
+          <div class="controls-group">
+            <button type="button" id="copy-summary-btn" class="btn btn-sm" title="Copy summary">
+              <i class="fas fa-copy"></i><span>Copy</span>
+            </button>
+            <button type="button" id="export-json-btn" class="btn btn-sm" title="Export JSON backup">
+              <i class="fas fa-download"></i><span>Export</span>
+            </button>
+            <label class="btn btn-sm" for="import-json-input" title="Import JSON backup">
+              <i class="fas fa-upload"></i><span>Import</span>
+            </label>
+            <input
+              type="file"
+              id="import-json-input"
+              accept=".json,application/json"
+              class="hidden"
+            />
+            <button type="button" id="print-btn" class="btn btn-sm" title="Print A4 marksheet">
+              <i class="fas fa-print"></i><span>Print</span>
+            </button>
+            <button type="button" id="reset-btn" class="btn btn-danger btn-sm" title="Reset all">
+              <i class="fas fa-trash-alt"></i><span>Reset</span>
+            </button>
           </div>
         </div>
 
-        <aside class="summary-card" data-spotlight aria-label="Live academic summary">
-          <div class="summary-card-head">
-            <span>Live Summary</span>
-            <span class="live-tag"><span class="live-pulse" aria-hidden="true"></span> Auto</span>
-          </div>
-          <div class="gauge-layout">
-            <div class="gauge-wrap">
-              <svg class="gauge-svg" viewBox="0 0 140 140" aria-hidden="true">
-                <circle class="gauge-track" cx="70" cy="70" r="58"></circle>
-                <circle class="gauge-arc" id="gauge-arc" cx="70" cy="70" r="58"></circle>
-              </svg>
-              <div class="gauge-center">
-                <span class="stat-val" id="live-cgpa">--</span>
-                <small>CGPA</small>
-              </div>
+        <div id="semesters-container"></div>
+
+        <!-- Overall Dark Result Card -->
+        <div class="overall-result-card" data-spotlight>
+          <div class="overall-grid">
+            <div class="result-item">
+              <span class="label">Overall CGPA</span>
+              <span class="value" id="final-cgpa">--</span>
             </div>
-            <div class="gauge-side">
-              <div class="mini-row">
-                <div class="mini-metric">
-                  <small>Term TGPA</small>
-                  <strong id="live-tgpa">--</strong>
-                </div>
-                <div class="mini-metric">
-                  <small>LPU % (&times;10)</small>
-                  <strong id="live-pct">--</strong>
-                </div>
-              </div>
+            <div class="result-item">
+              <span class="label">Official % (CGPA &times; 10)</span>
+              <span class="value" id="final-pct">--</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Total Credits</span>
+              <span class="value" id="final-credits">--</span>
+            </div>
+            <div class="result-item hidden" id="projected-cgpa-row">
+              <span class="label">Expected CGPA (4-Cr Curve)</span>
+              <span class="value sub-value" id="projected-cgpa">--</span>
+            </div>
+          </div>
+          <div class="meter-wrap">
+            <div class="meter-track">
+              <div class="meter-fill" id="cgpa-meter-fill"></div>
+            </div>
+            <div class="meter-scale">
+              <span>0.0</span>
+              <span>4.0 Pass</span>
+              <span>7.0 First Class</span>
+              <span>8.5 Distinction</span>
+              <span>10.0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Crazy Creative Analytics Row -->
+        <div class="analytics-grid">
+          <div class="panel">
+            <div class="panel-head-row">
               <div>
-                <span class="status-pill" id="standing-pill">Awaiting marks</span>
+                <span class="section-kicker">Trajectory</span>
+                <h3>Term-by-Term TGPA Trend</h3>
               </div>
+              <span class="hint-sm mono" id="trend-goal-label">Target: 8.00</span>
             </div>
+            <div id="trend-chart-wrap"></div>
           </div>
-        </aside>
+
+          <div class="panel">
+            <span class="section-kicker">Mix</span>
+            <h3>Grade Distribution (Credits)</h3>
+            <div id="dist-chart-wrap"></div>
+          </div>
+        </div>
+
+        <div class="disclaimer-box">
+          <i class="fas fa-info-circle"></i>
+          <p>
+            Estimate based on LPU&rsquo;s standard grade table &amp; official
+            <strong>CGPA &times; 10</strong> percentage formula. Actual grades may vary due to
+            relative grading. Data stays saved privately in your browser (<code>lpu-cgpa-calculator-v3</code>).
+          </p>
+        </div>
       </section>
 
-      <section id="calculator" aria-label="Academic workspace">
-        <div class="tabs-bar no-print" role="tablist" aria-label="Workspace modes">
-          <button
-            type="button"
-            class="tab-btn active"
-            data-tab="tab-calc"
-            role="tab"
-            aria-selected="true"
-            aria-controls="tab-calc"
-          >
-            <i class="fas fa-layer-group"></i><span>Calculator</span>
-          </button>
-          <button
-            type="button"
-            class="tab-btn"
-            data-tab="tab-planner"
-            role="tab"
-            aria-selected="false"
-            aria-controls="tab-planner"
-          >
-            <i class="fas fa-bullseye"></i><span>Target &amp; Reappear</span>
-          </button>
-          <button
-            type="button"
-            class="tab-btn"
-            data-tab="tab-attendance"
-            role="tab"
-            aria-selected="false"
-            aria-controls="tab-attendance"
-          >
-            <i class="fas fa-calendar-check"></i><span>Attendance 75%</span>
-          </button>
-        </div>
-
-        <!-- Tab 1: Calculator -->
-        <div class="tab-panel" id="tab-calc" role="tabpanel">
-          <div class="controls no-print">
-            <div class="controls-group">
-              <button type="button" id="add-semester-btn" class="btn btn-primary btn-sm">
-                <i class="fas fa-plus"></i> Add Term
-              </button>
-              <button
-                type="button"
-                id="add-quick-term-btn"
-                class="btn btn-sm"
-                title="Add a past term using only TGPA and total credits"
-              >
-                <i class="fas fa-bolt"></i> Quick Past Term
-              </button>
-              <button type="button" id="collapse-all-btn" class="btn btn-sm">
-                <i class="fas fa-compress-alt"></i> Collapse All
-              </button>
-            </div>
-            <div class="controls-group">
-              <button type="button" id="copy-summary-btn" class="btn btn-sm" title="Copy summary">
-                <i class="fas fa-copy"></i><span>Copy</span>
-              </button>
-              <button type="button" id="export-json-btn" class="btn btn-sm" title="Export JSON backup">
-                <i class="fas fa-download"></i><span>Export</span>
-              </button>
-              <label class="btn btn-sm" for="import-json-input" title="Import JSON backup">
-                <i class="fas fa-upload"></i><span>Import</span>
-              </label>
-              <input
-                type="file"
-                id="import-json-input"
-                accept=".json,application/json"
-                class="hidden"
-              />
-              <button type="button" id="print-btn" class="btn btn-sm" title="Print A4 marksheet">
-                <i class="fas fa-print"></i><span>Print</span>
-              </button>
-              <button type="button" id="reset-btn" class="btn btn-danger btn-sm" title="Reset all">
-                <i class="fas fa-trash-alt"></i><span>Reset</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="semesters-container"></div>
-
-          <div class="overall-result-card" data-spotlight>
-            <div class="overall-grid">
-              <div class="result-item">
-                <span class="label">Overall CGPA</span>
-                <span class="value" id="final-cgpa">--</span>
-              </div>
-              <div class="result-item">
-                <span class="label">Official % (CGPA &times; 10)</span>
-                <span class="value" id="final-pct">--</span>
-              </div>
-              <div class="result-item">
-                <span class="label">Total Credits</span>
-                <span class="value" id="final-credits">--</span>
-              </div>
-              <div class="result-item hidden" id="projected-cgpa-row">
-                <span class="label">Expected CGPA (4-Cr Curve)</span>
-                <span class="value sub-value" id="projected-cgpa">--</span>
-              </div>
-            </div>
-            <div class="meter-wrap">
-              <div class="meter-track">
-                <div class="meter-fill" id="cgpa-meter-fill"></div>
-              </div>
-              <div class="meter-scale">
-                <span>0.0</span>
-                <span>4.0 Pass</span>
-                <span>7.0 First</span>
-                <span>8.5 Dist.</span>
-                <span>10.0</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="disclaimer-box">
-            <i class="fas fa-info-circle"></i>
+      <!-- ================================================================ -->
+      <!-- PAGE 2: TARGET & REAPPEAR PLANNER                                -->
+      <!-- ================================================================ -->
+      <section class="page-view hidden" id="view-planner" data-view="planner" aria-label="Target and Reappear Planner">
+        <div class="page-header">
+          <div>
+            <span class="section-kicker">Goal &amp; Recovery Lab</span>
+            <h1>Target CGPA &amp; Reappear Simulator</h1>
             <p>
-              Estimate based on LPU&rsquo;s standard grade table &amp; official
-              <strong>CGPA &times; 10</strong> percentage formula. Actual grades may vary due to
-              relative grading. All entries stay saved only in your browser.
+              Model the exact TGPA needed in upcoming semesters, test clearing one or multiple
+              reappears together, and convert CGPA &harr; Official LPU %.
             </p>
           </div>
+          <a href="#/calculator" class="btn btn-sm" data-route="calculator">
+            <i class="fas fa-arrow-left"></i> Back to Calculator
+          </a>
         </div>
 
-        <!-- Tab 2: Target CGPA & Reappear Simulator -->
-        <div class="tab-panel hidden" id="tab-planner" role="tabpanel">
-          <div class="tool-grid">
-            <div class="panel">
-              <span class="section-kicker">Inverse Planner</span>
-              <h2>Target CGPA Calculator</h2>
-              <p class="criteria-intro">
-                Find the exact average TGPA required across your upcoming credits to reach your
-                goal CGPA.
-              </p>
-              <div class="tool-form">
-                <label>
-                  Target CGPA (0–10)
-                  <input
-                    type="number"
-                    id="target-cgpa-input"
-                    min="0"
-                    max="10"
-                    step="0.05"
-                    value="8.0"
-                    placeholder="e.g. 8.0"
-                  />
-                </label>
-                <label>
-                  Upcoming Credits
-                  <input
-                    type="number"
-                    id="rem-credits-input"
-                    min="1"
-                    max="200"
-                    step="1"
-                    value="22"
-                    placeholder="e.g. 22"
-                  />
-                </label>
-              </div>
-              <div class="tool-output" id="target-output">
-                Enter a target CGPA (0–10) and upcoming credits (&gt; 0).
-              </div>
-            </div>
-
-            <div class="panel">
-              <span class="section-kicker">What-If Simulator</span>
-              <h2>Reappear &amp; Grade Boost</h2>
-              <p class="criteria-intro">
-                Pick any detailed subject to preview how clearing a reappear or raising its grade
-                shifts your overall CGPA.
-              </p>
-              <div class="tool-form">
-                <label>
-                  Select Subject
-                  <select id="reappear-subject-select">
-                    <option value="">Add subject credits &amp; marks first</option>
-                  </select>
-                </label>
-                <label>
-                  Simulated Grade
-                  <select id="reappear-new-grade">
-                    <option value="10">O (10) &middot; 90–100</option>
-                    <option value="9">A+ (9) &middot; 80–89</option>
-                    <option value="8" selected>A (8) &middot; 70–79</option>
-                    <option value="7">B+ (7) &middot; 60–69</option>
-                    <option value="6">B (6) &middot; 50–59</option>
-                    <option value="5">C (5) &middot; 45–49</option>
-                    <option value="4">D (4) &middot; 40–44</option>
-                    <option value="0">E (0) &middot; Below 40</option>
-                  </select>
-                </label>
-              </div>
-              <div class="tool-output" id="reappear-output">
-                Enter at least one subject with credits &amp; marks/grade to simulate grade
-                improvement.
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab 3: 75% Attendance Safety Checker -->
-        <div class="tab-panel hidden" id="tab-attendance" role="tabpanel">
+        <div class="tool-grid">
           <div class="panel">
-            <span class="section-kicker">Eligibility Guard</span>
-            <h2>LPU 75% Attendance Checker</h2>
+            <span class="section-kicker">Inverse Planner</span>
+            <h2>Target CGPA Calculator</h2>
             <p class="criteria-intro">
-              Check how many lectures you can safely skip—or must attend consecutively—to maintain
-              exam eligibility.
+              Your current standing: <strong class="mono" id="planner-current-stat">--</strong>
             </p>
-            <div class="tool-form tool-form-3">
+            <div class="tool-form">
               <label>
-                Attended Classes
+                Target CGPA (0–10)
                 <input
                   type="number"
-                  id="att-attended"
+                  id="target-cgpa-input"
                   min="0"
-                  step="1"
-                  value="30"
-                  placeholder="e.g. 30"
+                  max="10"
+                  step="0.05"
+                  value="8.0"
                 />
               </label>
               <label>
-                Total Classes Held
+                Upcoming Credits
                 <input
                   type="number"
-                  id="att-total"
+                  id="rem-credits-input"
                   min="1"
+                  max="200"
                   step="1"
-                  value="38"
-                  placeholder="e.g. 38"
+                  value="22"
                 />
               </label>
+            </div>
+            <div style="margin-top: 10px">
+              <input
+                type="range"
+                id="target-cgpa-slider"
+                min="4"
+                max="10"
+                step="0.05"
+                value="8.0"
+                aria-label="Target CGPA slider"
+              />
+            </div>
+            <div class="tool-output" id="target-output"></div>
+          </div>
+
+          <div class="panel">
+            <span class="section-kicker">Official Formula</span>
+            <h2>CGPA &harr; LPU Percentage (&times;10)</h2>
+            <p class="criteria-intro">
+              LPU converts CGPA to percentage directly via <strong>Percentage = CGPA &times; 10</strong>
+              (not CBSE &times;9.5).
+            </p>
+            <div class="converter-row">
               <label>
-                Required % (50–99)
+                CGPA (0–10)
                 <input
                   type="number"
-                  id="att-target"
-                  min="50"
-                  max="99"
-                  step="1"
-                  value="75"
+                  id="conv-cgpa"
+                  min="0"
+                  max="10"
+                  step="0.01"
+                  placeholder="e.g. 7.85"
+                  value="7.85"
                 />
               </label>
+              <div class="converter-arrow" aria-hidden="true">
+                <i class="fas fa-right-left"></i>
+              </div>
+              <label>
+                Official % (0–100)
+                <input
+                  type="number"
+                  id="conv-pct"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  placeholder="e.g. 78.5"
+                  value="78.5"
+                />
+              </label>
+            </div>
+            <div class="tool-output" id="conv-output"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top: 14px">
+          <div class="panel-head-row">
+            <div>
+              <span class="section-kicker">Multi-Subject What-If</span>
+              <h2>Reappear &amp; Grade-Boost Queue</h2>
+            </div>
+            <button type="button" id="clear-boost-btn" class="btn btn-xs btn-ghost">
+              Clear Queue
+            </button>
+          </div>
+          <p class="criteria-intro">
+            Add one or more detailed subjects to simulate clearing multiple reappears or improving
+            low grades simultaneously.
+          </p>
+          <div class="tool-form tool-form-3" style="align-items: end">
+            <label>
+              Select Subject
+              <select id="reappear-subject-select">
+                <option value="">Add subject credits &amp; marks first</option>
+              </select>
+            </label>
+            <label>
+              Simulated New Grade
+              <select id="reappear-new-grade">
+                <option value="10">O (10) &middot; 90–100</option>
+                <option value="9">A+ (9) &middot; 80–89</option>
+                <option value="8" selected>A (8) &middot; 70–79</option>
+                <option value="7">B+ (7) &middot; 60–69</option>
+                <option value="6">B (6) &middot; 50–59</option>
+                <option value="5">C (5) &middot; 45–49</option>
+                <option value="4">D (4) &middot; 40–44</option>
+                <option value="0">E (0) &middot; Below 40</option>
+              </select>
+            </label>
+            <button type="button" id="add-boost-btn" class="btn btn-primary" style="height: 35px">
+              <i class="fas fa-plus"></i> Add to Queue
+            </button>
+          </div>
+          <div class="boost-queue" id="boost-queue-list"></div>
+          <div class="tool-output" id="reappear-output"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- PAGE 3: ATTENDANCE GUARD (75%)                                   -->
+      <!-- ================================================================ -->
+      <section class="page-view hidden" id="view-attendance" data-view="attendance" aria-label="Attendance Guard">
+        <div class="page-header">
+          <div>
+            <span class="section-kicker">Exam Eligibility Guard</span>
+            <h1>LPU 75% Attendance Checker &amp; Tracker</h1>
+            <p>
+              Know immediately how many classes you can skip safely—or must attend consecutively—plus
+              log daily Present/Absent across your subjects.
+            </p>
+          </div>
+          <a href="#/calculator" class="btn btn-sm" data-route="calculator">
+            <i class="fas fa-arrow-left"></i> Back to Calculator
+          </a>
+        </div>
+
+        <div class="tool-grid-asym">
+          <div class="panel" style="text-align: center">
+            <span class="section-kicker">Live Status</span>
+            <div class="gauge-wrap lg" style="margin-top: 8px">
+              <svg class="gauge-svg" viewBox="0 0 140 140" aria-hidden="true">
+                <circle class="gauge-ticks" cx="70" cy="70" r="65"></circle>
+                <circle class="gauge-track" cx="70" cy="70" r="56"></circle>
+                <circle class="gauge-arc" id="att-gauge-arc" cx="70" cy="70" r="56"></circle>
+              </svg>
+              <div class="gauge-center">
+                <span class="stat-val" id="att-dial-pct">78.9%</span>
+                <small id="att-dial-label">Safe</small>
+              </div>
             </div>
             <div class="att-bar-track" aria-hidden="true">
               <div class="att-bar-fill" id="att-bar-fill"></div>
             </div>
-            <div class="tool-output" id="att-output">
-              Enter valid attended and total classes (attended &le; total).
+            <p class="criteria-note" style="margin-top: 8px">
+              Threshold defaults to LPU&rsquo;s <strong>75%</strong> rule (adjust if you have Duty Leave
+              or Bonus).
+            </p>
+          </div>
+
+          <div class="panel">
+            <span class="section-kicker">Quick Calculator</span>
+            <h2>Skip or Attend Forecast</h2>
+            <div class="tool-form tool-form-3">
+              <label>
+                Attended Classes
+                <input type="number" id="att-attended" min="0" step="1" value="30" />
+              </label>
+              <label>
+                Total Classes Held
+                <input type="number" id="att-total" min="1" step="1" value="38" />
+              </label>
+              <label>
+                Required % (50–99)
+                <input type="number" id="att-target" min="50" max="99" step="1" value="75" />
+              </label>
+            </div>
+            <div class="tool-output" id="att-output"></div>
+            <p class="criteria-note" style="margin-bottom: 4px">
+              <strong>What if I miss the next 1–5 classes?</strong>
+            </p>
+            <div class="skip-grid" id="att-skip-grid"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top: 14px">
+          <div class="panel-head-row">
+            <div>
+              <span class="section-kicker">Course Log (Auto-Saved)</span>
+              <h2>My Subject Attendance Tracker</h2>
+            </div>
+          </div>
+          <form id="course-add-form" class="tool-form tool-form-3" style="align-items: end">
+            <label>
+              Course Code / Name
+              <input type="text" id="course-name-input" placeholder="e.g. CSE 306" required />
+            </label>
+            <label>
+              Attended / Total (optional)
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
+                <input type="number" id="course-att-input" min="0" value="0" placeholder="Att" />
+                <input type="number" id="course-tot-input" min="0" value="0" placeholder="Tot" />
+              </div>
+            </label>
+            <button type="submit" class="btn btn-primary" style="height: 35px">
+              <i class="fas fa-plus"></i> Add Course
+            </button>
+          </form>
+          <div class="course-list" id="course-tracker-list"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- PAGE 4: PASSING RULES & SELF-CHECKER                             -->
+      <!-- ================================================================ -->
+      <section class="page-view hidden" id="view-guidelines" data-view="guidelines" aria-label="Passing Criteria and Rules">
+        <div class="page-header">
+          <div>
+            <span class="section-kicker">Academic Guidelines</span>
+            <h1>Subject-wise Passing Criteria</h1>
+            <p>
+              Official component-wise &amp; overall rules—plus an interactive pass/fail self-checker
+              before results drop.
+            </p>
+          </div>
+          <a href="#/calculator" class="btn btn-sm" data-route="calculator">
+            <i class="fas fa-arrow-left"></i> Back to Calculator
+          </a>
+        </div>
+
+        <div class="tool-grid">
+          <div class="panel">
+            <span class="section-kicker">Rules Reference</span>
+            <h2><i class="fas fa-clipboard-check"></i> Passing Criteria</h2>
+            <p class="criteria-intro">
+              A course is passed only when the applicable component-wise requirements and minimum
+              overall marks requirement are both met.
+            </p>
+
+            <div class="criteria-list">
+              <details class="criteria-item" open>
+                <summary>
+                  <span><i class="fas fa-book-open"></i> Theory Course</span>
+                  <i class="fas fa-chevron-down criteria-chevron"></i>
+                </summary>
+                <div class="criteria-content">
+                  <ul>
+                    <li>
+                      <strong>End-Term Examination (ETE):</strong> At least 30% in ETE, or at least
+                      30% combined in Mid-Term Examination (MTE) and ETE.
+                    </li>
+                    <li>
+                      <strong>Overall Marks:</strong> At least 40% of the combined marks in CA,
+                      Attendance, MTE and ETE.
+                    </li>
+                  </ul>
+                  <p>The course is considered passed only when both requirements are met.</p>
+                </div>
+              </details>
+
+              <details class="criteria-item">
+                <summary>
+                  <span><i class="fas fa-flask"></i> Theory + Practical</span>
+                  <i class="fas fa-chevron-down criteria-chevron"></i>
+                </summary>
+                <div class="criteria-content">
+                  <ul>
+                    <li>
+                      <strong>Theory component:</strong> At least 30% in theory ETE, or at least 30%
+                      combined in theory MTE and ETE.
+                    </li>
+                    <li>
+                      <strong>Practical component:</strong> At least 30% in Practical ETE.
+                    </li>
+                    <li>
+                      <strong>Overall Marks:</strong> At least 40% of the combined marks in CA,
+                      Attendance, MTE and ETE, including applicable practical assessments.
+                    </li>
+                  </ul>
+                  <p>
+                    All applicable theory, practical and overall requirements must be satisfied to
+                    pass the course.
+                  </p>
+                </div>
+              </details>
+
+              <details class="criteria-item">
+                <summary>
+                  <span><i class="fas fa-laptop"></i> Practical-only Course</span>
+                  <i class="fas fa-chevron-down criteria-chevron"></i>
+                </summary>
+                <div class="criteria-content">
+                  <ul>
+                    <li>
+                      <strong>Practical End-Term Examination:</strong> At least 30% in Practical ETE.
+                    </li>
+                    <li>
+                      <strong>Overall Marks:</strong> At least 40% of the combined marks in CA,
+                      Attendance, MTE and ETE, as applicable to the course.
+                    </li>
+                  </ul>
+                  <p>Both requirements must be met to pass the course.</p>
+                </div>
+              </details>
+            </div>
+            <p class="criteria-note">
+              <i class="fas fa-info-circle"></i> These criteria are a general student reference.
+              Always follow the latest course-specific instructions issued by LPU.
+            </p>
+          </div>
+
+          <div class="panel">
+            <span class="section-kicker">Interactive Tool</span>
+            <h2>Pass / Fail Self-Checker</h2>
+            <p class="criteria-intro">
+              Plug in your percentage scores to test whether you clear LPU&rsquo;s component minimums.
+            </p>
+            <div class="tool-form">
+              <label style="grid-column: 1 / -1">
+                Course Type
+                <select id="pass-course-type">
+                  <option value="theory">Theory Course</option>
+                  <option value="both">Theory + Practical</option>
+                  <option value="practical">Practical-only Course</option>
+                </select>
+              </label>
+              <label id="wrap-pass-ete">
+                Theory ETE %
+                <input type="number" id="pass-ete" min="0" max="100" value="32" />
+              </label>
+              <label id="wrap-pass-mte-ete">
+                Combined MTE + ETE %
+                <input type="number" id="pass-mte-ete" min="0" max="100" value="36" />
+              </label>
+              <label id="wrap-pass-prac" class="hidden">
+                Practical ETE %
+                <input type="number" id="pass-prac" min="0" max="100" value="45" />
+              </label>
+              <label>
+                Overall Total % (CA+Att+MTE+ETE)
+                <input type="number" id="pass-overall" min="0" max="100" value="48" />
+              </label>
+            </div>
+            <div class="tool-output" id="pass-result-box"></div>
+            <div class="check-list" id="pass-check-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- PAGE 5: GRADE TABLE & REFERENCE                                  -->
+      <!-- ================================================================ -->
+      <section class="page-view hidden" id="view-grades" data-view="grades" aria-label="Grade Point Table">
+        <div class="page-header">
+          <div>
+            <span class="section-kicker">Grading System Reference</span>
+            <h1>Grade Point Table &amp; Marks Explorer</h1>
+            <p>
+              Explore how raw marks map to LPU grades, points, and the 4-credit relative-curve
+              buffer used in the calculator.
+            </p>
+          </div>
+          <a href="#/calculator" class="btn btn-sm" data-route="calculator">
+            <i class="fas fa-arrow-left"></i> Back to Calculator
+          </a>
+        </div>
+
+        <div class="tool-grid">
+          <div class="panel">
+            <span class="section-kicker">Standard Scale</span>
+            <h2><i class="fas fa-info-circle"></i> Grade Point Table</h2>
+            <div class="table-responsive">
+              <table id="grade-ref-table">
+                <thead>
+                  <tr>
+                    <th>Marks Range</th>
+                    <th>Grade</th>
+                    <th>Points</th>
+                    <th>Meaning</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-pts="10"><td>90 - 100</td><td><span class="grade-pill gp-hi">O</span></td><td>10</td><td>Outstanding</td></tr>
+                  <tr data-pts="9"><td>80 - 89</td><td><span class="grade-pill gp-hi">A+</span></td><td>9</td><td>Excellent</td></tr>
+                  <tr data-pts="8"><td>70 - 79</td><td><span class="grade-pill gp-mid">A</span></td><td>8</td><td>Very Good</td></tr>
+                  <tr data-pts="7"><td>60 - 69</td><td><span class="grade-pill gp-mid">B+</span></td><td>7</td><td>Good</td></tr>
+                  <tr data-pts="6"><td>50 - 59</td><td><span class="grade-pill gp-low">B</span></td><td>6</td><td>Above Average</td></tr>
+                  <tr data-pts="5"><td>45 - 49</td><td><span class="grade-pill gp-low">C</span></td><td>5</td><td>Average</td></tr>
+                  <tr data-pts="4"><td>40 - 44</td><td><span class="grade-pill gp-low">D</span></td><td>4</td><td>Pass</td></tr>
+                  <tr data-pts="0"><td>Below 40</td><td><span class="grade-pill gp-fail">E</span></td><td>0</td><td>Reappear</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="criteria-note">
+              <strong>E</strong> = Reappear (0), <strong>F</strong> = Fail (0),
+              <strong>I</strong> = Incomplete (0). Official percentage formula:
+              <strong>CGPA &times; 10</strong>.
+            </p>
+          </div>
+
+          <div class="panel">
+            <span class="section-kicker">Interactive Explorer</span>
+            <h2>Marks &rarr; Grade Simulator</h2>
+            <p class="criteria-intro">
+              Drag the slider to highlight the exact grade tier and compare standard vs 4-credit
+              relative-curve points.
+            </p>
+            <div style="display: flex; align-items: baseline; justify-content: space-between; margin: 12px 0 8px">
+              <span class="slider-big" id="explorer-marks">78</span>
+              <span class="hint-sm mono">/ 100 marks</span>
+            </div>
+            <input
+              type="range"
+              id="explorer-slider"
+              min="0"
+              max="100"
+              step="1"
+              value="78"
+              aria-label="Explore marks to grade"
+            />
+            <div class="tool-output" id="explorer-output" style="margin-top: 14px"></div>
+
+            <div style="margin-top: 14px">
+              <a
+                href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-sm"
+              >
+                <i class="fas fa-book"></i> Official LPU Grading System Guide
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top: 14px">
+          <span class="section-kicker">Quick Answers</span>
+          <h2>Frequently Asked Questions</h2>
+          <div class="faq-grid">
+            <div class="faq-card">
+              <strong>How does LPU convert CGPA to percentage?</strong>
+              <p>LPU officially uses <code>Percentage = CGPA × 10</code>. So 7.50 CGPA equals 75.0%, not 71.25%.</p>
+            </div>
+            <div class="faq-card">
+              <strong>What is the difference between TGPA and CGPA?</strong>
+              <p>TGPA is your credit-weighted GPA for a single term. CGPA combines all completed terms weighted by credits.</p>
+            </div>
+            <div class="faq-card">
+              <strong>What do E, F, and I grades mean?</strong>
+              <p>All three carry 0 grade points until cleared: E = Reappear, F = Fail, I = Incomplete assessment.</p>
+            </div>
+            <div class="faq-card">
+              <strong>Is my marks data sent to any server?</strong>
+              <p>Never. Everything lives only in your browser&rsquo;s <code>localStorage</code> with JSON backup export/import.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Reference & Passing Criteria -->
-      <div class="info-grid">
-        <section class="panel" id="passing-criteria">
-          <span class="section-kicker">Academic guidelines</span>
-          <h2><i class="fas fa-clipboard-check"></i> Subject-wise Passing Criteria</h2>
-          <p class="criteria-intro">
-            A course is passed only when the applicable component-wise requirements and minimum
-            overall marks requirement are both met.
-          </p>
-
-          <div class="criteria-list">
-            <details class="criteria-item" open>
-              <summary>
-                <span><i class="fas fa-book-open"></i> Theory Course</span>
-                <i class="fas fa-chevron-down criteria-chevron"></i>
-              </summary>
-              <div class="criteria-content">
-                <ul>
-                  <li>
-                    <strong>End-Term Examination (ETE):</strong> At least 30% in ETE, or at least
-                    30% combined in Mid-Term Examination (MTE) and ETE.
-                  </li>
-                  <li>
-                    <strong>Overall Marks:</strong> At least 40% of the combined marks in CA,
-                    Attendance, MTE and ETE.
-                  </li>
-                </ul>
-                <p>The course is considered passed only when both requirements are met.</p>
-              </div>
-            </details>
-
-            <details class="criteria-item">
-              <summary>
-                <span><i class="fas fa-flask"></i> Theory + Practical</span>
-                <i class="fas fa-chevron-down criteria-chevron"></i>
-              </summary>
-              <div class="criteria-content">
-                <ul>
-                  <li>
-                    <strong>Theory component:</strong> At least 30% in theory ETE, or at least 30%
-                    combined in theory MTE and ETE.
-                  </li>
-                  <li>
-                    <strong>Practical component:</strong> At least 30% in Practical ETE.
-                  </li>
-                  <li>
-                    <strong>Overall Marks:</strong> At least 40% of the combined marks in CA,
-                    Attendance, MTE and ETE, including applicable practical assessments.
-                  </li>
-                </ul>
-                <p>
-                  All applicable theory, practical and overall requirements must be satisfied to
-                  pass the course.
-                </p>
-              </div>
-            </details>
-
-            <details class="criteria-item">
-              <summary>
-                <span><i class="fas fa-laptop"></i> Practical-only Course</span>
-                <i class="fas fa-chevron-down criteria-chevron"></i>
-              </summary>
-              <div class="criteria-content">
-                <ul>
-                  <li>
-                    <strong>Practical End-Term Examination:</strong> At least 30% in Practical ETE.
-                  </li>
-                  <li>
-                    <strong>Overall Marks:</strong> At least 40% of the combined marks in CA,
-                    Attendance, MTE and ETE, as applicable to the course.
-                  </li>
-                </ul>
-                <p>Both requirements must be met to pass the course.</p>
-              </div>
-            </details>
-          </div>
-          <p class="criteria-note">
-            <i class="fas fa-info-circle"></i> General student reference. Always follow the latest
-            course-specific instructions issued by LPU.
-          </p>
-        </section>
-
-        <div class="panel" id="reference">
-          <span class="section-kicker">Reference</span>
-          <h2><i class="fas fa-info-circle"></i> Grade Point Table</h2>
-          <div class="table-responsive">
-            <table>
-              <thead>
-                <tr>
-                  <th>Marks Range</th>
-                  <th>Grade</th>
-                  <th>Points</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>90 - 100</td>
-                  <td><span class="grade-pill gp-hi">O</span></td>
-                  <td>10</td>
-                </tr>
-                <tr>
-                  <td>80 - 89</td>
-                  <td><span class="grade-pill gp-hi">A+</span></td>
-                  <td>9</td>
-                </tr>
-                <tr>
-                  <td>70 - 79</td>
-                  <td><span class="grade-pill gp-mid">A</span></td>
-                  <td>8</td>
-                </tr>
-                <tr>
-                  <td>60 - 69</td>
-                  <td><span class="grade-pill gp-mid">B+</span></td>
-                  <td>7</td>
-                </tr>
-                <tr>
-                  <td>50 - 59</td>
-                  <td><span class="grade-pill gp-low">B</span></td>
-                  <td>6</td>
-                </tr>
-                <tr>
-                  <td>45 - 49</td>
-                  <td><span class="grade-pill gp-low">C</span></td>
-                  <td>5</td>
-                </tr>
-                <tr>
-                  <td>40 - 44</td>
-                  <td><span class="grade-pill gp-low">D</span></td>
-                  <td>4</td>
-                </tr>
-                <tr>
-                  <td>Below 40</td>
-                  <td><span class="grade-pill gp-fail">E</span></td>
-                  <td>0</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="criteria-note">
-            <strong>E</strong> = Reappear (0), <strong>F</strong> = Fail (0),
-            <strong>I</strong> = Incomplete (0). Official percentage conversion:
-            <strong>CGPA &times; 10</strong>.
-          </p>
-        </div>
-      </div>
-
-      <footer class="main-footer">
+      <!-- Shared Footer -->
+      <footer class="main-footer no-print">
         <div class="footer-content">
           <div class="footer-links">
             <a
@@ -593,17 +837,51 @@
               rel="noopener noreferrer"
               ><i class="fab fa-instagram"></i> Instagram</a
             >
+            <button type="button" id="footer-cmd-btn">
+              <i class="fas fa-keyboard"></i> Shortcuts (Ctrl+K)
+            </button>
           </div>
           <p class="copyright">Designed for LPU Students</p>
         </div>
       </footer>
     </main>
 
-    <!-- Sticky Mobile Bottom Summary Bar -->
-    <div class="mobile-live-bar no-print" aria-label="Live CGPA summary">
-      <div><small>Term TGPA</small><strong id="mob-tgpa">--</strong></div>
-      <div><small>CGPA</small><strong class="hl" id="mob-cgpa">--</strong></div>
-      <div><small>LPU %</small><strong id="mob-pct">--</strong></div>
+    <!-- Mobile Bottom 5-Tab Navigation -->
+    <nav class="mobile-nav no-print" aria-label="Mobile navigation">
+      <a href="#/calculator" class="active" data-route="calculator">
+        <i class="fas fa-calculator"></i><span>Calc</span>
+      </a>
+      <a href="#/planner" data-route="planner">
+        <i class="fas fa-bullseye"></i><span>Plan</span>
+      </a>
+      <a href="#/attendance" data-route="attendance">
+        <i class="fas fa-calendar-check"></i><span>Attend</span>
+      </a>
+      <a href="#/guidelines" data-route="guidelines">
+        <i class="fas fa-clipboard-check"></i><span>Rules</span>
+      </a>
+      <a href="#/grades" data-route="grades">
+        <i class="fas fa-table"></i><span>Grades</span>
+      </a>
+    </nav>
+
+    <!-- Quick Jump Command Palette (Ctrl/Cmd + K) -->
+    <div class="cmd-backdrop hidden no-print" id="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Quick navigation">
+      <div class="cmd-dialog">
+        <div class="cmd-input-wrap">
+          <i class="fas fa-search"></i>
+          <input
+            type="text"
+            id="cmd-input"
+            placeholder="Jump to page or action (e.g. planner, dark, demo, print)..."
+            autocomplete="off"
+          />
+          <button type="button" id="cmd-close-btn" class="btn-icon" aria-label="Close palette">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="cmd-list" id="cmd-list"></div>
+      </div>
     </div>
 
     <!-- Undo Toast -->
@@ -625,8 +903,16 @@
             <span class="semester-sgpa">TGPA <strong class="sgpa-value">--</strong></span>
             <button
               type="button"
+              class="btn-icon duplicate-semester no-print"
+              title="Duplicate term"
+              aria-label="Duplicate term"
+            >
+              <i class="fas fa-clone"></i>
+            </button>
+            <button
+              type="button"
               class="btn-icon del delete-semester no-print"
-              title="Delete Term"
+              title="Delete term"
               aria-label="Delete term"
             >
               <i class="fas fa-times"></i>
@@ -645,10 +931,15 @@
           </div>
 
           <div class="quick-add-toolbar no-print">
-            <button type="button" class="btn btn-sm btn-primary add-subject-btn">
-              <i class="fas fa-plus"></i> Add Subject
-            </button>
-            <span class="hint-sm">Tip: Press <kbd class="mono">Enter</kbd> to add next</span>
+            <div class="controls-group">
+              <button type="button" class="btn btn-sm btn-primary add-subject-btn">
+                <i class="fas fa-plus"></i> Add Subject
+              </button>
+              <button type="button" class="btn btn-xs btn-ghost add-preset-btn">
+                <i class="fas fa-bolt"></i> +5 LPU Row Set
+              </button>
+            </div>
+            <span class="hint-sm">Tip: Press <kbd class="mono">Enter</kbd> in marks to add next</span>
           </div>
         </div>
       </div>
@@ -668,7 +959,7 @@
             <button
               type="button"
               class="btn-icon del delete-semester no-print"
-              title="Delete Term"
+              title="Delete term"
               aria-label="Delete term"
             >
               <i class="fas fa-times"></i>
@@ -711,7 +1002,7 @@
         <div class="col-credits">
           <input
             type="number"
-            min="1"
+            min="0.5"
             max="10"
             step="0.5"
             placeholder="Cr"
@@ -757,6 +1048,7 @@
       </div>
     </template>
 
-    <script src="script.js?v=pro-4"></script>
+    <script src="core.js?v=suite-1"></script>
+    <script src="app.js?v=suite-1"></script>
   </body>
 </html>
