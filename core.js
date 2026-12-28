@@ -13,12 +13,14 @@
   const GRADE_META = [
     { grade: "O", points: 10, range: "90 - 100", cls: "gp-hi", color: "#10b981", desc: "Outstanding" },
     { grade: "A+", points: 9, range: "80 - 89", cls: "gp-hi", color: "#059669", desc: "Excellent" },
-    { grade: "A", points: 8, range: "70 - 79", cls: "gp-mid", color: "#2563eb", desc: "Very Good" },
-    { grade: "B+", points: 7, range: "60 - 69", cls: "gp-mid", color: "#3b82f6", desc: "Good" },
-    { grade: "B", points: 6, range: "50 - 59", cls: "gp-low", color: "#e55300", desc: "Above Average" },
-    { grade: "C", points: 5, range: "45 - 49", cls: "gp-low", color: "#f97316", desc: "Average" },
+    { grade: "A", points: 8, range: "70 - 79", cls: "gp-mid", color: "#3b82f6", desc: "Very Good" },
+    { grade: "B+", points: 7, range: "60 - 69", cls: "gp-mid", color: "#60a5fa", desc: "Good" },
+    { grade: "B", points: 6, range: "50 - 59", cls: "gp-low", color: "#ff6a1a", desc: "Above Average" },
+    { grade: "C", points: 5, range: "45 - 49", cls: "gp-low", color: "#fb923c", desc: "Average" },
     { grade: "D", points: 4, range: "40 - 44", cls: "gp-low", color: "#f59e0b", desc: "Pass" },
-    { grade: "E", points: 0, range: "Below 40", cls: "gp-fail", color: "#e11d48", desc: "Reappear" },
+    { grade: "E", points: 0, range: "Below 40", cls: "gp-fail", color: "#f43f5e", desc: "Reappear" },
+    { grade: "F", points: 0, range: "—", cls: "gp-backlog", color: "#e11d48", desc: "Backlog" },
+    { grade: "I", points: 0, range: "—", cls: "gp-inc", color: "#8b5cf6", desc: "Incomplete" },
   ];
 
   const POINTS_TO_GRADE = {
@@ -31,6 +33,18 @@
     4: "D",
     0: "E",
   };
+
+  // Supports both numeric string ("0", "10") and distinct zero-point letters ("E", "F", "I")
+  function parseGradeSelection(rawVal) {
+    const val = String(rawVal ?? "").trim().toUpperCase();
+    if (val === "F") return { points: 0, letter: "F", flag: "BACKLOG (F)", isZero: true };
+    if (val === "I") return { points: 0, letter: "I", flag: "INCOMPLETE (I)", isZero: true };
+    if (val === "E" || val === "0") return { points: 0, letter: "E", flag: "REAPPEAR (E)", isZero: true };
+    const n = Number(val);
+    if (!Number.isFinite(n) || n < 0 || n > 10) return null;
+    const letter = POINTS_TO_GRADE[n] || "E";
+    return { points: n, letter, flag: n === 0 ? "REAPPEAR (E)" : "", isZero: n === 0 };
+  }
 
   function getPointsFromMarks(marks) {
     if (!Number.isFinite(marks)) return null;
@@ -67,43 +81,38 @@
     return cgpa * 10;
   }
 
-  function percentageToCgpa(pct) {
-    if (!Number.isFinite(pct) || pct < 0) return 0;
-    return Math.min(10, pct / 10);
-  }
-
   function getStanding(cgpa, hasData) {
-    if (!hasData) return { label: "Awaiting marks", tier: "idle", note: "Add marks or grades to see your standing." };
-    if (cgpa >= 8.5) return { label: "Distinction", tier: "great", note: "Top-tier academic standing across LPU cohorts." };
-    if (cgpa >= 7.0) return { label: "First Class", tier: "good", note: "Strong profile for campus placements & higher studies." };
-    if (cgpa >= 5.0) return { label: "Good Standing", tier: "mid", note: "Solid progress — focus on 4-credit subjects to lift fast." };
-    if (cgpa >= 4.0) return { label: "Pass Standing", tier: "mid", note: "Clear low-grade courses early to build placement buffer." };
-    return { label: "Needs Focus", tier: "low", note: "Use the Reappear Lab to plan your fastest recovery path." };
+    if (!hasData) return { label: "Awaiting marks", tier: "idle", insight: "Enter credits & marks to unlock your live insight." };
+    if (cgpa >= 8.5) return { label: "Distinction", tier: "great", insight: `Top-tier standing! Keep averaging ${(Math.max(8.5, cgpa)).toFixed(2)}+ to lock Honors.` };
+    if (cgpa >= 7.0) return { label: "First Class", tier: "good", insight: `Only +${(8.5 - cgpa).toFixed(2)} CGPA away from Distinction (8.50).` };
+    if (cgpa >= 5.0) return { label: "Good Standing", tier: "mid", insight: `Only +${(7.0 - cgpa).toFixed(2)} CGPA away from First Class (7.00).` };
+    if (cgpa >= 4.0) return { label: "Pass Standing", tier: "mid", insight: `Focus on 4-credit subjects to lift past 5.00 quickly.` };
+    return { label: "Needs Focus", tier: "low", insight: "Clear any Reappear (E) or Backlog (F) grades first for maximum CGPA jump." };
   }
 
   function computeTermMetrics(term) {
     if (!term || typeof term !== "object") {
-      return { valid: false, invalid: false, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, dist: {} };
+      return { valid: false, invalid: false, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
     }
 
     if (term.mode === "quick") {
       const rawT = term.tgpa === undefined || term.tgpa === null ? "" : String(term.tgpa).trim();
       const rawC = term.credits === undefined || term.credits === null ? "" : String(term.credits).trim();
       if (rawT === "" && rawC === "") {
-        return { valid: false, invalid: false, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, dist: {} };
+        return { valid: false, invalid: false, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
       }
       const tgpa = rawT === "" ? null : Number(rawT);
       const credits = rawC === "" ? null : Number(rawC);
       const invalidT = rawT !== "" && (!Number.isFinite(tgpa) || tgpa < 0 || tgpa > 10);
       const invalidC = rawC !== "" && (!Number.isFinite(credits) || credits < 1 || credits > 60);
       if (invalidT || invalidC) {
-        return { valid: false, invalid: true, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, dist: {} };
+        return { valid: false, invalid: true, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
       }
       if (tgpa === null || credits === null) {
-        return { valid: false, invalid: false, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, dist: {} };
+        return { valid: false, invalid: false, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
       }
       const pts = tgpa * credits;
-      return { valid: true, invalid: false, credits, points: pts, projectedPoints: pts, tgpa, failCount: 0, dist: {} };
+      return { valid: true, invalid: false, credits, points: pts, projectedPoints: pts, tgpa, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
     }
 
     const subjects = Array.isArray(term.subjects) ? term.subjects : [];
@@ -112,6 +121,8 @@
     let projectedPoints = 0;
     let invalid = false;
     let failCount = 0;
+    let backlogCount = 0;
+    let topSubject = null;
     const dist = {};
 
     for (const s of subjects) {
@@ -126,7 +137,8 @@
       const type = s.type === "grade" ? "grade" : "marks";
       let pts = null;
       let projPts = null;
-      let isFail = false;
+      let letter = null;
+      let isZero = false;
 
       if (type === "marks") {
         const rawM = s.marks === undefined || s.marks === null ? "" : String(s.marks).trim();
@@ -138,14 +150,16 @@
           }
           pts = getPointsFromMarks(mVal);
           projPts = getProjectedPoints(mVal, cVal, pts);
-          isFail = mVal < 40;
+          letter = getGradeLabel(pts);
+          isZero = mVal < 40;
         }
       } else {
-        const gVal = Number(s.grade);
-        if (Number.isFinite(gVal) && gVal >= 0 && gVal <= 10) {
-          pts = gVal;
-          projPts = gVal;
-          isFail = gVal === 0;
+        const parsed = parseGradeSelection(s.grade);
+        if (parsed) {
+          pts = parsed.points;
+          projPts = parsed.points;
+          letter = parsed.letter;
+          isZero = parsed.isZero;
         }
       }
 
@@ -153,9 +167,21 @@
         credits += cVal;
         points += pts * cVal;
         projectedPoints += projPts * cVal;
-        if (isFail) failCount += 1;
-        const label = getGradeLabel(pts);
-        dist[label] = (dist[label] || 0) + cVal;
+        if (isZero) {
+          if (letter === "F") backlogCount += 1;
+          else failCount += 1;
+        }
+        dist[letter] = (dist[letter] || 0) + cVal;
+
+        const impact = cVal * (10 - pts); // potential points lost relative to O
+        if (!topSubject || impact > topSubject.lost) {
+          topSubject = {
+            name: String(s.name || "").trim() || "Subject",
+            credits: cVal,
+            grade: letter,
+            lost: impact,
+          };
+        }
       }
     }
 
@@ -168,7 +194,9 @@
       projectedPoints: invalid ? 0 : projectedPoints,
       tgpa: valid ? points / credits : null,
       failCount: invalid ? 0 : failCount,
+      backlogCount: invalid ? 0 : backlogCount,
       dist: invalid ? {} : dist,
+      topSubject: invalid ? null : topSubject,
     };
   }
 
@@ -184,6 +212,8 @@
     let totalPoints = 0;
     let totalProjectedPoints = 0;
     let totalFails = 0;
+    let totalBacklogs = 0;
+    let topOpportunity = null;
     const gradeCredits = {};
 
     for (const r of termResults) {
@@ -192,6 +222,10 @@
       totalPoints += r.points;
       totalProjectedPoints += r.projectedPoints;
       totalFails += r.failCount;
+      totalBacklogs += r.backlogCount;
+      if (r.topSubject && r.topSubject.lost > 0 && (!topOpportunity || r.topSubject.lost > topOpportunity.lost)) {
+        topOpportunity = { ...r.topSubject, term: r.index };
+      }
       for (const [k, v] of Object.entries(r.dist)) {
         gradeCredits[k] = (gradeCredits[k] || 0) + v;
       }
@@ -203,6 +237,16 @@
     const lastValid = [...termResults].reverse().find((r) => r.valid);
     const tgpa = lastValid ? lastValid.tgpa : null;
     const percentage = hasData ? cgpaToPercentage(cgpa) : 0;
+    const standing = getStanding(cgpa, hasData);
+
+    let insight = standing.insight;
+    if (totalBacklogs > 0) {
+      insight = `You have ${totalBacklogs} Backlog (F) course${totalBacklogs > 1 ? "s" : ""}${totalFails > 0 ? ` & ${totalFails} Reappear/Incomplete` : ""} — clearing high-credit backlogs boosts CGPA fastest.`;
+    } else if (totalFails > 0) {
+      insight = `You have ${totalFails} Reappear/Incomplete (E/I) course${totalFails > 1 ? "s" : ""} — clearing them lifts your CGPA significantly.`;
+    } else if (topOpportunity && hasData && cgpa < 9.5) {
+      insight = `${standing.insight} Biggest boost chance: T${topOpportunity.term} ${topOpportunity.name} (${topOpportunity.credits} cr, ${topOpportunity.grade}).`;
+    }
 
     return {
       hasData,
@@ -210,80 +254,15 @@
       totalPoints,
       totalProjectedPoints,
       totalFails,
+      totalBacklogs,
       cgpa,
       projectedCgpa,
       tgpa,
       percentage,
-      standing: getStanding(cgpa, hasData),
+      standing,
+      insight,
       gradeCredits,
       termResults,
-    };
-  }
-
-  function computeTargetPlan(currentPoints, currentCredits, targetCgpa, remainingCredits) {
-    if (
-      !Number.isFinite(targetCgpa) ||
-      targetCgpa < 0 ||
-      targetCgpa > 10 ||
-      !Number.isFinite(remainingCredits) ||
-      remainingCredits <= 0
-    ) {
-      return { status: "invalid", message: "Enter a target CGPA (0–10) and upcoming credits (> 0)." };
-    }
-
-    const requiredTgpa = (targetCgpa * (currentCredits + remainingCredits) - currentPoints) / remainingCredits;
-    if (requiredTgpa > 10 + 1e-9) {
-      return {
-        status: "unreachable",
-        requiredTgpa,
-        maxPossibleCgpa: (currentPoints + 10 * remainingCredits) / (currentCredits + remainingCredits),
-      };
-    }
-    if (requiredTgpa <= 0) {
-      return {
-        status: "secured",
-        requiredTgpa: Math.max(0, requiredTgpa),
-      };
-    }
-    const hint =
-      requiredTgpa >= 9.2
-        ? "Mostly O grades (90+)"
-        : requiredTgpa >= 8.4
-          ? "Mix of O & A+ grades"
-          : requiredTgpa >= 7.4
-            ? "Mostly A+ & A grades"
-            : requiredTgpa >= 6.4
-              ? "Solid A & B+ average"
-              : "Steady B & C pass average";
-    return {
-      status: requiredTgpa >= 9 ? "stretch" : "reachable",
-      requiredTgpa,
-      hint,
-    };
-  }
-
-  function simulateMultiBoost(currentPoints, currentCredits, changes) {
-    if (!Number.isFinite(currentCredits) || currentCredits <= 0) {
-      return { hasData: false, currentCgpa: 0, newCgpa: 0, delta: 0, newPct: 0 };
-    }
-    let deltaPoints = 0;
-    for (const c of changes || []) {
-      const cr = Number(c.credits);
-      const oldPts = Number(c.oldPts);
-      const newPts = Number(c.newPts);
-      if (Number.isFinite(cr) && cr > 0 && Number.isFinite(oldPts) && Number.isFinite(newPts)) {
-        deltaPoints += (newPts - oldPts) * cr;
-      }
-    }
-    const currentCgpa = currentPoints / currentCredits;
-    const newCgpa = (currentPoints + deltaPoints) / currentCredits;
-    return {
-      hasData: true,
-      currentCgpa,
-      newCgpa,
-      delta: newCgpa - currentCgpa,
-      deltaPoints,
-      newPct: cgpaToPercentage(newCgpa),
     };
   }
 
@@ -369,16 +348,14 @@
   return {
     GRADE_META,
     POINTS_TO_GRADE,
+    parseGradeSelection,
     getPointsFromMarks,
     getProjectedPoints,
     getGradeLabel,
     cgpaToPercentage,
-    percentageToCgpa,
     getStanding,
     computeTermMetrics,
     computeOverall,
-    computeTargetPlan,
-    simulateMultiBoost,
     computeAttendance,
     checkPassingCriteria,
   };

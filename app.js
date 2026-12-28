@@ -3,17 +3,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const STORAGE_KEY = "lpu-cgpa-calculator-v3";
   const THEME_KEY = "lpu-cgpa-theme";
   const COURSES_KEY = "lpu-attendance-v1";
-  const ROUTES = ["calculator", "planner", "attendance", "guidelines", "grades"];
+  const ROUTES = ["calculator", "attendance", "guidelines", "grades"];
   const PAGE_TITLES = {
     calculator: "LPU CGPA Calculator | Academic Suite",
-    planner: "Target & Reappear Planner | LPU CGPA Suite",
     attendance: "75% Attendance Guard | LPU CGPA Suite",
     guidelines: "Passing Criteria & Self-Check | LPU CGPA Suite",
     grades: "Grade Point Table & Explorer | LPU CGPA Suite",
   };
   const CIRCUMFERENCE = 2 * Math.PI * 56;
+  const PRESET_PLACEHOLDERS = [
+    "Write subject code e.g. CSE111",
+    "Write subject code e.g. MTH166",
+    "Write subject code e.g. PHY110",
+    "Write subject code e.g. CSE202",
+    "Write subject code e.g. PEL121",
+  ];
 
-  // DOM References
   const semestersContainer = document.getElementById("semesters-container");
   const semesterTemplate = document.getElementById("semester-template");
   const quickTermTemplate = document.getElementById("quick-term-template");
@@ -24,6 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const meterFill = document.getElementById("cgpa-meter-fill");
   const statusPill = document.getElementById("standing-pill");
   const failCountBadge = document.getElementById("fail-count-badge");
+  const insightEl = document.getElementById("live-insight");
 
   const toastEl = document.getElementById("toast");
   const toastMsgEl = document.getElementById("toast-msg");
@@ -43,8 +49,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let undoCallback = null;
   let toastTimer = null;
   let celebratedDistinction = false;
+  let chartGoal = 8.0;
   let latestOverall = core.computeOverall([]);
-  let boostQueue = [];
   let courses = loadCourses();
 
   // ================= TOAST & CONFETTI =================
@@ -76,16 +82,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const ctx = canvas.getContext("2d");
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    const colors = ["#e55300", "#ff8a47", "#10b981", "#2563eb", "#fbbf24"];
-    const pieces = Array.from({ length: 48 }, () => ({
-      x: canvas.width * (0.25 + Math.random() * 0.5),
-      y: canvas.height * 0.18,
-      vx: (Math.random() - 0.5) * 9,
-      vy: -5 - Math.random() * 6,
+    const colors = ["#ff6b1a", "#ff9a52", "#34d399", "#60a5fa", "#fbbf24"];
+    const pieces = Array.from({ length: 54 }, () => ({
+      x: canvas.width * (0.2 + Math.random() * 0.6),
+      y: canvas.height * 0.16,
+      vx: (Math.random() - 0.5) * 9.5,
+      vy: -5.5 - Math.random() * 6,
       size: 5 + Math.random() * 5,
       color: colors[Math.floor(Math.random() * colors.length)],
       rot: Math.random() * Math.PI,
-      vr: (Math.random() - 0.5) * 0.22,
+      vr: (Math.random() - 0.5) * 0.24,
       life: 1,
     }));
     let frame = 0;
@@ -107,13 +113,40 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.restore();
       });
       frame += 1;
-      if (frame < 85 && pieces.some((p) => p.life > 0)) requestAnimationFrame(tick);
+      if (frame < 88 && pieces.some((p) => p.life > 0)) requestAnimationFrame(tick);
       else ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
     requestAnimationFrame(tick);
   }
 
-  // ================= MULTI-PAGE HASH ROUTER =================
+  // Smooth dial number tween
+  const numCache = new Map();
+  function tweenNumber(el, target, decimals = 2, suffix = "") {
+    if (!el) return;
+    if (target === null || !Number.isFinite(target)) {
+      numCache.delete(el.id);
+      el.textContent = "--";
+      return;
+    }
+    const prev = numCache.get(el.id);
+    if (prev === undefined || Math.abs(prev - target) < 0.005) {
+      numCache.set(el.id, target);
+      el.textContent = `${target.toFixed(decimals)}${suffix}`;
+      return;
+    }
+    const start = performance.now();
+    const dur = 240;
+    numCache.set(el.id, target);
+    function step(now) {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = `${(prev + (target - prev) * eased).toFixed(decimals)}${suffix}`;
+      if (t < 1 && numCache.get(el.id) === target) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ================= 4-ROUTE HASH ROUTER =================
   function parseRoute() {
     const raw = (window.location.hash || "").replace(/^#\/?/, "").split("?")[0].trim().toLowerCase();
     return ROUTES.includes(raw) ? raw : "calculator";
@@ -141,9 +174,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.title = PAGE_TITLES[target] || PAGE_TITLES.calculator;
     window.scrollTo({ top: 0, behavior: "auto" });
 
-    if (target === "planner") {
-      syncPlannerView();
-    } else if (target === "attendance") {
+    if (target === "attendance") {
       updateAttendanceUI();
       renderCourseTracker();
     } else if (target === "guidelines") {
@@ -166,6 +197,15 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ================= SERIALIZATION & VALIDATION =================
+  function normalizeGradeValue(raw) {
+    const v = String(raw ?? "10").trim().toUpperCase();
+    if (v === "0" || v === "E") return "E";
+    if (v === "F") return "F";
+    if (v === "I") return "I";
+    const allowed = ["10", "9", "8", "7", "6", "5", "4"];
+    return allowed.includes(v) ? v : "10";
+  }
+
   function serializeData() {
     return [...semestersContainer.querySelectorAll(".semester-card")].map((card) => {
       const collapsed = card.classList.contains("is-collapsed");
@@ -297,17 +337,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     card.querySelector(".add-preset-btn").addEventListener("click", () => {
-      const presets = [
-        { name: "Core Theory I", credits: "4", type: "marks", marks: "" },
-        { name: "Core Theory II", credits: "4", type: "marks", marks: "" },
-        { name: "Engineering Math", credits: "4", type: "marks", marks: "" },
-        { name: "Lab / Practical", credits: "2", type: "marks", marks: "" },
-        { name: "Soft Skills / Minor", credits: "3", type: "marks", marks: "" },
-      ];
-      presets.forEach((p) => addSubject(listEl, card, p));
+      const defaultCredits = ["4", "4", "4", "2", "3"];
+      defaultCredits.forEach((cr, i) => {
+        addSubject(listEl, card, { name: "", credits: cr, type: "marks", marks: "" }, PRESET_PLACEHOLDERS[i]);
+      });
       recomputeAll();
       saveData();
-      showToast("Added 5 standard LPU credit rows.");
+      showToast("Added 5 blank LPU credit rows — type your course codes!");
     });
 
     wireCardHeaderActions(card);
@@ -322,21 +358,24 @@ document.addEventListener("DOMContentLoaded", () => {
     return card;
   }
 
-  function addSubject(listEl, card, saved = null) {
+  function addSubject(listEl, card, saved = null, placeholderHint = null) {
     const row = subjectRowTemplate.content.cloneNode(true).querySelector(".subject-row");
-    const count = listEl.querySelectorAll(".subject-row").length + 1;
     const nameInput = row.querySelector(".subject-name");
     const creditInput = row.querySelector(".credit-input");
     const marksInput = row.querySelector(".marks-input");
     const gradeSelect = row.querySelector(".grade-select");
     const typeSelector = row.querySelector(".input-type-selector");
 
-    nameInput.value = saved?.name || `Subject ${count}`;
+    // NEVER prefill "Subject 1" as real value — use placeholder so typing replaces it instantly!
+    nameInput.placeholder = placeholderHint || "Write subject code e.g. CSE111";
+    const savedName = saved && typeof saved.name === "string" ? saved.name : "";
+    nameInput.value = savedName;
+
     if (saved) {
       creditInput.value = saved.credits ?? "";
       typeSelector.value = saved.type === "grade" ? "grade" : "marks";
       marksInput.value = saved.marks ?? "";
-      gradeSelect.value = saved.grade ?? "10";
+      gradeSelect.value = normalizeGradeValue(saved.grade);
     }
 
     const syncMode = () => {
@@ -393,7 +432,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const overall = core.computeOverall(terms);
     latestOverall = overall;
 
-    // Update each term card header & fail rows
     const cards = [...semestersContainer.querySelectorAll(".semester-card")];
     cards.forEach((card, i) => {
       const res = overall.termResults[i];
@@ -405,37 +443,41 @@ document.addEventListener("DOMContentLoaded", () => {
           const type = row.querySelector(".input-type-selector").value;
           const mRaw = row.querySelector(".marks-input").value.trim();
           const cRaw = row.querySelector(".credit-input").value.trim();
-          let isFail = false;
+          const indicator = row.querySelector(".fail-indicator");
+          let flagText = "";
+          let isIncomplete = false;
+
           if (cRaw !== "" && Number(cRaw) >= 0.5) {
             if (type === "marks" && mRaw !== "") {
               const m = Number(mRaw);
-              isFail = Number.isFinite(m) && m >= 0 && m < 40;
+              if (Number.isFinite(m) && m >= 0 && m < 40) flagText = "REAPPEAR (E)";
             } else if (type === "grade") {
-              isFail = Number(row.querySelector(".grade-select").value) === 0;
+              const parsed = core.parseGradeSelection(row.querySelector(".grade-select").value);
+              if (parsed?.isZero) {
+                flagText = parsed.flag;
+                isIncomplete = parsed.letter === "I";
+              }
             }
           }
-          row.classList.toggle("is-fail", isFail);
-          row.querySelector(".fail-indicator").textContent = isFail ? "FAIL / REAPPEAR (E)" : "";
+
+          row.classList.toggle("is-fail", Boolean(flagText) && !isIncomplete);
+          row.classList.toggle("is-incomplete", Boolean(flagText) && isIncomplete);
+          indicator.textContent = flagText;
         });
       }
     });
 
-    // Update Dial & Overall Result Card
     const has = overall.hasData;
-    const cgpaStr = has ? overall.cgpa.toFixed(2) : "--";
-    const tgpaStr = overall.tgpa !== null ? overall.tgpa.toFixed(2) : "--";
-    const pctStr = has ? `${overall.percentage.toFixed(1)}%` : "--";
-    const crStr = has ? String(overall.totalCredits) : "--";
+    tweenNumber(document.getElementById("live-cgpa"), has ? overall.cgpa : null, 2);
+    tweenNumber(document.getElementById("live-tgpa"), overall.tgpa !== null ? overall.tgpa : null, 2);
+    tweenNumber(document.getElementById("live-pct"), has ? overall.percentage : null, 1, "%");
+    document.getElementById("live-credits").textContent = has ? String(overall.totalCredits) : "--";
 
-    document.getElementById("live-cgpa").textContent = cgpaStr;
-    document.getElementById("live-tgpa").textContent = tgpaStr;
-    document.getElementById("live-pct").textContent = pctStr;
-    document.getElementById("live-credits").textContent = crStr;
-    document.getElementById("final-cgpa").textContent = cgpaStr;
-    document.getElementById("final-pct").textContent = pctStr;
-    document.getElementById("final-credits").textContent = crStr;
+    document.getElementById("final-cgpa").textContent = has ? overall.cgpa.toFixed(2) : "--";
+    document.getElementById("final-pct").textContent = has ? `${overall.percentage.toFixed(1)}%` : "--";
+    document.getElementById("final-credits").textContent = has ? String(overall.totalCredits) : "--";
+    insightEl.textContent = overall.insight;
 
-    // 4-credit relative projection row
     const projRow = document.getElementById("projected-cgpa-row");
     const projVal = document.getElementById("projected-cgpa");
     if (has && Math.abs(overall.projectedCgpa - overall.cgpa) > 0.009) {
@@ -446,7 +488,6 @@ document.addEventListener("DOMContentLoaded", () => {
       projRow.classList.add("hidden");
     }
 
-    // Dial Arc & Standing Pill
     const ratio = has ? Math.min(1, Math.max(0, overall.cgpa / 10)) : 0;
     gaugeArc.style.strokeDashoffset = `${CIRCUMFERENCE * (1 - ratio)}`;
     if (!has) gaugeArc.style.stroke = "var(--track)";
@@ -461,9 +502,12 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (overall.standing.tier === "good") statusPill.classList.add("is-good");
     else if (overall.standing.tier === "low") statusPill.classList.add("is-low");
     statusPill.textContent = overall.standing.label;
-    failCountBadge.textContent = overall.totalFails > 0 ? `${overall.totalFails} Reappear` : "";
 
-    // Subtle celebration once upon crossing 8.5 Distinction
+    const alerts = [];
+    if (overall.totalBacklogs > 0) alerts.push(`${overall.totalBacklogs} Backlog`);
+    if (overall.totalFails > 0) alerts.push(`${overall.totalFails} Reappear/I`);
+    failCountBadge.textContent = alerts.join(" · ");
+
     if (has && overall.cgpa >= 8.5 && !celebratedDistinction) {
       celebratedDistinction = true;
       burstDistinctionConfetti();
@@ -473,14 +517,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderTrendChart(overall.termResults);
     renderGradeDistribution(overall.gradeCredits);
-    syncPlannerView();
   }
 
   function renderTrendChart(termResults) {
     const wrap = document.getElementById("trend-chart-wrap");
     const valid = termResults.filter((t) => t.valid);
-    const goal = Math.min(10, Math.max(0, Number(document.getElementById("target-cgpa-input").value) || 8));
-    document.getElementById("trend-goal-label").textContent = `Target: ${goal.toFixed(2)}`;
 
     if (!valid.length) {
       wrap.innerHTML = `<div class="trend-empty">Add marks in at least one term (or click <strong>Try Sample Data</strong>) to plot your SGPA trajectory.</div>`;
@@ -488,7 +529,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const W = 520;
-    const H = 148;
+    const H = 152;
     const padL = 32;
     const padR = 16;
     const padT = 18;
@@ -504,7 +545,7 @@ document.addEventListener("DOMContentLoaded", () => {
       valid.length > 1
         ? `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + innerH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + innerH).toFixed(1)} Z`
         : "";
-    const goalY = yFor(goal).toFixed(1);
+    const goalY = yFor(chartGoal).toFixed(1);
 
     const gridLines = [0, 5, 7.5, 10]
       .map((v) => {
@@ -517,7 +558,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const dots = pts
       .map(
         (p) =>
-          `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"><title>Term ${p.idx}: ${p.val.toFixed(2)} TGPA</title></circle>
+          `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="var(--surface)" stroke="var(--accent-bright)" stroke-width="2.5"><title>Term ${p.idx}: ${p.val.toFixed(2)} TGPA</title></circle>
            <text x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${p.val.toFixed(2)}</text>
            <text x="${p.x.toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="var(--ink-muted)" font-size="10" font-family="Inter, sans-serif">T${p.idx}</text>`
       )
@@ -527,17 +568,26 @@ document.addEventListener("DOMContentLoaded", () => {
       <svg class="trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Term-by-term TGPA trend">
         <defs>
           <linearGradient id="sgpaArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22" />
+            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.32" />
             <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.01" />
           </linearGradient>
         </defs>
         ${gridLines}
         <line x1="${padL}" y1="${goalY}" x2="${W - padR}" y2="${goalY}" stroke="var(--emerald)" stroke-width="1.4" stroke-dasharray="4 4" />
+        <text x="${W - padR - 2}" y="${Math.max(11, Number(goalY) - 4)}" text-anchor="end" fill="var(--emerald)" font-size="9" font-family="JetBrains Mono, monospace">Goal ${chartGoal.toFixed(1)}</text>
         ${areaPath ? `<path d="${areaPath}" fill="url(#sgpaArea)" />` : ""}
-        ${valid.length > 1 ? `<path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />` : ""}
+        ${valid.length > 1 ? `<path class="trend-line" d="${linePath}" fill="none" stroke="var(--accent-bright)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />` : ""}
         ${dots}
       </svg>`;
   }
+
+  document.querySelectorAll(".goal-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      chartGoal = Number(pill.dataset.goal) || 8.0;
+      document.querySelectorAll(".goal-pill").forEach((p) => p.classList.toggle("active", p === pill));
+      renderTrendChart(latestOverall.termResults);
+    });
+  });
 
   function renderGradeDistribution(dist) {
     const wrap = document.getElementById("dist-chart-wrap");
@@ -550,7 +600,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const bar = entries
       .map((g) => {
         const pct = ((dist[g.grade] / total) * 100).toFixed(1);
-        return `<div class="dist-seg" style="width:${pct}%;background:${g.color}" title="${g.grade}: ${dist[g.grade]} cr (${pct}%)"></div>`;
+        return `<div class="dist-seg" style="width:${pct}%;background:${g.color}" title="${g.grade} (${g.desc}): ${dist[g.grade]} cr (${pct}%)"></div>`;
       })
       .join("");
     const legend = entries
@@ -586,12 +636,12 @@ document.addEventListener("DOMContentLoaded", () => {
         mode: "detailed",
         collapsed: false,
         subjects: [
-          { name: "CSE 306 · DBMS", credits: "4", type: "marks", marks: "84", grade: "9" },
-          { name: "CSE 310 · Java", credits: "4", type: "marks", marks: "88", grade: "9" },
-          { name: "MTH 166 · Differential Eq.", credits: "4", type: "marks", marks: "76", grade: "8" },
-          { name: "PEA 305 · Analytical Skills", credits: "3", type: "marks", marks: "91", grade: "10" },
-          { name: "CSE 316 · Operating Systems", credits: "3", type: "marks", marks: "64", grade: "7" },
-          { name: "INT 217 · Lab", credits: "2", type: "grade", marks: "", grade: "10" },
+          { name: "CSE306", credits: "4", type: "marks", marks: "84", grade: "9" },
+          { name: "CSE310", credits: "4", type: "marks", marks: "88", grade: "9" },
+          { name: "MTH166", credits: "4", type: "marks", marks: "76", grade: "8" },
+          { name: "PEA305", credits: "3", type: "marks", marks: "91", grade: "10" },
+          { name: "CSE316", credits: "3", type: "marks", marks: "64", grade: "7" },
+          { name: "INT217", credits: "2", type: "grade", marks: "", grade: "10" },
         ],
       },
     ];
@@ -604,6 +654,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   document.getElementById("hero-demo-btn").addEventListener("click", loadSampleDemo);
+  document.getElementById("hero-print-chip").addEventListener("click", () => {
+    const ts = document.getElementById("print-timestamp");
+    if (ts) ts.textContent = `Generated: ${new Date().toLocaleString()}`;
+    window.print();
+  });
   document.getElementById("add-semester-btn").addEventListener("click", () => {
     addSemester();
     recomputeAll();
@@ -676,199 +731,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.print();
   });
 
-  // ================= PAGE 2: PLANNER, CONVERTER & BOOST QUEUE =================
-  const targetInput = document.getElementById("target-cgpa-input");
-  const targetSlider = document.getElementById("target-cgpa-slider");
-  const remCreditsInput = document.getElementById("rem-credits-input");
-  const targetOut = document.getElementById("target-output");
-
-  function updateTargetPlanner() {
-    const tgt = Number(targetInput.value);
-    const rem = Number(remCreditsInput.value);
-    const plan = core.computeTargetPlan(latestOverall.totalPoints, latestOverall.totalCredits, tgt, rem);
-    document.getElementById("planner-current-stat").textContent = latestOverall.hasData
-      ? `${latestOverall.cgpa.toFixed(2)} CGPA (${latestOverall.totalCredits} cr)`
-      : "No terms entered yet (assuming 0 cr)";
-
-    if (plan.status === "invalid") {
-      targetOut.className = "tool-output";
-      targetOut.textContent = plan.message;
-    } else if (plan.status === "unreachable") {
-      targetOut.className = "tool-output bad";
-      targetOut.innerHTML = `Unreachable in <strong>${rem} credits</strong> — requires <strong>${plan.requiredTgpa.toFixed(2)} TGPA</strong>. Even a perfect 10.0 caps you at <strong>${plan.maxPossibleCgpa.toFixed(2)} CGPA</strong>.`;
-    } else if (plan.status === "secured") {
-      targetOut.className = "tool-output ok";
-      targetOut.innerHTML = `Target already secured! Your current standing comfortably clears <strong>${tgt.toFixed(2)} CGPA</strong>.`;
-    } else if (plan.status === "stretch") {
-      targetOut.className = "tool-output";
-      targetOut.innerHTML = `Stretch goal: average <strong>${plan.requiredTgpa.toFixed(2)} TGPA</strong> (${plan.hint}) across <strong>${rem} credits</strong> to reach <strong>${tgt.toFixed(2)}</strong>.`;
-    } else {
-      targetOut.className = "tool-output ok";
-      targetOut.innerHTML = `Within reach! Score <strong>${plan.requiredTgpa.toFixed(2)} avg TGPA</strong> (${plan.hint}) across <strong>${rem} credits</strong> to hit <strong>${tgt.toFixed(2)} CGPA</strong>.`;
-    }
-    renderTrendChart(latestOverall.termResults);
-  }
-
-  targetInput.addEventListener("input", () => {
-    targetSlider.value = targetInput.value;
-    updateTargetPlanner();
-  });
-  targetSlider.addEventListener("input", () => {
-    targetInput.value = targetSlider.value;
-    updateTargetPlanner();
-  });
-  remCreditsInput.addEventListener("input", updateTargetPlanner);
-
-  // Two-way CGPA <-> Percentage Converter
-  const convCgpa = document.getElementById("conv-cgpa");
-  const convPct = document.getElementById("conv-pct");
-  const convOut = document.getElementById("conv-output");
-  function updateConverter(from) {
-    if (from === "cgpa") {
-      const c = Number(convCgpa.value);
-      if (Number.isFinite(c) && c >= 0 && c <= 10) convPct.value = core.cgpaToPercentage(c).toFixed(1);
-    } else {
-      const p = Number(convPct.value);
-      if (Number.isFinite(p) && p >= 0 && p <= 100) convCgpa.value = core.percentageToCgpa(p).toFixed(2);
-    }
-    const cVal = Number(convCgpa.value);
-    const pVal = Number(convPct.value);
-    const standing = core.getStanding(cVal, Number.isFinite(cVal) && convCgpa.value !== "");
-    convOut.innerHTML = `<strong>${Number.isFinite(cVal) ? cVal.toFixed(2) : "--"} CGPA</strong> = <strong>${Number.isFinite(pVal) ? pVal.toFixed(1) : "--"}%</strong> official LPU percentage &middot; Standing: <strong>${standing.label}</strong>`;
-  }
-  convCgpa.addEventListener("input", () => updateConverter("cgpa"));
-  convPct.addEventListener("input", () => updateConverter("pct"));
-
-  // Multi-Subject Boost Queue
-  const simSelect = document.getElementById("reappear-subject-select");
-  const simGrade = document.getElementById("reappear-new-grade");
-  const boostListEl = document.getElementById("boost-queue-list");
-  const simOut = document.getElementById("reappear-output");
-
-  function getDetailedSubjects() {
-    const out = [];
-    serializeData().forEach((term, tIdx) => {
-      if (term.mode === "quick") return;
-      (term.subjects || []).forEach((s, sIdx) => {
-        const cr = Number(s.credits);
-        if (!cr || cr < 0.5) return;
-        let pts = null;
-        if (s.type === "grade") pts = Number(s.grade);
-        else if (String(s.marks || "").trim() !== "") {
-          const m = Number(s.marks);
-          if (Number.isFinite(m) && m >= 0 && m <= 100) pts = core.getPointsFromMarks(m);
-        }
-        if (pts === null) return;
-        out.push({
-          key: `${tIdx}-${sIdx}`,
-          name: s.name || `Subject ${sIdx + 1}`,
-          term: tIdx + 1,
-          credits: cr,
-          oldPts: pts,
-        });
-      });
-    });
-    return out;
-  }
-
-  function populateReappearSelect() {
-    const subjects = getDetailedSubjects();
-    const prev = simSelect.value;
-    simSelect.innerHTML = "";
-    if (!subjects.length) {
-      const opt = document.createElement("option");
-      opt.value = "";
-      opt.textContent = "Add detailed subject credits & marks first";
-      simSelect.appendChild(opt);
-    } else {
-      subjects.forEach((s) => {
-        const opt = document.createElement("option");
-        opt.value = s.key;
-        opt.dataset.name = s.name;
-        opt.dataset.term = String(s.term);
-        opt.dataset.cr = String(s.credits);
-        opt.dataset.pts = String(s.oldPts);
-        opt.textContent = `T${s.term} · ${s.name} (${s.credits}cr · ${core.getGradeLabel(s.oldPts)}/${s.oldPts})`;
-        simSelect.appendChild(opt);
-      });
-    }
-    if (subjects.some((s) => s.key === prev)) simSelect.value = prev;
-    boostQueue = boostQueue.filter((b) => subjects.some((s) => s.key === b.key));
-    renderBoostQueue();
-  }
-
-  function renderBoostQueue() {
-    boostListEl.innerHTML = "";
-    boostQueue.forEach((item, idx) => {
-      const chip = document.createElement("div");
-      chip.className = "boost-chip";
-      const txt = document.createElement("span");
-      txt.textContent = `T${item.term} · ${item.name} (${item.credits}cr): ${core.getGradeLabel(item.oldPts)} → ${core.getGradeLabel(item.newPts)}`;
-      const rm = document.createElement("button");
-      rm.type = "button";
-      rm.className = "btn-icon del";
-      rm.innerHTML = '<i class="fas fa-times"></i>';
-      rm.addEventListener("click", () => {
-        boostQueue.splice(idx, 1);
-        renderBoostQueue();
-      });
-      chip.appendChild(txt);
-      chip.appendChild(rm);
-      boostListEl.appendChild(chip);
-    });
-
-    if (!boostQueue.length) {
-      const opt = simSelect.options[simSelect.selectedIndex];
-      if (!opt || !opt.value || !latestOverall.hasData) {
-        simOut.className = "tool-output";
-        simOut.textContent = "Add a subject with credits & marks on the Calculator page to preview grade-boost impact.";
-        return;
-      }
-      const res = core.simulateMultiBoost(latestOverall.totalPoints, latestOverall.totalCredits, [
-        { credits: Number(opt.dataset.cr), oldPts: Number(opt.dataset.pts), newPts: Number(simGrade.value) },
-      ]);
-      const sign = res.delta >= 0 ? "+" : "";
-      simOut.className = res.delta > 0 ? "tool-output ok" : res.delta < 0 ? "tool-output bad" : "tool-output";
-      simOut.innerHTML = `Preview (selected): CGPA <strong>${res.currentCgpa.toFixed(2)} → ${res.newCgpa.toFixed(2)}</strong> (${sign}${res.delta.toFixed(2)}) · Official %: <strong>${res.newPct.toFixed(1)}%</strong>`;
-      return;
-    }
-
-    const res = core.simulateMultiBoost(latestOverall.totalPoints, latestOverall.totalCredits, boostQueue);
-    const sign = res.delta >= 0 ? "+" : "";
-    simOut.className = res.delta > 0 ? "tool-output ok" : res.delta < 0 ? "tool-output bad" : "tool-output";
-    simOut.innerHTML = `Combined queue (${boostQueue.length} subject${boostQueue.length > 1 ? "s" : ""}): CGPA <strong>${res.currentCgpa.toFixed(2)} → ${res.newCgpa.toFixed(2)}</strong> (${sign}${res.delta.toFixed(2)}) · Official %: <strong>${res.newPct.toFixed(1)}%</strong>`;
-  }
-
-  document.getElementById("add-boost-btn").addEventListener("click", () => {
-    const opt = simSelect.options[simSelect.selectedIndex];
-    if (!opt || !opt.value) return showToast("Add a detailed subject in Calculator first.");
-    const existing = boostQueue.findIndex((b) => b.key === opt.value);
-    const entry = {
-      key: opt.value,
-      term: Number(opt.dataset.term),
-      name: opt.dataset.name,
-      credits: Number(opt.dataset.cr),
-      oldPts: Number(opt.dataset.pts),
-      newPts: Number(simGrade.value),
-    };
-    if (existing >= 0) boostQueue[existing] = entry;
-    else boostQueue.push(entry);
-    renderBoostQueue();
-  });
-  document.getElementById("clear-boost-btn").addEventListener("click", () => {
-    boostQueue = [];
-    renderBoostQueue();
-  });
-  simSelect.addEventListener("change", renderBoostQueue);
-  simGrade.addEventListener("change", renderBoostQueue);
-
-  function syncPlannerView() {
-    updateTargetPlanner();
-    populateReappearSelect();
-    updateConverter("cgpa");
-  }
-
-  // ================= PAGE 3: ATTENDANCE GUARD & TRACKER =================
+  // ================= PAGE 2: ATTENDANCE GUARD & TRACKER =================
   const attDone = document.getElementById("att-attended");
   const attTotal = document.getElementById("att-total");
   const attTarget = document.getElementById("att-target");
@@ -921,8 +784,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (Array.isArray(parsed)) return parsed;
     } catch {}
     return [
-      { id: 1, name: "CSE 306 · DBMS", attended: 28, total: 34 },
-      { id: 2, name: "MTH 166 · Math", attended: 21, total: 30 },
+      { id: 1, name: "CSE306 · DBMS", attended: 28, total: 34 },
+      { id: 2, name: "MTH166 · Math", attended: 21, total: 30 },
     ];
   }
 
@@ -995,7 +858,7 @@ document.addEventListener("DOMContentLoaded", () => {
     showToast(`Added ${name} to attendance tracker.`);
   });
 
-  // ================= PAGE 4: PASSING CRITERIA SELF-CHECKER =================
+  // ================= PAGE 3: PASSING CRITERIA SELF-CHECKER =================
   const passType = document.getElementById("pass-course-type");
   const passEte = document.getElementById("pass-ete");
   const passMteEte = document.getElementById("pass-mte-ete");
@@ -1025,7 +888,7 @@ document.addEventListener("DOMContentLoaded", () => {
     box.className = res.passed ? "tool-output ok" : "tool-output bad";
     box.innerHTML = res.passed
       ? `<strong>Status: PASS</strong> — All LPU component &amp; aggregate minimums satisfied.`
-      : `<strong>Status: REAPPEAR (E)</strong> — One or more required thresholds are below minimum.`;
+      : `<strong>Status: REAPPEAR (E) / BACKLOG (F)</strong> — One or more required thresholds are below minimum.`;
     list.innerHTML = res.checks
       .map(
         (c) =>
@@ -1038,7 +901,7 @@ document.addEventListener("DOMContentLoaded", () => {
     el.addEventListener("change", updatePassChecker);
   });
 
-  // ================= PAGE 5: GRADE TABLE EXPLORER =================
+  // ================= PAGE 4: GRADE TABLE EXPLORER =================
   const expSlider = document.getElementById("explorer-slider");
   function updateGradeExplorer() {
     const m = Number(expSlider.value);
@@ -1048,14 +911,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const curveGrade = core.getGradeLabel(curvePts);
     document.getElementById("explorer-marks").textContent = String(m);
     document.getElementById("explorer-output").innerHTML =
-      `Standard Grade: <strong>${grade} (${stdPts} pts)</strong> &middot; 4-Cr Relative Buffer: <strong>${curveGrade} (${curvePts} pts)</strong><br/><span class="hint-sm">${m < 40 ? "Below 40% overall triggers Reappear (E = 0)." : "Meets overall 40% passing marks (verify 30% ETE rule too)."}</span>`;
+      `Standard Grade: <strong>${grade} (${stdPts} pts)</strong> &middot; 4-Cr Relative Buffer: <strong>${curveGrade} (${curvePts} pts)</strong><br/><span class="hint-sm">${m < 40 ? "Below 40% overall triggers Reappear (E = 0). F = Backlog (0), I = Incomplete (0)." : "Meets overall 40% passing marks (verify 30% ETE rule too)."}</span>`;
     document.querySelectorAll("#grade-ref-table tbody tr").forEach((tr) => {
-      tr.classList.toggle("active-grade", Number(tr.dataset.pts) === stdPts);
+      tr.classList.toggle("active-grade", tr.dataset.pts !== undefined && Number(tr.dataset.pts) === stdPts);
     });
   }
   expSlider.addEventListener("input", updateGradeExplorer);
 
-  // ================= THEME TOGGLE & AMBIENT CURSOR =================
+  // ================= THEME TOGGLE (DEFAULT DARK OBSIDIAN) =================
   const themeBtn = document.getElementById("theme-toggle-btn");
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
@@ -1065,7 +928,8 @@ document.addEventListener("DOMContentLoaded", () => {
     themeBtn.innerHTML = theme === "dark" ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
     themeBtn.title = theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
   }
-  applyTheme(localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light");
+  const initialTheme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+  applyTheme(initialTheme);
   themeBtn.addEventListener("click", () => {
     applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
   });
@@ -1100,11 +964,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // ================= COMMAND PALETTE (Ctrl/Cmd + K) =================
   const COMMANDS = [
     { label: "Go to CGPA Calculator", icon: "fa-calculator", key: "Home", run: () => navigate("calculator") },
-    { label: "Go to Target & Reappear Planner", icon: "fa-bullseye", key: "Plan", run: () => navigate("planner") },
     { label: "Go to 75% Attendance Guard", icon: "fa-calendar-check", key: "Attend", run: () => navigate("attendance") },
     { label: "Go to Passing Criteria & Self-Check", icon: "fa-clipboard-check", key: "Rules", run: () => navigate("guidelines") },
     { label: "Go to Grade Point Table & Explorer", icon: "fa-table", key: "Grades", run: () => navigate("grades") },
     { label: "Try Sample 3-Term LPU Data", icon: "fa-wand-magic-sparkles", key: "Demo", run: () => { navigate("calculator"); loadSampleDemo(); } },
+    { label: "Copy Summary (WhatsApp / Resume)", icon: "fa-copy", key: "Copy", run: () => document.getElementById("copy-summary-btn").click() },
     { label: "Toggle Dark / Light Theme", icon: "fa-moon", key: "Theme", run: () => themeBtn.click() },
     { label: "Print A4 Academic Summary", icon: "fa-print", key: "Print", run: () => { navigate("calculator"); setTimeout(() => window.print(), 120); } },
   ];

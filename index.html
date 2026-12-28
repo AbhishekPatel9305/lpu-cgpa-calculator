@@ -1,23 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LPU CGPA Calculator | Academic Suite</title>
     <meta
       name="description"
-      content="Multi-page LPU CGPA & TGPA web app with official CGPA × 10 percentage, SGPA trend chart, target planner, reappear simulator, 75% attendance tracker, passing criteria self-checker, and print marksheet."
+      content="Focused 4-page LPU CGPA & TGPA web app with official CGPA × 10 percentage, live SGPA trend chart, grade distribution, 75% attendance tracker, passing criteria self-checker, and print marksheet."
     />
-    <meta name="theme-color" content="#e55300" />
+    <meta name="theme-color" content="#ff6b1a" />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111110'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%23e55300'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' fill='%23ffffff' opacity='.85'/%3E%3Crect x='7' y='17' width='18' height='8' rx='2' fill='%23ffffff' opacity='.22'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305070b'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%23ff6b1a'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' fill='%23ffffff' opacity='.85'/%3E%3Crect x='7' y='17' width='18' height='8' rx='2' fill='%23ffffff' opacity='.22'/%3E%3C/svg%3E"
     />
     <script>
       try {
-        if (localStorage.getItem("lpu-cgpa-theme") === "dark") {
-          document.documentElement.setAttribute("data-theme", "dark");
+        const savedTheme = localStorage.getItem("lpu-cgpa-theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.setAttribute("data-theme", savedTheme);
         }
       } catch (e) {}
     </script>
@@ -31,13 +32,13 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=suite-1" />
+    <link rel="stylesheet" href="style.css?v=suite-2" />
   </head>
   <body>
     <div class="ambient-cursor" aria-hidden="true"></div>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-    <!-- Sticky Multi-Page Header -->
+    <!-- Sticky 4-Route Header -->
     <header class="topbar" aria-label="Primary navigation">
       <div class="topbar-inner">
         <a class="brand-mark" href="#/calculator" data-route="calculator">
@@ -48,9 +49,6 @@
         <nav class="route-nav" aria-label="App pages">
           <a href="#/calculator" class="route-link active" data-route="calculator">
             <i class="fas fa-calculator"></i><span>Calculator</span>
-          </a>
-          <a href="#/planner" class="route-link" data-route="planner">
-            <i class="fas fa-bullseye"></i><span>Planner</span>
           </a>
           <a href="#/attendance" class="route-link" data-route="attendance">
             <i class="fas fa-calendar-check"></i><span>Attendance</span>
@@ -79,10 +77,10 @@
             type="button"
             id="theme-toggle-btn"
             class="icon-btn"
-            title="Switch to Dark Mode"
+            title="Switch to Light Mode"
             aria-label="Toggle color theme"
           >
-            <i class="fas fa-moon"></i>
+            <i class="fas fa-sun"></i>
           </button>
           <a
             href="https://github.com/AbhishekPatel9305"
@@ -99,7 +97,7 @@
     </header>
 
     <main class="main-container" id="app-top">
-      <!-- Slim Community Strip (shared across pages) -->
+      <!-- Slim WhatsApp Community Strip -->
       <a
         class="community-follow-strip"
         href="https://whatsapp.com/channel/0029VbAg5sKFy72FtpxgY22V"
@@ -139,31 +137,31 @@
               for LPU students.
             </h1>
             <p class="hero-sub">
-              Your dedicated CGPA &amp; TGPA workspace with live SGPA trend chart,
-              credit-weighted grade distribution, 4-credit relative-curve preview, and
-              print-ready marksheet.
+              Built around LPU&rsquo;s real grading system: live TGPA &amp; CGPA dial, SGPA trend
+              chart, credit-weighted grade mix, 4-credit relative-curve preview, and print-ready
+              marksheet.
             </p>
             <div class="hero-actions no-print">
               <button type="button" id="hero-demo-btn" class="btn btn-primary">
                 <i class="fas fa-wand-magic-sparkles"></i> Try Sample Data
               </button>
-              <a href="#/planner" class="btn" data-route="planner">
-                <i class="fas fa-bullseye"></i> Plan Target CGPA
+              <a href="#/attendance" class="btn" data-route="attendance">
+                <i class="fas fa-calendar-check"></i> 75% Attendance
               </a>
               <span class="header-credit">
                 By <strong>LPU ALL UPDATES Team</strong>
               </span>
             </div>
             <div class="hero-shortcuts no-print">
-              <a href="#/attendance" class="shortcut-chip" data-route="attendance">
-                <i class="fas fa-calendar-check"></i> 75% Attendance Guard
-              </a>
               <a href="#/guidelines" class="shortcut-chip" data-route="guidelines">
                 <i class="fas fa-check-double"></i> Pass / Fail Self-Check
               </a>
               <a href="#/grades" class="shortcut-chip" data-route="grades">
                 <i class="fas fa-sliders"></i> Marks &rarr; Grade Explorer
               </a>
+              <button type="button" id="hero-print-chip" class="shortcut-chip" style="cursor:pointer;font-family:inherit">
+                <i class="fas fa-print"></i> Print Marksheet
+              </button>
             </div>
           </div>
 
@@ -291,9 +289,13 @@
               <span>10.0</span>
             </div>
           </div>
+          <div class="insight-line">
+            <i class="fas fa-bolt"></i>
+            <span id="live-insight">Enter credits &amp; marks to unlock your live insight.</span>
+          </div>
         </div>
 
-        <!-- Crazy Creative Analytics Row -->
+        <!-- Live Analytics Row -->
         <div class="analytics-grid">
           <div class="panel">
             <div class="panel-head-row">
@@ -301,7 +303,13 @@
                 <span class="section-kicker">Trajectory</span>
                 <h3>Term-by-Term TGPA Trend</h3>
               </div>
-              <span class="hint-sm mono" id="trend-goal-label">Target: 8.00</span>
+              <div class="goal-pills" role="group" aria-label="Chart reference line">
+                <button type="button" class="goal-pill" data-goal="7.0">7.0</button>
+                <button type="button" class="goal-pill" data-goal="7.5">7.5</button>
+                <button type="button" class="goal-pill active" data-goal="8.0">8.0</button>
+                <button type="button" class="goal-pill" data-goal="8.5">8.5</button>
+                <button type="button" class="goal-pill" data-goal="9.0">9.0</button>
+              </div>
             </div>
             <div id="trend-chart-wrap"></div>
           </div>
@@ -324,153 +332,7 @@
       </section>
 
       <!-- ================================================================ -->
-      <!-- PAGE 2: TARGET & REAPPEAR PLANNER                                -->
-      <!-- ================================================================ -->
-      <section class="page-view hidden" id="view-planner" data-view="planner" aria-label="Target and Reappear Planner">
-        <div class="page-header">
-          <div>
-            <span class="section-kicker">Goal &amp; Recovery Lab</span>
-            <h1>Target CGPA &amp; Reappear Simulator</h1>
-            <p>
-              Model the exact TGPA needed in upcoming semesters, test clearing one or multiple
-              reappears together, and convert CGPA &harr; Official LPU %.
-            </p>
-          </div>
-          <a href="#/calculator" class="btn btn-sm" data-route="calculator">
-            <i class="fas fa-arrow-left"></i> Back to Calculator
-          </a>
-        </div>
-
-        <div class="tool-grid">
-          <div class="panel">
-            <span class="section-kicker">Inverse Planner</span>
-            <h2>Target CGPA Calculator</h2>
-            <p class="criteria-intro">
-              Your current standing: <strong class="mono" id="planner-current-stat">--</strong>
-            </p>
-            <div class="tool-form">
-              <label>
-                Target CGPA (0–10)
-                <input
-                  type="number"
-                  id="target-cgpa-input"
-                  min="0"
-                  max="10"
-                  step="0.05"
-                  value="8.0"
-                />
-              </label>
-              <label>
-                Upcoming Credits
-                <input
-                  type="number"
-                  id="rem-credits-input"
-                  min="1"
-                  max="200"
-                  step="1"
-                  value="22"
-                />
-              </label>
-            </div>
-            <div style="margin-top: 10px">
-              <input
-                type="range"
-                id="target-cgpa-slider"
-                min="4"
-                max="10"
-                step="0.05"
-                value="8.0"
-                aria-label="Target CGPA slider"
-              />
-            </div>
-            <div class="tool-output" id="target-output"></div>
-          </div>
-
-          <div class="panel">
-            <span class="section-kicker">Official Formula</span>
-            <h2>CGPA &harr; LPU Percentage (&times;10)</h2>
-            <p class="criteria-intro">
-              LPU converts CGPA to percentage directly via <strong>Percentage = CGPA &times; 10</strong>
-              (not CBSE &times;9.5).
-            </p>
-            <div class="converter-row">
-              <label>
-                CGPA (0–10)
-                <input
-                  type="number"
-                  id="conv-cgpa"
-                  min="0"
-                  max="10"
-                  step="0.01"
-                  placeholder="e.g. 7.85"
-                  value="7.85"
-                />
-              </label>
-              <div class="converter-arrow" aria-hidden="true">
-                <i class="fas fa-right-left"></i>
-              </div>
-              <label>
-                Official % (0–100)
-                <input
-                  type="number"
-                  id="conv-pct"
-                  min="0"
-                  max="100"
-                  step="0.1"
-                  placeholder="e.g. 78.5"
-                  value="78.5"
-                />
-              </label>
-            </div>
-            <div class="tool-output" id="conv-output"></div>
-          </div>
-        </div>
-
-        <div class="panel" style="margin-top: 14px">
-          <div class="panel-head-row">
-            <div>
-              <span class="section-kicker">Multi-Subject What-If</span>
-              <h2>Reappear &amp; Grade-Boost Queue</h2>
-            </div>
-            <button type="button" id="clear-boost-btn" class="btn btn-xs btn-ghost">
-              Clear Queue
-            </button>
-          </div>
-          <p class="criteria-intro">
-            Add one or more detailed subjects to simulate clearing multiple reappears or improving
-            low grades simultaneously.
-          </p>
-          <div class="tool-form tool-form-3" style="align-items: end">
-            <label>
-              Select Subject
-              <select id="reappear-subject-select">
-                <option value="">Add subject credits &amp; marks first</option>
-              </select>
-            </label>
-            <label>
-              Simulated New Grade
-              <select id="reappear-new-grade">
-                <option value="10">O (10) &middot; 90–100</option>
-                <option value="9">A+ (9) &middot; 80–89</option>
-                <option value="8" selected>A (8) &middot; 70–79</option>
-                <option value="7">B+ (7) &middot; 60–69</option>
-                <option value="6">B (6) &middot; 50–59</option>
-                <option value="5">C (5) &middot; 45–49</option>
-                <option value="4">D (4) &middot; 40–44</option>
-                <option value="0">E (0) &middot; Below 40</option>
-              </select>
-            </label>
-            <button type="button" id="add-boost-btn" class="btn btn-primary" style="height: 35px">
-              <i class="fas fa-plus"></i> Add to Queue
-            </button>
-          </div>
-          <div class="boost-queue" id="boost-queue-list"></div>
-          <div class="tool-output" id="reappear-output"></div>
-        </div>
-      </section>
-
-      <!-- ================================================================ -->
-      <!-- PAGE 3: ATTENDANCE GUARD (75%)                                   -->
+      <!-- PAGE 2: ATTENDANCE GUARD (75%)                                   -->
       <!-- ================================================================ -->
       <section class="page-view hidden" id="view-attendance" data-view="attendance" aria-label="Attendance Guard">
         <div class="page-header">
@@ -545,7 +407,7 @@
           <form id="course-add-form" class="tool-form tool-form-3" style="align-items: end">
             <label>
               Course Code / Name
-              <input type="text" id="course-name-input" placeholder="e.g. CSE 306" required />
+              <input type="text" id="course-name-input" placeholder="Write subject code e.g. CSE111" required />
             </label>
             <label>
               Attended / Total (optional)
@@ -563,7 +425,7 @@
       </section>
 
       <!-- ================================================================ -->
-      <!-- PAGE 4: PASSING RULES & SELF-CHECKER                             -->
+      <!-- PAGE 3: PASSING RULES & SELF-CHECKER                             -->
       <!-- ================================================================ -->
       <section class="page-view hidden" id="view-guidelines" data-view="guidelines" aria-label="Passing Criteria and Rules">
         <div class="page-header">
@@ -700,7 +562,7 @@
       </section>
 
       <!-- ================================================================ -->
-      <!-- PAGE 5: GRADE TABLE & REFERENCE                                  -->
+      <!-- PAGE 4: GRADE TABLE & MARKS EXPLORER                             -->
       <!-- ================================================================ -->
       <section class="page-view hidden" id="view-grades" data-view="grades" aria-label="Grade Point Table">
         <div class="page-header">
@@ -708,8 +570,8 @@
             <span class="section-kicker">Grading System Reference</span>
             <h1>Grade Point Table &amp; Marks Explorer</h1>
             <p>
-              Explore how raw marks map to LPU grades, points, and the 4-credit relative-curve
-              buffer used in the calculator.
+              Explore how raw marks map to LPU grades, points, Backlog (F), Reappear (E), and the
+              4-credit relative-curve buffer.
             </p>
           </div>
           <a href="#/calculator" class="btn btn-sm" data-route="calculator">
@@ -740,11 +602,13 @@
                   <tr data-pts="5"><td>45 - 49</td><td><span class="grade-pill gp-low">C</span></td><td>5</td><td>Average</td></tr>
                   <tr data-pts="4"><td>40 - 44</td><td><span class="grade-pill gp-low">D</span></td><td>4</td><td>Pass</td></tr>
                   <tr data-pts="0"><td>Below 40</td><td><span class="grade-pill gp-fail">E</span></td><td>0</td><td>Reappear</td></tr>
+                  <tr><td>&mdash;</td><td><span class="grade-pill gp-backlog">F</span></td><td>0</td><td>Backlog</td></tr>
+                  <tr><td>&mdash;</td><td><span class="grade-pill gp-inc">I</span></td><td>0</td><td>Incomplete</td></tr>
                 </tbody>
               </table>
             </div>
             <p class="criteria-note">
-              <strong>E</strong> = Reappear (0), <strong>F</strong> = Fail (0),
+              <strong>E</strong> = Reappear (0), <strong>F</strong> = <strong>Backlog</strong> (0),
               <strong>I</strong> = Incomplete (0). Official percentage formula:
               <strong>CGPA &times; 10</strong>.
             </p>
@@ -799,7 +663,7 @@
             </div>
             <div class="faq-card">
               <strong>What do E, F, and I grades mean?</strong>
-              <p>All three carry 0 grade points until cleared: E = Reappear, F = Fail, I = Incomplete assessment.</p>
+              <p>All three carry 0 grade points until cleared: <strong>E = Reappear</strong>, <strong>F = Backlog</strong>, and <strong>I = Incomplete</strong>.</p>
             </div>
             <div class="faq-card">
               <strong>Is my marks data sent to any server?</strong>
@@ -846,13 +710,10 @@
       </footer>
     </main>
 
-    <!-- Mobile Bottom 5-Tab Navigation -->
+    <!-- Mobile Bottom 4-Tab Navigation -->
     <nav class="mobile-nav no-print" aria-label="Mobile navigation">
       <a href="#/calculator" class="active" data-route="calculator">
         <i class="fas fa-calculator"></i><span>Calc</span>
-      </a>
-      <a href="#/planner" data-route="planner">
-        <i class="fas fa-bullseye"></i><span>Plan</span>
       </a>
       <a href="#/attendance" data-route="attendance">
         <i class="fas fa-calendar-check"></i><span>Attend</span>
@@ -873,7 +734,7 @@
           <input
             type="text"
             id="cmd-input"
-            placeholder="Jump to page or action (e.g. planner, dark, demo, print)..."
+            placeholder="Jump to page or action (e.g. attendance, light, demo, print)..."
             autocomplete="off"
           />
           <button type="button" id="cmd-close-btn" class="btn-icon" aria-label="Close palette">
@@ -923,7 +784,7 @@
         <div class="semester-body">
           <div class="subjects-list">
             <div class="subject-header-row">
-              <div class="col-name">Subject Name</div>
+              <div class="col-name">Subject Code / Name</div>
               <div class="col-credits">Credits</div>
               <div class="col-marks">Marks / Grade</div>
               <div class="col-action"></div>
@@ -936,7 +797,7 @@
                 <i class="fas fa-plus"></i> Add Subject
               </button>
               <button type="button" class="btn btn-xs btn-ghost add-preset-btn">
-                <i class="fas fa-bolt"></i> +5 LPU Row Set
+                <i class="fas fa-bolt"></i> +5 Blank LPU Rows
               </button>
             </div>
             <span class="hint-sm">Tip: Press <kbd class="mono">Enter</kbd> in marks to add next</span>
@@ -997,7 +858,12 @@
     <template id="subject-row-template">
       <div class="subject-row slide-in">
         <div class="col-name">
-          <input type="text" placeholder="e.g. CSE 101" class="subject-name" />
+          <input
+            type="text"
+            placeholder="Write subject code e.g. CSE111"
+            class="subject-name"
+            autocomplete="off"
+          />
         </div>
         <div class="col-credits">
           <input
@@ -1029,7 +895,9 @@
             <option value="6">B (50-59)</option>
             <option value="5">C (45-49)</option>
             <option value="4">D (40-44)</option>
-            <option value="0">E (Below 40)</option>
+            <option value="E">E (Reappear)</option>
+            <option value="F">F (Backlog)</option>
+            <option value="I">I (Incomplete)</option>
           </select>
         </div>
         <div class="col-action">
@@ -1048,7 +916,7 @@
       </div>
     </template>
 
-    <script src="core.js?v=suite-1"></script>
-    <script src="app.js?v=suite-1"></script>
+    <script src="core.js?v=suite-2"></script>
+    <script src="app.js?v=suite-2"></script>
   </body>
 </html>
