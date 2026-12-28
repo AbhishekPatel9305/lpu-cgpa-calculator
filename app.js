@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const STORAGE_KEY = "lpu-cgpa-calculator-v3";
   const THEME_KEY = "lpu-cgpa-theme";
   const COURSES_KEY = "lpu-attendance-v1";
+  const PROFILE_KEY = "lpu-report-profile-v1";
   const ROUTES = ["calculator", "attendance", "guidelines", "grades"];
   const PAGE_TITLES = {
     calculator: "LPU CGPA Calculator | Academic Suite",
@@ -45,6 +46,30 @@ document.addEventListener("DOMContentLoaded", () => {
   let chartGoal = 8.0;
   let latestOverall = core.computeOverall([]);
   let courses = loadCourses();
+  let studentProfile = loadProfile();
+
+  function loadProfile() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+      if (p && typeof p === "object") return { name: String(p.name || "").trim(), reg: String(p.reg || "").trim() };
+    } catch {}
+    return { name: "", reg: "" };
+  }
+  function saveProfile() {
+    try {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(studentProfile));
+    } catch {}
+  }
+
+  function moveNavGlider() {
+    const nav = document.getElementById("route-nav");
+    const glider = document.getElementById("nav-glider");
+    const active = nav?.querySelector(".route-link.active");
+    if (!nav || !glider || !active || active.offsetWidth === 0) return;
+    glider.style.width = `${active.offsetWidth}px`;
+    glider.style.transform = `translateX(${active.offsetLeft - 3}px)`;
+  }
+  window.addEventListener("resize", moveNavGlider);
 
   // ================= TOAST & CONFETTI =================
   function showToast(message, onUndo = null) {
@@ -164,6 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
         link.classList.toggle("active", link.dataset.route === target);
       }
     });
+    requestAnimationFrame(moveNavGlider);
     document.title = latestOverall?.hasData
       ? `${latestOverall.cgpa.toFixed(2)} CGPA · LPU Calculator`
       : (PAGE_TITLES[target] || PAGE_TITLES.calculator);
@@ -229,6 +255,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function saveData() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeData()));
+      const lbl = document.getElementById("last-saved-label");
+      if (lbl) lbl.textContent = `Saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
     } catch (err) {
       console.warn("Unable to save calculator data.", err);
     }
@@ -253,10 +281,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renumberSemesters() {
     const cards = semestersContainer.querySelectorAll(".semester-card");
+    const jump = document.getElementById("term-jump-strip");
     cards.forEach((card, i) => {
+      card.id = `term-card-${i + 1}`;
       card.querySelector(".semester-number").textContent = String(i + 1);
     });
     document.getElementById("live-terms").textContent = String(cards.length);
+    if (jump) {
+      jump.classList.toggle("hidden", cards.length < 2);
+      jump.innerHTML = "";
+      if (cards.length >= 2) {
+        const lbl = document.createElement("small");
+        lbl.textContent = "Jump:";
+        jump.appendChild(lbl);
+        cards.forEach((card, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "jump-chip";
+          btn.textContent = `T${i + 1}`;
+          btn.addEventListener("click", () => {
+            card.classList.remove("is-collapsed");
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+          jump.appendChild(btn);
+        });
+      }
+    }
   }
 
   function wireCardHeaderActions(card) {
@@ -477,6 +527,12 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("final-pct").textContent = has ? `${overall.percentage.toFixed(1)}%` : "--";
     document.getElementById("final-credits").textContent = has ? String(overall.totalCredits) : "--";
     insightEl.textContent = overall.insight;
+    const fEl = document.getElementById("formula-live");
+    if (fEl) {
+      fEl.textContent = has
+        ? `${overall.totalPoints.toFixed(1)} / ${overall.totalCredits} = ${overall.cgpa.toFixed(2)}`
+        : "--";
+    }
 
     const projRow = document.getElementById("projected-cgpa-row");
     const projVal = document.getElementById("projected-cgpa");
@@ -589,7 +645,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <line x1="${padL}" y1="${goalY}" x2="${W - padR}" y2="${goalY}" stroke="var(--emerald)" stroke-width="1.4" stroke-dasharray="4 4" />
         <text x="${W - padR - 2}" y="${Math.max(11, Number(goalY) - 4)}" text-anchor="end" fill="var(--emerald)" font-size="9" font-family="JetBrains Mono, monospace">Goal ${chartGoal.toFixed(1)}</text>
         ${areaPath ? `<path d="${areaPath}" fill="url(#sgpaArea)" />` : ""}
-        ${valid.length > 1 ? `<path class="trend-line" d="${linePath}" fill="none" stroke="var(--accent-bright)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />` : ""}
+        ${valid.length > 1 ? `<path class="trend-line-draw" d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />` : ""}
         ${dots}
       </svg>
     </div>`;
@@ -838,6 +894,8 @@ document.addEventListener("DOMContentLoaded", () => {
         ? ` · Alerts: ${overall.totalBacklogs} Backlog (F), ${overall.totalFails} Reappear/Incomplete (E/I)`
         : "";
 
+    const profileLine = [studentProfile.name, studentProfile.reg ? `Reg. ${studentProfile.reg}` : ""].filter(Boolean).join(" · ");
+    const subMeta = profileLine ? `${escapeHtml(profileLine)} · Official Conversion (CGPA × 10)` : "Unofficial Grade & CGPA Summary · Official Conversion (CGPA × 10)";
     document.getElementById("print-sheet").innerHTML = `
       <div class="ps-header">
         <div class="ps-brand">
@@ -849,7 +907,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </svg>
           <div>
             <h1>LPU CGPA Calculator — Academic Report</h1>
-            <p>Unofficial Grade &amp; CGPA Summary &middot; Official Conversion (CGPA &times; 10)</p>
+            <p>${subMeta}</p>
           </div>
         </div>
         <div class="ps-meta">Report Date: ${escapeHtml(dateLabel)}<br/>lpu-cgpa-calculator-nu.vercel.app</div>
@@ -909,7 +967,8 @@ document.addEventListener("DOMContentLoaded", () => {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.2);
     doc.setTextColor(205, 210, 218);
-    doc.text("Academic Performance Report  ·  Official Formula: CGPA × 10", margin + 16, 19.2);
+    const pdfProfile = [studentProfile.name, studentProfile.reg ? `Reg. ${studentProfile.reg}` : ""].filter(Boolean).join(" · ");
+    doc.text(pdfProfile || "Academic Performance Report  ·  Official Formula: CGPA × 10", margin + 16, 19.2);
     doc.setFont("courier", "normal");
     doc.text(`Date: ${dateLabel}`, W - margin, 12.8, { align: "right" });
     doc.text("lpu-cgpa-calculator-nu.vercel.app", W - margin, 19.2, { align: "right" });
@@ -1036,8 +1095,37 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   document.getElementById("copy-summary-btn").addEventListener("click", () => {
-    const text = core.buildFormattedSummary(serializeData(), latestOverall, getFormatDate());
+    let text = core.buildFormattedSummary(serializeData(), latestOverall, getFormatDate());
+    const pLine = [studentProfile.name, studentProfile.reg ? `Reg. ${studentProfile.reg}` : ""].filter(Boolean).join("  |  ");
+    if (pLine) text = text.replace("Report Date:", `Student: ${pLine}\nReport Date:`);
     copyWithFallback(text).then(() => showToast("Subject-wise summary copied!"));
+  });
+
+  // Optional Report Details Modal
+  const infoBackdrop = document.getElementById("info-backdrop");
+  const infoName = document.getElementById("student-name-input");
+  const infoReg = document.getElementById("student-reg-input");
+  function openInfoModal() {
+    infoName.value = studentProfile.name;
+    infoReg.value = studentProfile.reg;
+    infoBackdrop.classList.remove("hidden");
+    infoName.focus();
+  }
+  function closeInfoModal() { infoBackdrop.classList.add("hidden"); }
+  document.getElementById("open-info-btn").addEventListener("click", openInfoModal);
+  document.getElementById("info-close-btn").addEventListener("click", closeInfoModal);
+  infoBackdrop.addEventListener("click", (e) => { if (e.target === infoBackdrop) closeInfoModal(); });
+  document.getElementById("info-save-btn").addEventListener("click", () => {
+    studentProfile = { name: infoName.value.trim(), reg: infoReg.value.trim() };
+    saveProfile();
+    closeInfoModal();
+    showToast(studentProfile.name || studentProfile.reg ? "Report details saved for PDF & Print." : "Report set to anonymous.");
+  });
+  document.getElementById("info-clear-btn").addEventListener("click", () => {
+    studentProfile = { name: "", reg: "" };
+    infoName.value = "";
+    infoReg.value = "";
+    saveProfile();
   });
 
   document.getElementById("export-pdf-btn").addEventListener("click", exportFormattedPdf);
@@ -1283,11 +1371,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   const progressBar = document.getElementById("scroll-progress");
+  const topbarEl = document.querySelector(".topbar");
   window.addEventListener(
     "scroll",
     () => {
       const total = document.documentElement.scrollHeight - window.innerHeight;
       progressBar.style.width = `${total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0}%`;
+      if (topbarEl) topbarEl.classList.toggle("is-scrolled", window.scrollY > 8);
     },
     { passive: true }
   );
@@ -1432,6 +1522,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (e.key === "Escape") {
       if (!cmdBackdrop.classList.contains("hidden")) closeCmd();
       if (!umsBackdrop.classList.contains("hidden")) closeUmsModal();
+      if (!infoBackdrop.classList.contains("hidden")) closeInfoModal();
     }
   });
 
@@ -1476,4 +1567,7 @@ document.addEventListener("DOMContentLoaded", () => {
   updatePassChecker();
   updateGradeExplorer();
   navigate(parseRoute(), false);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(moveNavGlider).catch(() => {});
+  }
 });
