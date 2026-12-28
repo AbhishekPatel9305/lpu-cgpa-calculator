@@ -943,6 +943,74 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 }
 .insight-line i { color: var(--accent-bright); }
 
+/* Placement & Scholarship Reference Badges */
+.ref-badges {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.ref-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3.5px 9px;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.ref-badge.ok {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+}
+
+/* Attendance Zone & Bonus Marks Pills */
+.att-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.att-zone-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.att-zone-pill.eligible { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+.att-zone-pill.condonation { background: var(--accent-soft); color: var(--accent-bright); border: 1px solid var(--accent-border); }
+.att-zone-pill.detained { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+.att-zone-pill.bonus { background: var(--surface-subtle); color: var(--ink-secondary); border: 1px solid var(--line-strong); }
+
+/* UMS Paste Modal */
+.ums-textarea {
+  width: 100%;
+  min-height: 118px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+.ums-textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.ums-preview { max-height: 185px; overflow-y: auto; margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; }
+
 /* ================= ANALYTICS ================= */
 .analytics-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 12px; margin-top: 12px; }
 .goal-pills { display: inline-flex; gap: 3px; background: var(--surface-subtle); padding: 2.5px; border-radius: 7px; border: 1px solid var(--line); }

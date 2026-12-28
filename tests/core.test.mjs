@@ -131,4 +131,58 @@ test("buildFormattedSummary produces clean subject-wise transcript", () => {
   assert.ok(txt.includes("BACKLOGS (F)       : 1"));
 });
 
+test("Attendance 65% condonation zone & indicative bonus marks tiers", () => {
+  const a92 = core.computeAttendance(46, 50, 75);
+  assert.equal(a92.zone, "eligible");
+  assert.equal(a92.bonusMarks, 5);
+
+  const a86 = core.computeAttendance(43, 50, 75);
+  assert.equal(a86.bonusMarks, 4);
+
+  const a80 = core.computeAttendance(40, 50, 75);
+  assert.equal(a80.bonusMarks, 3);
+
+  const a76 = core.computeAttendance(38, 50, 75);
+  assert.equal(a76.bonusMarks, 2);
+
+  const a70 = core.computeAttendance(35, 50, 75);
+  assert.equal(a70.zone, "condonation");
+  assert.equal(a70.bonusMarks, 0);
+
+  const a60 = core.computeAttendance(30, 50, 75);
+  assert.equal(a60.zone, "detained");
+  assert.equal(a60.bonusMarks, 0);
+});
+
+test("parseUmsPaste handles tabs, CSV, headers, marks, and E/F/I grades", () => {
+  const raw = [
+    "Course Code\tCourse Name\tCredits\tGrade",
+    "CSE306\tDatabase Systems\t4\tA+",
+    "CSE310\tJava Programming\t4\tO",
+    "MTH166\tDifferential Equations\t4\t82",
+    "PHY110, 3, F",
+    "INT217 | Web Lab | 2 | I",
+  ].join("\n");
+  const rows = core.parseUmsPaste(raw);
+  assert.equal(rows.length, 5);
+  assert.deepEqual(rows[0], { name: "CSE306", credits: "4", type: "grade", marks: "", grade: "9" });
+  assert.deepEqual(rows[1], { name: "CSE310", credits: "4", type: "grade", marks: "", grade: "10" });
+  assert.deepEqual(rows[2], { name: "MTH166", credits: "4", type: "marks", marks: "82", grade: "10" });
+  assert.deepEqual(rows[3], { name: "PHY110", credits: "3", type: "grade", marks: "", grade: "F" });
+  assert.deepEqual(rows[4], { name: "INT217", credits: "2", type: "grade", marks: "", grade: "I" });
+});
+
+test("getPlacementReference respects backlogs and thresholds", () => {
+  const clean = core.getPlacementReference(8.2, 0, true);
+  assert.equal(clean.length, 3);
+  assert.equal(clean[0].ok, true);
+  assert.equal(clean[1].ok, true);
+  assert.equal(clean[2].ok, true);
+
+  const backlog = core.getPlacementReference(8.2, 1, true);
+  assert.equal(backlog[0].ok, false);
+  assert.equal(backlog[1].ok, false);
+  assert.equal(backlog[2].ok, true);
+});
+
 console.log(`\nALL ${passed} TEST SUITES PASSED!`);

@@ -280,6 +280,24 @@
       const nextPct = (attended / (total + n)) * 100;
       return { miss: n, pct: nextPct, safe: nextPct + 1e-9 >= req };
     });
+
+    // Indicative LPU attendance weightage tier (out of 5; varies by course outline)
+    let bonusMarks = 0;
+    if (currentPct >= 90) bonusMarks = 5;
+    else if (currentPct >= 85) bonusMarks = 4;
+    else if (currentPct >= 80) bonusMarks = 3;
+    else if (currentPct >= 75) bonusMarks = 2;
+
+    let zone = "eligible";
+    let zoneLabel = "Eligible (≥75%)";
+    if (currentPct < 65) {
+      zone = "detained";
+      zoneLabel = "Detained / Backlog Risk (<65%)";
+    } else if (currentPct < req) {
+      zone = "condonation";
+      zoneLabel = "Medical / DL Condonation Zone (65–74.9%)";
+    }
+
     return {
       valid: true,
       attended,
@@ -290,7 +308,124 @@
       canMiss,
       needConsecutive,
       skipPreview,
+      bonusMarks,
+      zone,
+      zoneLabel,
     };
+  }
+
+  function getPlacementReference(cgpa, zeroGradeCount, hasData) {
+    if (!hasData) return [];
+    const noBacklog = zeroGradeCount === 0;
+    return [
+      {
+        label: "Standard IT (~6.0+)",
+        ok: cgpa >= 6.0 && noBacklog,
+        note: !noBacklog ? "Clear E/F/I first" : cgpa >= 6.0 ? "Meets typical cutoff" : `Need +${(6.0 - cgpa).toFixed(2)}`,
+      },
+      {
+        label: "Dream Roles (~7.5+)",
+        ok: cgpa >= 7.5 && noBacklog,
+        note: !noBacklog ? "Clear E/F/I first" : cgpa >= 7.5 ? "Strong profile" : `Need +${(7.5 - cgpa).toFixed(2)}`,
+      },
+      {
+        label: "Merit Scholarship (~8.0+)",
+        ok: cgpa >= 8.0,
+        note: cgpa >= 8.0 ? "Typical renewal tier" : `Need +${(8.0 - cgpa).toFixed(2)}`,
+      },
+    ];
+  }
+
+  // Client-side UMS / spreadsheet paste parser — supports tabs, commas, pipes, or multi-space columns
+  function parseUmsPaste(rawText) {
+    const validGrades = new Set(["O", "A+", "A", "B+", "B", "C", "D", "E", "F", "I"]);
+    const gradeToValue = {
+      O: "10",
+      "A+": "9",
+      A: "8",
+      "B+": "7",
+      B: "6",
+      C: "5",
+      D: "4",
+      E: "E",
+      F: "F",
+      I: "I",
+    };
+    const lines = String(rawText || "").split(/\r?\n/);
+    const parsed = [];
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      // Split on tabs, commas, pipes, or 2+ spaces; fall back to single space
+      let tokens = line.split(/\t|,|\||\s{2,}/).map((t) => t.trim()).filter(Boolean);
+      if (tokens.length < 2) tokens = line.split(/\s+/).filter(Boolean);
+      if (tokens.length < 2) continue;
+
+      // Skip common header lines
+      const lower = line.toLowerCase();
+      if (/(course\s*code|subject\s*name|sr\.?\s*no|term\s*id|grade\s*point)/.test(lower) && !/\b[a-z]{2,4}\s*-?\d{3}\b/i.test(line)) {
+        continue;
+      }
+
+      // Extract course code (e.g. CSE306, MTH 166, INT217)
+      let name = "";
+      const codeMatch = line.match(/\b([A-Za-z]{2,4}\s*-?\d{3}[A-Za-z]?)\b/);
+      if (codeMatch) {
+        name = codeMatch[1].replace(/\s+/g, "").toUpperCase();
+      } else {
+        name = tokens[0].replace(/[^A-Za-z0-9 &.+:-]/g, "").trim().slice(0, 24);
+      }
+
+      // Find grade letter token (prefer scanning from the end)
+      let gradeToken = null;
+      for (let i = tokens.length - 1; i >= 0; i--) {
+        const up = tokens[i].toUpperCase().replace(/[()]/g, "");
+        if (validGrades.has(up)) {
+          gradeToken = up;
+          break;
+        }
+      }
+
+      // Find numeric tokens (skip pure course-code numbers)
+      const nums = [];
+      for (const tok of tokens) {
+        const cleaned = tok.replace(/cr(?:edits?)?/i, "").trim();
+        if (/^\d+(?:\.\d+)?$/.test(cleaned)) {
+          nums.push(Number(cleaned));
+        }
+      }
+
+      // Determine credits (0.5 - 10) and optional marks (0 - 100)
+      let credits = null;
+      let marks = null;
+
+      if (gradeToken) {
+        // Pick first valid credit (prefer values <= 10)
+        const cr = nums.find((n) => n >= 0.5 && n <= 10);
+        if (cr !== undefined) credits = cr;
+      } else if (nums.length >= 2) {
+        // Expect credits (0.5..10) + marks (0..100)
+        const first = nums[0];
+        const second = nums[1];
+        if (first >= 0.5 && first <= 10 && second >= 0 && second <= 100) {
+          credits = first;
+          marks = second;
+        } else if (second >= 0.5 && second <= 10 && first >= 0 && first <= 100) {
+          marks = first;
+          credits = second;
+        }
+      }
+
+      if (credits === null) continue;
+      if (gradeToken) {
+        parsed.push({ name, credits: String(credits), type: "grade", marks: "", grade: gradeToValue[gradeToken] });
+      } else if (marks !== null) {
+        parsed.push({ name, credits: String(credits), type: "marks", marks: String(marks), grade: "10" });
+      }
+    }
+
+    return parsed;
   }
 
   function checkPassingCriteria(courseType, scores) {
@@ -444,6 +579,8 @@
     computeTermMetrics,
     computeOverall,
     computeAttendance,
+    getPlacementReference,
+    parseUmsPaste,
     checkPassingCriteria,
     buildFormattedSummary,
   };

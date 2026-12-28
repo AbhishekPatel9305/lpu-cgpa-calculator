@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lpu-cgpa-calculator-nu.vercel.app/sitemap.xml

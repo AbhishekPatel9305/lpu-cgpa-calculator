@@ -9,6 +9,36 @@
       content="Focused 4-page LPU CGPA & TGPA web app with official CGPA × 10 percentage, live SGPA trend chart, grade distribution, 75% attendance tracker, passing criteria self-checker, and print marksheet."
     />
     <meta name="theme-color" content="#ff6b1a" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://lpu-cgpa-calculator-nu.vercel.app/" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+
+    <!-- Open Graph / WhatsApp / LinkedIn Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="LPU CGPA Calculator | Official ×10 Academic Suite" />
+    <meta property="og:description" content="Fast TGPA & CGPA tracker with UMS copy-paste import, 75% attendance guard, passing rules self-check, and vector A4 PDF marksheet." />
+    <meta property="og:url" content="https://lpu-cgpa-calculator-nu.vercel.app/" />
+    <meta property="og:image" content="https://lpu-cgpa-calculator-nu.vercel.app/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="LPU CGPA Calculator | Official ×10 Academic Suite" />
+    <meta name="twitter:description" content="TGPA & CGPA tracker, UMS paste import, 75% attendance guard & PDF marksheet." />
+    <meta name="twitter:image" content="https://lpu-cgpa-calculator-nu.vercel.app/og-card.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "LPU CGPA Calculator",
+        "url": "https://lpu-cgpa-calculator-nu.vercel.app/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "description": "Free client-side LPU CGPA and TGPA calculator using the official CGPA × 10 formula, with UMS paste import, 75% attendance guard, passing rules self-checker, and PDF marksheet export.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+      }
+    </script>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -32,7 +62,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=suite-3" />
+    <link rel="stylesheet" href="style.css?v=suite-4" />
   </head>
   <body>
     <div class="ambient-cursor" aria-hidden="true"></div>
@@ -205,6 +235,14 @@
             >
               <i class="fas fa-bolt"></i> Quick Past Term
             </button>
+            <button
+              type="button"
+              id="open-ums-btn"
+              class="btn btn-sm"
+              title="Paste rows directly from UMS grade table"
+            >
+              <i class="fas fa-paste"></i> Paste UMS
+            </button>
             <button type="button" id="collapse-all-btn" class="btn btn-sm">
               <i class="fas fa-compress-alt"></i> Collapse All
             </button>
@@ -269,6 +307,7 @@
             <i class="fas fa-bolt"></i>
             <span id="live-insight">Enter credits &amp; marks to unlock your live insight.</span>
           </div>
+          <div class="ref-badges hidden" id="placement-ref-strip" aria-label="Typical reference thresholds"></div>
         </div>
 
         <!-- Live Analytics Row -->
@@ -342,9 +381,13 @@
             <div class="att-bar-track" aria-hidden="true">
               <div class="att-bar-fill" id="att-bar-fill"></div>
             </div>
+            <div class="att-meta-row">
+              <span class="att-zone-pill eligible" id="att-zone-pill">Eligible (&ge;75%)</span>
+              <span class="att-zone-pill bonus" id="att-bonus-pill">Bonus: +2 / 5*</span>
+            </div>
             <p class="criteria-note" style="margin-top: 8px">
-              Threshold defaults to LPU&rsquo;s <strong>75%</strong> rule (adjust if you have Duty Leave
-              or Bonus).
+              <strong>65–74.9%</strong> requires approved Medical/DL condonation. *Indicative
+              attendance bonus tier (verify per course outline).
             </p>
           </div>
 
@@ -585,8 +628,8 @@
             </div>
             <p class="criteria-note">
               <strong>E</strong> = Reappear (0), <strong>F</strong> = <strong>Backlog</strong> (0),
-              <strong>I</strong> = Incomplete (0). Official percentage formula:
-              <strong>CGPA &times; 10</strong>.
+              <strong>I</strong> = Incomplete (0). Some LPU ordinances also list <strong>G</strong>
+              for persistent backlog. Official percentage formula: <strong>CGPA &times; 10</strong>.
             </p>
           </div>
 
@@ -898,12 +941,48 @@
       </div>
     </template>
 
+    <!-- UMS Paste Import Modal -->
+    <div class="cmd-backdrop hidden no-print" id="ums-backdrop" role="dialog" aria-modal="true" aria-label="Paste UMS Result">
+      <div class="cmd-dialog" style="max-width: 560px">
+        <div class="cmd-input-wrap" style="justify-content: space-between">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.9rem">
+            <i class="fas fa-paste" style="color:var(--accent-bright)"></i>
+            <span>Paste UMS Grade / Result Rows</span>
+          </div>
+          <button type="button" id="ums-close-btn" class="btn-icon" aria-label="Close UMS importer">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div style="padding: 14px 16px">
+          <p class="hint-sm" style="margin-bottom: 8px">
+            Copy rows straight from UMS (or Excel/CSV) &amp; paste below. Zero login — parsed 100%
+            in your browser.
+          </p>
+          <textarea
+            id="ums-textarea"
+            class="ums-textarea"
+            placeholder="Example:&#10;CSE306&#9;DBMS&#9;4&#9;A+&#10;MTH166&#9;Math&#9;4&#9;82&#10;PHY110, 3, F"
+          ></textarea>
+          <div id="ums-preview-wrap" class="ums-preview hidden"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px">
+            <span class="hint-sm mono" id="ums-count-label">0 subjects detected</span>
+            <div class="controls-group">
+              <button type="button" id="ums-sample-btn" class="btn btn-xs btn-ghost">Fill Example</button>
+              <button type="button" id="ums-import-btn" class="btn btn-sm btn-primary" disabled>
+                <i class="fas fa-plus"></i> Import as Term
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Dedicated Formatted A4 Print Marksheet (mirrors PDF export) -->
     <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
 
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <script src="core.js?v=suite-3"></script>
-    <script src="app.js?v=suite-3"></script>
+    <script src="core.js?v=suite-4"></script>
+    <script src="app.js?v=suite-4"></script>
   </body>
 </html>

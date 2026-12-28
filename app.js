@@ -508,6 +508,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (overall.totalFails > 0) alerts.push(`${overall.totalFails} Reappear/I`);
     failCountBadge.textContent = alerts.join(" · ");
 
+    const refStrip = document.getElementById("placement-ref-strip");
+    if (refStrip) {
+      const refs = core.getPlacementReference(overall.cgpa, overall.totalBacklogs + overall.totalFails, has);
+      refStrip.classList.toggle("hidden", !refs.length);
+      refStrip.innerHTML = refs
+        .map(
+          (r) =>
+            `<span class="ref-badge ${r.ok ? "ok" : ""}" title="Typical reference — ${r.note}"><i class="fas fa-${r.ok ? "check-circle" : "circle-dot"}"></i>${r.label}: ${r.note}</span>`
+        )
+        .join("");
+    }
+
     if (has && overall.cgpa >= 8.5 && !celebratedDistinction) {
       celebratedDistinction = true;
       burstDistinctionConfetti();
@@ -1044,6 +1056,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateAttendanceUI() {
     const res = core.computeAttendance(Number(attDone.value), Number(attTotal.value), Number(attTarget.value));
+    const zonePill = document.getElementById("att-zone-pill");
+    const bonusPill = document.getElementById("att-bonus-pill");
     if (!res.valid) {
       attOut.className = "tool-output";
       attOut.textContent = "Enter valid attended and total classes (attended ≤ total, total > 0).";
@@ -1052,15 +1066,23 @@ document.addEventListener("DOMContentLoaded", () => {
       attDialLabel.textContent = "Invalid";
       attSkipGrid.innerHTML = "";
       attGaugeArc.style.strokeDashoffset = `${CIRCUMFERENCE}`;
+      if (zonePill) { zonePill.className = "att-zone-pill bonus"; zonePill.textContent = "—"; }
+      if (bonusPill) bonusPill.textContent = "Bonus: —";
       return;
     }
 
+    const zoneColor = res.zone === "eligible" ? "var(--emerald)" : res.zone === "condonation" ? "var(--accent)" : "var(--danger)";
     attFill.style.width = `${Math.min(100, res.currentPct).toFixed(1)}%`;
-    attFill.style.background = res.isSafe ? "var(--emerald)" : "var(--danger)";
+    attFill.style.background = zoneColor;
     attDialPct.textContent = `${res.currentPct.toFixed(1)}%`;
-    attDialLabel.textContent = res.isSafe ? "Safe" : "Shortage";
-    attGaugeArc.style.stroke = res.isSafe ? "var(--emerald)" : "var(--danger)";
+    attDialLabel.textContent = res.zone === "eligible" ? "Eligible" : res.zone === "condonation" ? "Condonation" : "Detained Risk";
+    attGaugeArc.style.stroke = zoneColor;
     attGaugeArc.style.strokeDashoffset = `${CIRCUMFERENCE * (1 - Math.min(1, res.currentPct / 100))}`;
+    if (zonePill) {
+      zonePill.className = `att-zone-pill ${res.zone}`;
+      zonePill.textContent = res.zoneLabel;
+    }
+    if (bonusPill) bonusPill.textContent = `Bonus: +${res.bonusMarks} / 5*`;
 
     if (res.isSafe) {
       attOut.className = "tool-output ok";
@@ -1268,6 +1290,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { label: "Go to 75% Attendance Guard", icon: "fa-calendar-check", key: "Attend", run: () => navigate("attendance") },
     { label: "Go to Passing Criteria & Self-Check", icon: "fa-clipboard-check", key: "Rules", run: () => navigate("guidelines") },
     { label: "Go to Grade Point Table & Explorer", icon: "fa-table", key: "Grades", run: () => navigate("grades") },
+    { label: "Paste UMS Result Rows", icon: "fa-paste", key: "UMS", run: () => { navigate("calculator"); openUmsModal(); } },
     { label: "Try Sample 3-Term LPU Data", icon: "fa-wand-magic-sparkles", key: "Demo", run: () => { navigate("calculator"); loadSampleDemo(); } },
     { label: "Copy Subject-Wise Summary", icon: "fa-copy", key: "Copy", run: () => document.getElementById("copy-summary-btn").click() },
     { label: "Export Formatted PDF Marksheet", icon: "fa-file-pdf", key: "PDF", run: () => exportFormattedPdf() },
@@ -1276,9 +1299,68 @@ document.addEventListener("DOMContentLoaded", () => {
     { label: "Toggle Dark / Light Theme", icon: "fa-moon", key: "Theme", run: () => themeBtn.click() },
   ];
 
+  // ================= UMS PASTE IMPORT MODAL =================
+  const umsBackdrop = document.getElementById("ums-backdrop");
+  const umsTextarea = document.getElementById("ums-textarea");
+  const umsPreviewWrap = document.getElementById("ums-preview-wrap");
+  const umsCountLabel = document.getElementById("ums-count-label");
+  const umsImportBtn = document.getElementById("ums-import-btn");
+  let umsParsedRows = [];
+
+  function openUmsModal() {
+    umsBackdrop.classList.remove("hidden");
+    umsTextarea.focus();
+    updateUmsPreview();
+  }
+  function closeUmsModal() {
+    umsBackdrop.classList.add("hidden");
+  }
+  function updateUmsPreview() {
+    umsParsedRows = core.parseUmsPaste(umsTextarea.value);
+    umsCountLabel.textContent = `${umsParsedRows.length} subject${umsParsedRows.length === 1 ? "" : "s"} detected`;
+    umsImportBtn.disabled = umsParsedRows.length === 0;
+    if (!umsParsedRows.length) {
+      umsPreviewWrap.classList.add("hidden");
+      umsPreviewWrap.innerHTML = "";
+      return;
+    }
+    umsPreviewWrap.classList.remove("hidden");
+    umsPreviewWrap.innerHTML = `<table><thead><tr><th>Course</th><th>Credits</th><th>Value</th></tr></thead><tbody>${umsParsedRows
+      .map(
+        (r) =>
+          `<tr><td><strong>${escapeHtml(r.name)}</strong></td><td class="mono">${escapeHtml(r.credits)}</td><td class="mono">${r.type === "grade" ? escapeHtml(r.grade === "10" ? "O" : r.grade === "9" ? "A+" : r.grade === "8" ? "A" : r.grade === "7" ? "B+" : r.grade === "6" ? "B" : r.grade === "5" ? "C" : r.grade === "4" ? "D" : r.grade) : `${escapeHtml(r.marks)}/100`}</td></tr>`
+      )
+      .join("")}</tbody></table>`;
+  }
+
+  document.getElementById("open-ums-btn").addEventListener("click", openUmsModal);
+  document.getElementById("ums-close-btn").addEventListener("click", closeUmsModal);
+  umsBackdrop.addEventListener("click", (e) => {
+    if (e.target === umsBackdrop) closeUmsModal();
+  });
+  umsTextarea.addEventListener("input", updateUmsPreview);
+  document.getElementById("ums-sample-btn").addEventListener("click", () => {
+    umsTextarea.value = "Course Code\tCourse Name\tCredits\tGrade\nCSE306\tDatabase Systems\t4\tA+\nCSE310\tJava Programming\t4\tO\nMTH166\tDifferential Equations\t4\t82\nPHY110\tEngineering Physics\t3\tF\nINT217\tWeb Lab\t2\tA";
+    updateUmsPreview();
+  });
+  umsImportBtn.addEventListener("click", () => {
+    if (!umsParsedRows.length) return;
+    addSemester(umsParsedRows, false);
+    recomputeAll();
+    saveData();
+    const count = umsParsedRows.length;
+    umsTextarea.value = "";
+    updateUmsPreview();
+    closeUmsModal();
+    showToast(`Imported ${count} subjects as a new term!`);
+  });
+
+  let cmdIndex = 0;
+
   function openCmd() {
     cmdBackdrop.classList.remove("hidden");
     cmdInput.value = "";
+    cmdIndex = 0;
     renderCmdList("");
     cmdInput.focus();
   }
@@ -1293,10 +1375,11 @@ document.addEventListener("DOMContentLoaded", () => {
       cmdList.innerHTML = `<div class="hint-sm" style="padding:12px;text-align:center">No matching commands</div>`;
       return;
     }
+    cmdIndex = Math.max(0, Math.min(cmdIndex, matches.length - 1));
     matches.forEach((c, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `cmd-item${idx === 0 ? " selected" : ""}`;
+      btn.className = `cmd-item${idx === cmdIndex ? " selected" : ""}`;
       btn.innerHTML = `<span><i class="fas ${c.icon}"></i>${c.label}</span><small>${c.key}</small>`;
       btn.addEventListener("click", () => {
         closeCmd();
@@ -1312,11 +1395,26 @@ document.addEventListener("DOMContentLoaded", () => {
   cmdBackdrop.addEventListener("click", (e) => {
     if (e.target === cmdBackdrop) closeCmd();
   });
-  cmdInput.addEventListener("input", () => renderCmdList(cmdInput.value));
+  cmdInput.addEventListener("input", () => {
+    cmdIndex = 0;
+    renderCmdList(cmdInput.value);
+  });
   cmdInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      const first = cmdList.querySelector(".cmd-item");
-      if (first) first.click();
+    const items = [...cmdList.querySelectorAll(".cmd-item")];
+    if (!items.length) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      cmdIndex = (cmdIndex + 1) % items.length;
+      items.forEach((el, i) => el.classList.toggle("selected", i === cmdIndex));
+      items[cmdIndex].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      cmdIndex = (cmdIndex - 1 + items.length) % items.length;
+      items.forEach((el, i) => el.classList.toggle("selected", i === cmdIndex));
+      items[cmdIndex].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      items[cmdIndex]?.click();
     }
   });
 
@@ -1325,10 +1423,18 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       if (cmdBackdrop.classList.contains("hidden")) openCmd();
       else closeCmd();
-    } else if (e.key === "Escape" && !cmdBackdrop.classList.contains("hidden")) {
-      closeCmd();
+    } else if (e.key === "Escape") {
+      if (!cmdBackdrop.classList.contains("hidden")) closeCmd();
+      if (!umsBackdrop.classList.contains("hidden")) closeUmsModal();
     }
   });
+
+  // Register Offline Service Worker (PWA)
+  if ("serviceWorker" in navigator && /^https?:/.test(window.location.protocol)) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
 
   // ================= BOOT =================
   let saved = null;
