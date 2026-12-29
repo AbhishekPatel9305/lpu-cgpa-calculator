@@ -579,6 +579,12 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("live-credits").textContent = has ? String(overall.totalCredits) : "--";
     const mobChip = document.getElementById("mob-cgpa-chip");
     if (mobChip) mobChip.textContent = has ? `${overall.cgpa.toFixed(2)} CGPA` : "CGPA --";
+    const mobSumCgpa = document.getElementById("mob-sum-cgpa");
+    const mobSumTgpa = document.getElementById("mob-sum-tgpa");
+    const mobSumCr = document.getElementById("mob-sum-cr");
+    if (mobSumCgpa) mobSumCgpa.textContent = has ? overall.cgpa.toFixed(2) : "--";
+    if (mobSumTgpa) mobSumTgpa.textContent = overall.tgpa !== null ? overall.tgpa.toFixed(2) : "--";
+    if (mobSumCr) mobSumCr.textContent = has ? String(overall.totalCredits) : "--";
     document.title = has
       ? `${overall.cgpa.toFixed(2)} CGPA · LPU Calculator`
       : (PAGE_TITLES[parseRoute()] || PAGE_TITLES.calculator);

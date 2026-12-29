@@ -160,6 +160,21 @@
           </div>
         </div>
 
+        <div class="mob-sticky-summary no-print" id="mob-sticky-summary" aria-live="polite" aria-label="Live CGPA and TGPA summary">
+          <div class="mob-sum-item">
+            <small>CGPA</small>
+            <strong id="mob-sum-cgpa">--</strong>
+          </div>
+          <div class="mob-sum-item">
+            <small>TGPA</small>
+            <strong id="mob-sum-tgpa">--</strong>
+          </div>
+          <div class="mob-sum-item">
+            <small>Credits</small>
+            <strong id="mob-sum-cr">--</strong>
+          </div>
+        </div>
+
         <div class="calc-workspace">
           <!-- Left Column: Interactive Terms -->
           <div class="calc-main">
@@ -395,15 +410,15 @@
             <div class="tool-form tool-form-3">
               <label>
                 Attended Classes
-                <input type="number" id="att-attended" min="0" step="1" placeholder="e.g. 30" />
+                <input type="number" id="att-attended" min="0" step="1" inputmode="numeric" placeholder="e.g. 30" />
               </label>
               <label>
                 Total Classes Held
-                <input type="number" id="att-total" min="1" step="1" placeholder="e.g. 38" />
+                <input type="number" id="att-total" min="1" step="1" inputmode="numeric" placeholder="e.g. 38" />
               </label>
               <label>
                 Required % (50–99)
-                <input type="number" id="att-target" min="50" max="99" step="1" value="75" />
+                <input type="number" id="att-target" min="50" max="99" step="1" inputmode="numeric" value="75" />
               </label>
             </div>
             <div class="tool-output" id="att-output" aria-live="polite"></div>
@@ -429,8 +444,8 @@
               <label>
                 Attended / Total (optional)
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
-                  <input type="number" id="course-att-input" name="course-attended" min="0" placeholder="Attended" />
-                  <input type="number" id="course-tot-input" name="course-total" min="0" placeholder="Total" />
+                  <input type="number" id="course-att-input" name="course-attended" min="0" inputmode="numeric" placeholder="Attended" />
+                  <input type="number" id="course-tot-input" name="course-total" min="0" inputmode="numeric" placeholder="Total" />
                 </div>
               </label>
             <button type="submit" class="btn btn-primary" style="height: 35px">
@@ -634,19 +649,19 @@
               <div class="tool-form tool-form-4">
                 <label>
                   MTE Weight
-                  <input type="number" id="rp-mte-w" name="rp-mte-w" min="0" max="60" step="any" placeholder="e.g. 20" />
+                  <input type="number" id="rp-mte-w" name="rp-mte-w" min="0" max="60" step="any" inputmode="decimal" placeholder="e.g. 20" />
                 </label>
                 <label>
                   ETE Weight
-                  <input type="number" id="rp-ete-w" name="rp-ete-w" min="1" max="100" step="any" placeholder="e.g. 40" />
+                  <input type="number" id="rp-ete-w" name="rp-ete-w" min="1" max="100" step="any" inputmode="decimal" placeholder="e.g. 40" />
                 </label>
                 <label>
                   Carried CA (weighted)
-                  <input type="number" id="rp-ca" name="rp-ca" min="0" max="60" step="any" placeholder="e.g. 16" />
+                  <input type="number" id="rp-ca" name="rp-ca" min="0" max="60" step="any" inputmode="decimal" placeholder="e.g. 16" />
                 </label>
                 <label>
                   Carried Att. (weighted)
-                  <input type="number" id="rp-att" name="rp-att" min="0" max="10" step="any" placeholder="e.g. 5" />
+                  <input type="number" id="rp-att" name="rp-att" min="0" max="10" step="any" inputmode="decimal" placeholder="e.g. 5" />
                 </label>
               </div>
               <div class="tool-output" id="rp-output"></div>
@@ -1002,6 +1017,7 @@
                   min="0"
                   max="10"
                   step="0.01"
+                  inputmode="decimal"
                   placeholder="e.g. 7.85"
                   class="quick-tgpa"
                 />
@@ -1014,6 +1030,7 @@
                   min="1"
                   max="60"
                   step="0.5"
+                  inputmode="decimal"
                   placeholder="e.g. 22"
                   class="quick-credits"
                 />
@@ -1044,6 +1061,7 @@
             min="0.5"
             max="10"
             step="0.5"
+            inputmode="decimal"
             placeholder="Cr"
             class="credit-input"
           />
@@ -1059,6 +1077,7 @@
             aria-label="Marks"
             min="0"
             max="100"
+            inputmode="numeric"
             placeholder="0-100"
             class="marks-input"
           />

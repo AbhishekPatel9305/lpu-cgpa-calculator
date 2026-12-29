@@ -234,16 +234,16 @@
           </td>
           <td data-label="Marks (Obt / Max)">
             <div class="az-pair">
-              <input type="number" name="az-obt-marks-${esc(c.id)}" step="any" min="0" class="az-in" data-field="obtMarks" value="${esc(c.obtMarks)}" placeholder="Obt" aria-label="Obtained marks" />
+              <input type="number" name="az-obt-marks-${esc(c.id)}" step="any" min="0" inputmode="decimal" class="az-in" data-field="obtMarks" value="${esc(c.obtMarks)}" placeholder="Obt" aria-label="Obtained marks" />
               <span class="az-slash">/</span>
-              <input type="number" name="az-max-marks-${esc(c.id)}" step="any" min="0.5" class="az-in" data-field="maxMarks" value="${esc(c.maxMarks)}" placeholder="Max" aria-label="Max marks" />
+              <input type="number" name="az-max-marks-${esc(c.id)}" step="any" min="0.5" inputmode="decimal" class="az-in" data-field="maxMarks" value="${esc(c.maxMarks)}" placeholder="Max" aria-label="Max marks" />
             </div>
           </td>
           <td data-label="Weightage (Obt / Max)">
             <div class="az-pair">
-              <input type="number" name="az-obt-wt-${esc(c.id)}" step="any" min="0" class="az-in" data-field="obtWeight" value="${esc(c.obtWeight)}" placeholder="Actual" aria-label="Obtained weightage" />
+              <input type="number" name="az-obt-wt-${esc(c.id)}" step="any" min="0" inputmode="decimal" class="az-in" data-field="obtWeight" value="${esc(c.obtWeight)}" placeholder="Actual" aria-label="Obtained weightage" />
               <span class="az-slash">/</span>
-              <input type="number" name="az-max-wt-${esc(c.id)}" step="any" min="0.5" class="az-in" data-field="maxWeight" value="${esc(c.maxWeight)}" placeholder="Max Wt" aria-label="Max weightage" />
+              <input type="number" name="az-max-wt-${esc(c.id)}" step="any" min="0.5" inputmode="decimal" class="az-in" data-field="maxWeight" value="${esc(c.maxWeight)}" placeholder="Max Wt" aria-label="Max weightage" />
             </div>
           </td>
           <td data-label="Contribution" class="az-contrib-cell"></td>
@@ -340,7 +340,7 @@
           <div class="tool-form" style="margin-top: 8px; grid-template-columns: 1fr">
             <label>
               Custom Target Score (0&ndash;100)
-              <input type="number" id="az-target-input" name="az-target-input" min="0" max="100" step="any" value="${esc(state.targetScore)}" />
+              <input type="number" id="az-target-input" name="az-target-input" min="0" max="100" step="any" inputmode="decimal" value="${esc(state.targetScore)}" />
             </label>
           </div>
           <div id="az-target-output" class="tool-output" style="margin-top: 10px"></div>
@@ -779,7 +779,7 @@
           <td class="mono">${r.effectiveWeight !== null ? `${fmt(r.effectiveWeight)} / ${fmt(r.maxWeight)}` : `-- / ${fmt(r.maxWeight)}`}</td>
           <td>${isReplaced ? `<span class="az-src-pill est">Replaced</span>` : `<span class="az-src-pill ok">Retained</span>`}</td>
           <td>
-            ${isReplaced ? `<input type="number" name="az-rp-hyp-${esc(r.id)}" step="any" min="0" max="${r.maxMarks || 100}" class="az-rp-hyp" value="${esc(ovVal)}" placeholder="Hyp. / ${fmt(r.maxMarks || 100)}" aria-label="Hypothetical raw marks" />` : `<span class="hint-sm">Carried forward</span>`}
+            ${isReplaced ? `<input type="number" name="az-rp-hyp-${esc(r.id)}" step="any" min="0" inputmode="decimal" max="${r.maxMarks || 100}" class="az-rp-hyp" value="${esc(ovVal)}" placeholder="Hyp. / ${fmt(r.maxMarks || 100)}" aria-label="Hypothetical raw marks" />` : `<span class="hint-sm">Carried forward</span>`}
           </td>
         </tr>`;
       })
@@ -823,7 +823,7 @@
         <div class="tool-form" style="margin-top: 12px; grid-template-columns: minmax(220px, 320px) 1fr; align-items: end">
           <label>
             Or Apply Combined Score % to Replaced Exams
-            <input type="number" id="az-rp-comb-pct" min="0" max="100" step="any" value="${esc(cfg.combinedPct)}" placeholder="e.g. 50 (optional)" />
+            <input type="number" id="az-rp-comb-pct" min="0" max="100" step="any" inputmode="decimal" value="${esc(cfg.combinedPct)}" placeholder="e.g. 50 (optional)" />
           </label>
           <div id="az-rp-min-box" class="az-min-inline"></div>
         </div>
@@ -1041,18 +1041,18 @@
             const missW = c.obtWeight === "" || c.maxWeight === "";
             return `<tr class="${c.uncertain ? "az-row-warn" : ""}">
               <td>${esc(c.label)}</td>
-              <td>
+              <td data-label="Marks (Obt/Max)">
                 <div class="az-pair">
-                  <input type="text" name="az-v-om-${sIdx}-${cIdx}" class="az-v-in ${missM ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="obtMarks" value="${esc(c.obtMarks)}" placeholder="?" aria-label="Verified obtained marks" />
+                  <input type="text" inputmode="decimal" name="az-v-om-${sIdx}-${cIdx}" class="az-v-in ${missM ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="obtMarks" value="${esc(c.obtMarks)}" placeholder="?" aria-label="Verified obtained marks" />
                   <span class="az-slash">/</span>
-                  <input type="text" name="az-v-mm-${sIdx}-${cIdx}" class="az-v-in ${missM ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="maxMarks" value="${esc(c.maxMarks)}" placeholder="?" aria-label="Verified max marks" />
+                  <input type="text" inputmode="decimal" name="az-v-mm-${sIdx}-${cIdx}" class="az-v-in ${missM ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="maxMarks" value="${esc(c.maxMarks)}" placeholder="?" aria-label="Verified max marks" />
                 </div>
               </td>
-              <td>
+              <td data-label="Weight (Obt/Max)">
                 <div class="az-pair">
-                  <input type="text" name="az-v-ow-${sIdx}-${cIdx}" class="az-v-in ${missW ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="obtWeight" value="${esc(c.obtWeight)}" placeholder="?" aria-label="Verified obtained weightage" />
+                  <input type="text" inputmode="decimal" name="az-v-ow-${sIdx}-${cIdx}" class="az-v-in ${missW ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="obtWeight" value="${esc(c.obtWeight)}" placeholder="?" aria-label="Verified obtained weightage" />
                   <span class="az-slash">/</span>
-                  <input type="text" name="az-v-mw-${sIdx}-${cIdx}" class="az-v-in ${missW ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="maxWeight" value="${esc(c.maxWeight)}" placeholder="?" aria-label="Verified max weightage" />
+                  <input type="text" inputmode="decimal" name="az-v-mw-${sIdx}-${cIdx}" class="az-v-in ${missW ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="maxWeight" value="${esc(c.maxWeight)}" placeholder="?" aria-label="Verified max weightage" />
                 </div>
               </td>
             </tr>`;
