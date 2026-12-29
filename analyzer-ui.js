@@ -49,19 +49,58 @@ function initAnalyzerUI() {
     return found;
   }
 
-  function getRpConfig(sub) {
-    if (!rpConfig[sub.id]) {
-      const defaultReplaced = (sub.components || []).filter((c) => A.isExamComponent(c)).map((c) => c.id);
-      rpConfig[sub.id] = {
-        customRetention: false,
-        replacedIds: defaultReplaced,
-        combinedPct: "",
-        overrides: {},
-      };
-    } else {
-      // Keep valid IDs only
-      const validIds = new Set((sub.components || []).map((c) => c.id));
-      rpConfig[sub.id].replacedIds = rpConfig[sub.id].replacedIds.filter((id) => validIds.has(id));
+  function getRpSubject(sub) {
+    // Store an independent MTE-free reappear/improvement working copy per subject
+    if (!rpConfig[sub.id] || !Array.isArray(rpConfig[sub.id].components)) {
+      const mteKeys = new Set(["obj_mte", "theory_mte", "prac_mte"]);
+      const allowed = new Set(A.REAPPEAR_COMPONENT_KEYS || ["attendance", "ca", "obj_ete", "theory_ete", "prac_ete"]);
+      const seeded = [];
+
+      // Carry forward Attendance & CA values from Regular Analyzer (and keep any End Term types as blank/editable)
+      const regularComps = Array.isArray(sub.components) ? sub.components : [];
+      const sumMteMaxW = regularComps
+        .filter((c) => mteKeys.has(c.type))
+        .reduce((acc, c) => acc + (Number(c.maxWeight) > 0 ? Number(c.maxWeight) : 0), 0);
+
+      let endTermAdded = 0;
+      for (const c of regularComps) {
+        if (mteKeys.has(c.type) || !allowed.has(c.type)) continue;
+        const isInternal = c.type === "attendance" || c.type === "ca";
+        const origMaxW = Number(c.maxWeight) > 0 ? Number(c.maxWeight) : 0;
+        const nextMaxW = !isInternal && endTermAdded === 0 && sumMteMaxW > 0 && origMaxW > 0
+          ? String(A.round2(origMaxW + sumMteMaxW))
+          : String(c.maxWeight ?? "");
+        if (!isInternal) endTermAdded += 1;
+        seeded.push({
+          id: A.makeId("rc"),
+          type: c.type,
+          label: A.getTypeMeta(c.type).label,
+          obtMarks: isInternal ? String(c.obtMarks ?? "") : "",
+          maxMarks: String(c.maxMarks ?? A.getTypeMeta(c.type).defaultMaxMarks),
+          obtWeight: isInternal ? String(c.obtWeight ?? "") : "",
+          maxWeight: nextMaxW,
+        });
+      }
+
+      if (!seeded.some((c) => c.type === "attendance")) {
+        seeded.unshift({ id: A.makeId("rc"), type: "attendance", label: "Attendance Marks", obtMarks: "", maxMarks: "5", obtWeight: "", maxWeight: "5" });
+      }
+      if (!seeded.some((c) => c.type === "ca")) {
+        seeded.splice(1, 0, { id: A.makeId("rc"), type: "ca", label: "Continuous Assessment", obtMarks: "", maxMarks: "100", obtWeight: "", maxWeight: "" });
+      }
+      if (!endTermAdded) {
+        seeded.push({
+          id: A.makeId("rc"),
+          type: "theory_ete",
+          label: "Theory End Term",
+          obtMarks: "",
+          maxMarks: "100",
+          obtWeight: "",
+          maxWeight: sumMteMaxW > 0 ? String(A.round2(40 + sumMteMaxW)) : "",
+        });
+      }
+
+      rpConfig[sub.id] = { components: seeded };
     }
     return rpConfig[sub.id];
   }
@@ -610,31 +649,48 @@ function initAnalyzerUI() {
     }
   }
 
-  // ==================== TAB 2: REAPPEAR & IMPROVEMENT ====================
+  // ==================== TAB 2: REAPPEAR & IMPROVEMENT (NO MTE — CLEAN TABLE) ====================
   function renderReappearTab() {
     const root = document.getElementById("az-reappear-root");
     if (!root) return;
     const sub = ensureActiveSubject();
+    const rpSub = getRpSubject(sub);
 
-    const cfg = getRpConfig(sub);
-    const analysis = A.analyzeSubject(sub);
+    const rpKeys = Array.isArray(A.REAPPEAR_COMPONENT_KEYS)
+      ? A.REAPPEAR_COMPONENT_KEYS
+      : ["attendance", "ca", "obj_ete", "theory_ete", "prac_ete"];
+    const rpTypes = rpKeys.map((k) => A.ASSESSMENT_TYPES[k]).filter(Boolean);
+    const typeOptions = rpTypes.map((t) => `<option value="${t.key}">${esc(t.label)}</option>`).join("");
 
-    const compRows = analysis.rows
-      .map((r) => {
-        const isReplaced = cfg.replacedIds.includes(r.id);
-        const canToggle = rpMode === "improvement" || cfg.customRetention;
-        const ovVal = cfg.overrides[r.id]?.obtMarks ?? "";
-        return `<tr data-rp-id="${esc(r.id)}">
-          <td>
-            <label class="az-check-label">
-              <input type="checkbox" name="az-rp-toggle-${esc(r.id)}" class="az-rp-toggle" ${isReplaced ? "checked" : ""} ${canToggle ? "" : "disabled"} />
-              <span><strong>${esc(r.label)}</strong></span>
-            </label>
+    const rowsHtml = rpSub.components
+      .map((c) => {
+        const opts = rpTypes
+          .map((t) => `<option value="${t.key}" ${t.key === c.type ? "selected" : ""}>${esc(t.label)}</option>`)
+          .join("");
+        return `<tr data-comp-id="${esc(c.id)}">
+          <td data-label="Component">
+            <select name="az-rp-type-${esc(c.id)}" class="az-rp-type" aria-label="Reappear assessment type">${opts}</select>
           </td>
-          <td class="mono">${r.effectiveWeight !== null ? `${fmt(r.effectiveWeight)} / ${fmt(r.maxWeight)}` : `-- / ${fmt(r.maxWeight)}`}</td>
-          <td>${isReplaced ? `<span class="az-src-pill est">Replaced</span>` : `<span class="az-src-pill ok">Retained</span>`}</td>
-          <td>
-            ${isReplaced ? `<input type="number" name="az-rp-hyp-${esc(r.id)}" step="any" min="0" inputmode="decimal" max="${r.maxMarks || 100}" class="az-rp-hyp" value="${esc(ovVal)}" placeholder="Hyp. / ${fmt(r.maxMarks || 100)}" aria-label="Hypothetical raw marks" />` : `<span class="hint-sm">Carried forward</span>`}
+          <td data-label="Marks (Obt / Max)">
+            <div class="az-pair">
+              <input type="number" name="az-rp-om-${esc(c.id)}" step="any" min="0" inputmode="decimal" class="az-rp-in" data-field="obtMarks" value="${esc(c.obtMarks)}" placeholder="Obt" aria-label="Obtained marks" />
+              <span class="az-slash">/</span>
+              <input type="number" name="az-rp-mm-${esc(c.id)}" step="any" min="0.5" inputmode="decimal" class="az-rp-in" data-field="maxMarks" value="${esc(c.maxMarks)}" placeholder="Max" aria-label="Max marks" />
+            </div>
+          </td>
+          <td data-label="Weightage (Obt / Max)">
+            <div class="az-pair">
+              <input type="number" name="az-rp-ow-${esc(c.id)}" step="any" min="0" inputmode="decimal" class="az-rp-in" data-field="obtWeight" value="${esc(c.obtWeight)}" placeholder="Actual" aria-label="Obtained weightage" />
+              <span class="az-slash">/</span>
+              <input type="number" name="az-rp-mw-${esc(c.id)}" step="any" min="0.5" inputmode="decimal" class="az-rp-in" data-field="maxWeight" value="${esc(c.maxWeight)}" placeholder="Max Wt" aria-label="Max weightage" />
+            </div>
+          </td>
+          <td data-label="Contribution" class="az-rp-contrib-cell"></td>
+          <td data-label="Source" class="az-rp-source-cell"></td>
+          <td class="az-act-cell">
+            <button type="button" class="btn-icon del az-rp-del-comp" title="Remove component" aria-label="Remove component">
+              <svg class="ico ico-trash" aria-hidden="true"><use href="#ico-trash"></use></svg>
+            </button>
           </td>
         </tr>`;
       })
@@ -642,163 +698,240 @@ function initAnalyzerUI() {
 
     root.innerHTML = `
       <div class="panel">
-        <div class="panel-head-row" style="flex-wrap: wrap; gap: 10px">
+        <div class="panel-head-row" style="flex-wrap: wrap; gap: 10px; margin-bottom: 10px">
           <div>
-            <span class="section-kicker">${esc(sub.code || "Subject")} &middot; ${esc(analysis.pattern.shortBadge)}</span>
-            <h2><svg class="ico ico-rotate-right" aria-hidden="true"><use href="#ico-rotate-right"></use></svg> Reappear &amp; Improvement Analyzer</h2>
+            <span class="section-kicker">${esc(sub.code || "Subject")} &middot; No Mid Term (MTE)</span>
+            <h2><svg class="ico ico-rotate-right" aria-hidden="true"><use href="#ico-rotate-right"></use></svg> Reappear &amp; Improvement</h2>
           </div>
           <div class="az-mode-switch" role="group" aria-label="Exam mode">
-            <button type="button" class="az-mode-btn ${rpMode === "reappear" ? "active" : ""}" data-rp-mode="reappear">Reappear (E Grade)</button>
-            <button type="button" class="az-mode-btn ${rpMode === "improvement" ? "active" : ""}" data-rp-mode="improvement">Improvement Exam</button>
+            <button type="button" class="az-mode-btn ${rpMode === "reappear" ? "active" : ""}" data-rp-mode="reappear">Reappear</button>
+            <button type="button" class="az-mode-btn ${rpMode === "improvement" ? "active" : ""}" data-rp-mode="improvement">Improvement</button>
           </div>
         </div>
 
-        <div id="az-rp-rule-banner"></div>
+        <div class="az-pattern-banner" id="az-rp-pattern-banner"></div>
 
-        ${rpMode === "reappear" ? `
-          <label class="az-check-label" style="margin: 10px 0">
-            <input type="checkbox" id="az-rp-custom-ret" ${cfg.customRetention ? "checked" : ""} />
-            <span>Override default component retention (for F re-registration, G backlog 100% ETE, or custom testing)</span>
-          </label>` : ""}
-
-        <div class="az-table-wrap" style="margin-top: 8px">
+        <div class="az-table-wrap">
           <table class="az-table">
             <thead>
               <tr>
-                <th>Assessment Component</th>
-                <th>Original Wt.</th>
-                <th>Handling</th>
-                <th>Hypothetical Marks</th>
+                <th style="width: 28%">Assessment Component</th>
+                <th style="width: 22%">Marks (Obt / Max)</th>
+                <th style="width: 22%">Weightage (Obt / Max)</th>
+                <th style="width: 14%">Contribution</th>
+                <th style="width: 10%">Source</th>
+                <th style="width: 4%"></th>
               </tr>
             </thead>
-            <tbody id="az-rp-tbody">${compRows}</tbody>
+            <tbody id="az-rp-tbody">${rowsHtml}</tbody>
           </table>
         </div>
 
-        <div class="tool-form" style="margin-top: 12px; grid-template-columns: minmax(220px, 320px) 1fr; align-items: end">
-          <label>
-            Or Apply Combined Score % to Replaced Exams
-            <input type="number" id="az-rp-comb-pct" min="0" max="100" step="any" inputmode="decimal" value="${esc(cfg.combinedPct)}" placeholder="e.g. 50 (optional)" />
-          </label>
-          <div id="az-rp-min-box" class="az-min-inline"></div>
+        <div class="az-add-bar">
+          <div class="az-add-group">
+            <select id="az-rp-new-comp-type" name="az-rp-new-comp-type" aria-label="Select reappear component to add">${typeOptions}</select>
+            <button type="button" class="btn btn-sm btn-primary" id="az-rp-add-comp-btn">
+              <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg> Add Component
+            </button>
+          </div>
+          <button type="button" class="btn btn-xs btn-ghost" id="az-rp-sync-btn" title="Copy Attendance and CA from Marks Analyzer">
+            <svg class="ico ico-rotate-right" aria-hidden="true"><use href="#ico-rotate-right"></use></svg> Sync Att &amp; CA
+          </button>
         </div>
+      </div>
 
-        <div id="az-rp-result-root" style="margin-top: 12px"></div>
+      <div class="az-results-grid" style="margin-top: 14px">
+        <div class="panel">
+          <div class="panel-head-row" style="margin-bottom: 8px">
+            <div>
+              <span class="section-kicker">Final Result &amp; Breakdown</span>
+              <h2><svg class="ico ico-award" aria-hidden="true"><use href="#ico-award"></use></svg> ${rpMode === "improvement" ? "Improvement" : "Reappear"} Result Summary</h2>
+            </div>
+            <button type="button" class="btn btn-xs" id="az-rp-copy-result-btn" title="Copy formatted result">
+              <svg class="ico ico-copy" aria-hidden="true"><use href="#ico-copy"></use></svg> Copy Result
+            </button>
+          </div>
+          <div id="az-rp-verdict-box" aria-live="polite"></div>
+          <div id="az-rp-kpi-strip" class="az-kpi-strip"></div>
+          <div id="az-rp-error-box"></div>
+          <div id="az-rp-checks-box" class="check-list" style="margin-top: 10px"></div>
+          <div id="az-rp-contrib-bars" class="az-contrib-bars"></div>
+        </div>
       </div>`;
 
     root.querySelectorAll("[data-rp-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         rpMode = btn.dataset.rpMode;
-        if (rpMode === "reappear" && !cfg.customRetention) {
-          cfg.replacedIds = sub.components.filter((c) => A.isExamComponent(c)).map((c) => c.id);
-        }
         renderReappearTab();
       });
     });
 
-    document.getElementById("az-rp-custom-ret")?.addEventListener("change", (e) => {
-      cfg.customRetention = e.target.checked;
-      if (!cfg.customRetention) {
-        cfg.replacedIds = sub.components.filter((c) => A.isExamComponent(c)).map((c) => c.id);
-      }
+    const tbody = document.getElementById("az-rp-tbody");
+    tbody?.querySelectorAll("tr").forEach((tr) => {
+      const comp = rpSub.components.find((x) => x.id === tr.dataset.compId);
+      if (!comp) return;
+      tr.querySelector(".az-rp-type")?.addEventListener("change", (e) => {
+        const meta = A.getTypeMeta(e.target.value);
+        comp.type = meta.key;
+        comp.label = meta.label;
+        updateReappearOutputs(sub);
+      });
+      tr.querySelectorAll(".az-rp-in").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          comp[inp.dataset.field] = e.target.value;
+          updateReappearOutputs(sub);
+        });
+      });
+      tr.querySelector(".az-rp-del-comp")?.addEventListener("click", () => {
+        rpSub.components = rpSub.components.filter((x) => x.id !== comp.id);
+        renderReappearTab();
+      });
+    });
+
+    document.getElementById("az-rp-add-comp-btn")?.addEventListener("click", () => {
+      const sel = document.getElementById("az-rp-new-comp-type");
+      const meta = A.getTypeMeta(sel?.value || "theory_ete");
+      rpSub.components.push({
+        id: A.makeId("rc"),
+        type: meta.key,
+        label: meta.label,
+        obtMarks: "",
+        maxMarks: String(meta.defaultMaxMarks),
+        obtWeight: "",
+        maxWeight: "",
+      });
       renderReappearTab();
     });
 
-    root.querySelectorAll(".az-rp-toggle").forEach((chk) => {
-      chk.addEventListener("change", (e) => {
-        const id = chk.closest("tr").dataset.rpId;
-        if (e.target.checked) {
-          if (!cfg.replacedIds.includes(id)) cfg.replacedIds.push(id);
-        } else {
-          cfg.replacedIds = cfg.replacedIds.filter((x) => x !== id);
-          delete cfg.overrides[id];
-        }
-        renderReappearTab();
-      });
+    document.getElementById("az-rp-sync-btn")?.addEventListener("click", () => {
+      delete rpConfig[sub.id];
+      renderReappearTab();
     });
 
-    root.querySelectorAll(".az-rp-hyp").forEach((inp) => {
-      inp.addEventListener("input", () => {
-        const id = inp.closest("tr").dataset.rpId;
-        if (inp.value.trim() === "") delete cfg.overrides[id];
-        else cfg.overrides[id] = { obtMarks: inp.value };
-        updateReappearOutputs(sub);
-      });
-    });
-
-    document.getElementById("az-rp-comb-pct")?.addEventListener("input", (e) => {
-      cfg.combinedPct = e.target.value;
-      updateReappearOutputs(sub);
+    document.getElementById("az-rp-copy-result-btn")?.addEventListener("click", () => {
+      const evalSub = { code: sub.code, name: `${sub.name || ""}${rpMode === "improvement" ? " (Improvement)" : " (Reappear)"}`.trim(), components: rpSub.components };
+      const text = buildResultReportText(evalSub, A.analyzeSubject(evalSub));
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      if (typeof window.showLPUToast === "function") window.showLPUToast("Result copied.");
     });
 
     updateReappearOutputs(sub);
   }
 
   function updateReappearOutputs(sub) {
-    const cfg = getRpConfig(sub);
-    const r = A.analyzeReappearOrImprovement(sub, rpMode, {
-      customRetention: cfg.customRetention,
-      replacedIds: cfg.replacedIds,
-      hypotheticalCombinedPct: cfg.combinedPct,
-      componentOverrides: cfg.overrides,
+    const rpSub = getRpSubject(sub);
+    const res = A.analyzeSubject({ code: sub.code, name: sub.name, components: rpSub.components });
+
+    const pb = document.getElementById("az-rp-pattern-banner");
+    if (pb) {
+      const hasObj = rpSub.components.some((c) => c.type === "obj_ete");
+      const hasTh = rpSub.components.some((c) => c.type === "theory_ete");
+      const hasPr = rpSub.components.some((c) => c.type === "prac_ete");
+      let badge = "END TERM";
+      let desc = "Carried Attendance & CA + End Term exam (no MTE).";
+      if (hasObj && hasTh) { badge = "THEORY + MCQ"; desc = "Attendance & CA + Objective & Theory End Term (no MTE)."; }
+      else if (hasPr && !hasObj && !hasTh) { badge = "PRACTICAL (ETP)"; desc = "Attendance & CA + Practical End Term (no MTE)."; }
+      else if (hasObj && !hasTh && !hasPr) { badge = "MCQ END TERM"; desc = "Attendance & CA + Objective End Term (no MTE)."; }
+      else if (hasTh && !hasObj && !hasPr) { badge = "THEORY END TERM"; desc = "Attendance & CA + Theory End Term (no MTE)."; }
+      pb.innerHTML = `<div><span class="az-pattern-tag">${badge}</span><strong>${rpMode === "improvement" ? "Improvement Exam" : "Reappear (E Grade)"}</strong></div><small>${desc}</small>`;
+    }
+
+    res.rows.forEach((r) => {
+      const tr = document.querySelector(`#az-rp-tbody tr[data-comp-id="${CSS.escape(r.id)}"]`);
+      if (!tr) return;
+      tr.classList.toggle("az-row-err", r.rowErrors.length > 0);
+      const contrib = tr.querySelector(".az-rp-contrib-cell");
+      const src = tr.querySelector(".az-rp-source-cell");
+      if (contrib) {
+        if (r.effectiveWeight !== null && r.maxWeight !== null) {
+          const hint = r.rawPct !== null ? `<small class="az-sub">${r.rawPct.toFixed(1)}% raw</small>` : "";
+          contrib.innerHTML = `<span class="mono"><strong>${fmt(r.effectiveWeight)}</strong> / ${fmt(r.maxWeight)}</span>${hint}`;
+        } else if (r.maxWeight !== null) {
+          contrib.innerHTML = `<span class="mono az-muted">-- / ${fmt(r.maxWeight)}</span>`;
+        } else {
+          contrib.innerHTML = `<span class="mono az-muted">--</span>`;
+        }
+      }
+      if (src) {
+        if (r.rowErrors.length) src.innerHTML = `<span class="az-src-pill err" title="${esc(r.rowErrors.join(" "))}">Error</span>`;
+        else if (r.source === "actual") src.innerHTML = `<span class="az-src-pill ok">Actual</span>`;
+        else if (r.source === "estimated") src.innerHTML = `<span class="az-src-pill est">Estimated</span>`;
+        else src.innerHTML = `<span class="az-src-pill pend">Pending</span>`;
+      }
     });
 
-    const banner = document.getElementById("az-rp-rule-banner");
-    if (banner) {
-      const isOfficial = r.ruleBasis.startsWith("Official");
-      banner.innerHTML = `<div class="az-rule-banner ${isOfficial ? "official" : "est"}">
-        <span class="az-rule-badge">${esc(r.ruleBasis)}</span>
-        <p>${esc(r.ruleNote)}</p>
+    const verdictEl = document.getElementById("az-rp-verdict-box");
+    if (verdictEl) {
+      const v = getVerdictCopy(res);
+      const gradeTile = res.gradeEstimate
+        ? `<div class="az-grade-tile ${res.status === "pass" ? "ok" : "bad"}">
+            <span class="az-grade-letter">${esc(res.gradeEstimate.grade)}</span>
+            <small>${res.gradeEstimate.points} pts &middot; ${esc(res.gradeEstimate.label)}</small>
+            <span class="az-grade-note">Est. Grade*</span>
+          </div>`
+        : `<div class="az-grade-tile pend">
+            <span class="az-grade-letter">--</span>
+            <small>${res.status === "in_progress" ? "Pending" : "No Grade"}</small>
+            <span class="az-grade-note">Est. Grade*</span>
+          </div>`;
+      verdictEl.innerHTML = `<div class="az-verdict-card ${v.cls}">
+        <div class="az-verdict-main">
+          <div class="az-verdict-head"><svg class="ico" aria-hidden="true"><use href="#ico-${v.icon}"></use></svg><strong>${esc(v.headline)}</strong></div>
+          <p>${esc(v.reason)}</p>
+        </div>
+        ${gradeTile}
       </div>`;
     }
 
-    const minBox = document.getElementById("az-rp-min-box");
-    if (minBox) {
-      if (r.examPoolMax <= 0) {
-        minBox.innerHTML = `<span class="hint-sm">Select at least one component to replace.</span>`;
-      } else if (!r.achievable) {
-        minBox.innerHTML = `<span class="az-warn-text">Overall 40 is unreachable even at 100% of replaced weightage (${fmt(r.examPoolMax)}). Consider voluntary E &rarr; F conversion.</span>`;
-      } else {
-        minBox.innerHTML = `Minimum required in replaced pool (${fmt(r.examPoolMax)} wt): <strong class="mono">${fmt(r.minRequiredWeighted)} / ${fmt(r.examPoolMax)} (${r.minRequiredPct.toFixed(1)}%)</strong>`;
-      }
+    const kpiEl = document.getElementById("az-rp-kpi-strip");
+    if (kpiEl) {
+      const fourthLabel = res.totals.remainingWeight > 0 ? "Remaining" : "Exam";
+      const fourthVal = res.totals.remainingWeight > 0
+        ? `${fmt(res.totals.remainingWeight)} / ${fmt(res.totals.maxPossibleScore)}`
+        : res.totals.examMax > 0 ? `${fmt(res.totals.examObt)} / ${fmt(res.totals.examMax)}` : "--";
+      kpiEl.innerHTML = `
+        <div class="az-kpi"><small>Score</small><strong class="mono">${res.totals.maxWeight > 0 ? `${fmt(res.totals.effectiveWeight)} / ${fmt(res.totals.maxWeight)}` : "--"}</strong></div>
+        <div class="az-kpi"><small>Percentage</small><strong class="mono">${res.totals.overallPct !== null ? `${res.totals.overallPct.toFixed(1)}%` : "--"}</strong></div>
+        <div class="az-kpi"><small>Internal</small><strong class="mono">${res.totals.internalMax > 0 ? `${fmt(res.totals.internalObt)} / ${fmt(res.totals.internalMax)}` : "--"}</strong></div>
+        <div class="az-kpi"><small>${fourthLabel}</small><strong class="mono">${fourthVal}</strong></div>`;
     }
 
-    const resRoot = document.getElementById("az-rp-result-root");
-    if (!resRoot) return;
-    if (!r.hasHypothetical) {
-      resRoot.innerHTML = `<div class="tool-output">Enter hypothetical marks in any replaced row (or enter a combined % above) to compare previous vs hypothetical results.</div>`;
-      return;
+    const errEl = document.getElementById("az-rp-error-box");
+    if (errEl) {
+      const parts = [];
+      if (res.errors.length) parts.push(`<div class="tool-output bad" style="margin-top:10px"><strong>Input Issues:</strong><br/>${res.errors.map(esc).join("<br/>")}</div>`);
+      if (res.warnings.length) parts.push(`<div class="az-warn-note">${res.warnings.map((w) => `<svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg> ${esc(w)}`).join("<br/>")}</div>`);
+      errEl.innerHTML = parts.join("");
     }
 
-    const dSign = r.delta > 0.005 ? "+" : "";
-    resRoot.innerHTML = `
-      <div class="az-compare-grid">
-        <div class="az-compare-box">
-          <small>Previous Score</small>
-          <strong class="mono">${fmt(r.baseline.totals.effectiveWeight)} / ${fmt(r.totalMax)}</strong>
-          <span>${esc(r.baseline.statusLabel)}</span>
-        </div>
-        <div class="az-compare-box ${r.hypPassed ? "ok" : "bad"}">
-          <small>Hypothetical Final</small>
-          <strong class="mono">${fmt(r.hypTotal)} / ${fmt(r.totalMax)}</strong>
-          <span>${r.hypPassed ? "PASS" : "BELOW MINIMUM"}${r.hypGrade ? ` &middot; Est. ${r.hypGrade.grade}` : ""}</span>
-        </div>
-        <div class="az-compare-box ${r.delta > 0.005 ? "ok" : r.delta < -0.005 ? "bad" : ""}">
-          <small>Weighted Delta</small>
-          <strong class="mono">${dSign}${fmt(r.delta)}</strong>
-          <span>Exam pool: ${fmt(r.hypExamWeight)} / ${fmt(r.examPoolMax)} (${r.hypExamPct.toFixed(1)}%)</span>
-        </div>
-      </div>
-      <div class="check-list" style="margin-top: 8px">
-        <div class="check-row ${r.hypExamPass ? "pass" : "fail"}">
-          <svg class="ico" aria-hidden="true"><use href="#ico-${r.hypExamPass ? "check-circle" : "times-circle"}"></use></svg>
-          <span><strong>Replaced Exam Minimum (30%):</strong> ${fmt(r.hypExamWeight)} / ${fmt(r.examPoolMax)} (${r.hypExamPct.toFixed(1)}%) &mdash; needs &ge; ${fmt(r.minExam30)}.</span>
-        </div>
-        <div class="check-row ${r.hypOverallPass ? "pass" : "fail"}">
-          <svg class="ico" aria-hidden="true"><use href="#ico-${r.hypOverallPass ? "check-circle" : "times-circle"}"></use></svg>
-          <span><strong>Overall Minimum (40%):</strong> ${fmt(r.hypTotal)} / ${fmt(r.totalMax)} (Retained ${fmt(r.retainedWeight)} + Hyp. Exam ${fmt(r.hypExamWeight)}).</span>
-        </div>
-      </div>`;
+    const checksEl = document.getElementById("az-rp-checks-box");
+    if (checksEl) {
+      checksEl.innerHTML = res.checks
+        .map((ch) => {
+          const cls = ch.pass === true ? "pass" : ch.pass === false ? "fail" : "pend";
+          const icon = ch.pass === true ? "check-circle" : ch.pass === false ? "times-circle" : "clock";
+          const pill = ch.pass === true ? "PASS" : ch.pass === false ? "FAIL" : "PENDING";
+          return `<div class="check-row az-check-row ${cls}">
+            <div class="az-check-body"><svg class="ico" aria-hidden="true"><use href="#ico-${icon}"></use></svg><span><strong>${esc(ch.label)}:</strong> ${esc(ch.detail)}</span></div>
+            <span class="az-check-pill ${cls}">${pill}</span>
+          </div>`;
+        })
+        .join("");
+    }
+
+    const barsEl = document.getElementById("az-rp-contrib-bars");
+    if (barsEl) {
+      barsEl.innerHTML = res.rows
+        .filter((r) => r.maxWeight > 0)
+        .map((r) => {
+          const pct = r.effectiveWeight !== null ? Math.min(100, (r.effectiveWeight / r.maxWeight) * 100) : 0;
+          const fillCls = r.source === "actual" ? "ok" : r.source === "estimated" ? "est" : "pend";
+          return `<div class="az-bar-item"><div class="az-bar-meta"><span>${esc(r.short)}</span><span class="mono">${r.effectiveWeight !== null ? fmt(r.effectiveWeight) : "--"} / ${fmt(r.maxWeight)}</span></div><div class="az-bar-track"><div class="az-bar-fill ${fillCls}" style="width:${pct.toFixed(1)}%"></div></div></div>`;
+        })
+        .join("");
+    }
   }
 
   // ==================== TAB 4: IMPORT (PDF / IMAGE / TEXT) ====================

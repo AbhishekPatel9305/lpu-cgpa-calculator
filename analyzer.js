@@ -1055,9 +1055,19 @@
     "prac_ete",
   ];
 
+  // Reappear & Improvement have NO Mid Term (MTE) — only carried internals + End Term formats
+  const REAPPEAR_COMPONENT_KEYS = [
+    "attendance",
+    "ca",
+    "obj_ete",
+    "theory_ete",
+    "prac_ete",
+  ];
+
   return {
     ASSESSMENT_TYPES,
     SELECTABLE_COMPONENT_KEYS,
+    REAPPEAR_COMPONENT_KEYS,
     BLANK_TEMPLATES,
     makeId,
     round2,
