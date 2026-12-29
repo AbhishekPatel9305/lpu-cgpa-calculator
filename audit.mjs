@@ -10,9 +10,12 @@ const appJs = fs.readFileSync(path.join(base, "app.js"), "utf8");
 const css = fs.readFileSync(path.join(base, "style.css"), "utf8");
 const swJs = fs.readFileSync(path.join(base, "sw.js"), "utf8");
 
-// 1. Confirm Phase 4 approved features are present (Target CGPA Planner, JSON Backup/Restore, What-If Mode, ETE Estimator)
-for (const id of ["whatif-toggle-btn", "export-json-btn", "import-json-input", "target-cgpa-input", "target-rem-credits", "ete-target-grade"]) {
-  if (!html.includes(`id="${id}"`)) throw new Error(`Missing Phase 4 element: ${id}`);
+// 1. Confirm kept planning features are present and removed clutter elements are gone
+for (const id of ["target-cgpa-input", "target-rem-credits", "ete-target-grade"]) {
+  if (!html.includes(`id="${id}"`)) throw new Error(`Missing planner element: ${id}`);
+}
+for (const removed of ["whatif-toggle-btn", "export-json-btn", "import-json-input", "rp-mte-w", "rp-ete-w", "rp-output"]) {
+  if (html.includes(`id="${removed}"`)) throw new Error(`Removed element still present: ${removed}`);
 }
 
 // 1b. Confirm zero old-rule history phrasing inside #view-guidelines
@@ -84,11 +87,11 @@ for (const [needle, hay] of [
   ["data:image/jpeg;base64,/9j/", html],
   ["core.js?v=suite-29", html],
   ["analyzer.js?v=suite-36", html],
-  ["app.js?v=suite-29", html],
+  ["app.js?v=suite-30", html],
   ["analyzer-ui.js?v=suite-37", html],
   ["tour.js?v=suite-30", html],
   ["style.min.css?v=suite-32", html],
-  ["lpu-cgpa-suite-v37", swJs],
+  ["lpu-cgpa-suite-v38", swJs],
   ["./modules/dom.js", swJs],
   ["./modules/storage.js", swJs],
   ["./modules/charts.js", swJs],
@@ -96,6 +99,7 @@ for (const [needle, hay] of [
   ["./modules/import-parser.js", swJs],
   ["./vendor/jspdf.umd.min.js", swJs],
   ["./vendor/jspdf.plugin.autotable.min.js", swJs],
+  ["app.js?v=suite-30", swJs],
   ["analyzer.js?v=suite-36", swJs],
   ["analyzer-ui.js?v=suite-37", swJs],
   ["tour.js?v=suite-30", swJs],
@@ -106,7 +110,7 @@ for (const [needle, hay] of [
   ['id="replay-tour-btn"', html],
   ["lpu-tour-done-v1", fs.readFileSync(path.join(base, "tour.js"), "utf8")],
   ["LPU/DOE/IC/220412/002", html],
-  ["computeReappearRequirement", appJs],
+  ["computeReappearRequirement", coreJs],
   ["refreshLPUAnalyzer", analyzerUiJs],
   ["lpu-analyzer-v1", analyzerUiJs],
   ["lpu-cgpa-calculator-v3", appJs],

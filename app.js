@@ -1,5 +1,5 @@
 import { escapeHtml, copyWithFallback } from "./modules/dom.js";
-import { readJson, writeJson, downloadJsonFile } from "./modules/storage.js";
+import { readJson, writeJson } from "./modules/storage.js";
 import { renderTrendChart as drawTrendChart, renderGradeDistribution as drawGradeDistribution } from "./modules/charts.js";
 import { exportFormattedPdfDoc } from "./modules/pdf-export.js";
 
@@ -53,7 +53,6 @@ function bootApp() {
   let latestOverall = core.computeOverall([]);
   let courses = loadCourses();
   let studentProfile = loadProfile();
-  let whatIfSnapshot = null; // Non-null while non-destructive What-If grade mode is active
 
   function loadProfile() {
     const p = readJson(PROFILE_KEY, null);
@@ -243,7 +242,6 @@ function bootApp() {
       renderCourseTracker();
     } else if (target === "checker") {
       if (typeof window.refreshLPUAnalyzer === "function") window.refreshLPUAnalyzer();
-      updateReappearCalc();
     } else if (target === "grades") {
       updateGradeExplorer();
     }
@@ -296,11 +294,6 @@ function bootApp() {
   }
 
   function saveData() {
-    if (whatIfSnapshot !== null) {
-      const lbl = document.getElementById("last-saved-label");
-      if (lbl) lbl.textContent = "What-If (unsaved)";
-      return;
-    }
     if (writeJson(STORAGE_KEY, serializeData())) {
       const lbl = document.getElementById("last-saved-label");
       if (lbl) lbl.textContent = `Saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
@@ -1112,43 +1105,6 @@ function bootApp() {
   });
 
   // ================= PAGE 4: ANALYZER DELEGATED TO analyzer-ui.js =================
-  // Quick Reappear Weightage Check (kept here for standalone 4-box calculator)
-
-  // Reappear Weightage Calculator (Official combined MTE + ETE rule)
-  const rpMteW = document.getElementById("rp-mte-w");
-  const rpEteW = document.getElementById("rp-ete-w");
-  const rpCa = document.getElementById("rp-ca");
-  const rpAtt = document.getElementById("rp-att");
-  const rpOut = document.getElementById("rp-output");
-
-  function updateReappearCalc() {
-    if (!rpOut) return;
-    if (
-      rpMteW.value.trim() === "" ||
-      rpEteW.value.trim() === "" ||
-      rpCa.value.trim() === "" ||
-      rpAtt.value.trim() === ""
-    ) {
-      rpOut.className = "tool-output";
-      rpOut.textContent = "Enter your course MTE & ETE weightages plus carried-forward CA & Attendance marks.";
-      return;
-    }
-    const r = core.computeReappearRequirement(rpMteW.value, rpEteW.value, rpCa.value, rpAtt.value);
-    if (!r.valid) {
-      rpOut.className = "tool-output bad";
-      rpOut.textContent = r.message;
-      return;
-    }
-    if (!r.achievable) {
-      rpOut.className = "tool-output bad";
-      rpOut.innerHTML = `Even scoring full <strong>${r.combinedWeight} / ${r.combinedWeight}</strong> gives only <strong>${r.maxPossibleOverall.toFixed(1)} overall</strong> (below 40). Consider voluntary <strong>E &rarr; F conversion</strong> to repeat internals.`;
-      return;
-    }
-    rpOut.className = "tool-output ok";
-    const reason = r.boundBy === "overall-40" ? "governed by the 40 overall threshold" : "governed by the 30% exam threshold";
-    rpOut.innerHTML = `Combined exam weightage: <strong>${r.combinedWeight}</strong> (MTE + ETE).<br/>Minimum required: <strong>${r.requiredWeighted.toFixed(1)} / ${r.combinedWeight}</strong> (<strong>${r.requiredPct.toFixed(1)}%</strong>), ${reason}.<br/><span class="hint-sm">Exam 30% minimum: ${r.minExam30.toFixed(1)} · Overall 40 minimum (with ${r.internalTotal.toFixed(1)} CA + Attendance): ${r.minForOverall40.toFixed(1)}.</span>`;
-  }
-  [rpMteW, rpEteW, rpCa, rpAtt].forEach((el) => el?.addEventListener("input", updateReappearCalc));
 
   // ================= PAGE 5: GRADE TABLE EXPLORER =================
   const expSlider = document.getElementById("explorer-slider");
@@ -1408,112 +1364,7 @@ function bootApp() {
     });
   }
 
-  // ================= PHASE 4: WHAT-IF, BACKUP/RESTORE, TARGET CGPA & ETE ESTIMATOR =================
-  function setWhatIfActive(active) {
-    const toggleBtn = document.getElementById("whatif-toggle-btn");
-    const banner = document.getElementById("whatif-banner");
-    const lbl = document.getElementById("last-saved-label");
-    if (toggleBtn) toggleBtn.setAttribute("aria-pressed", String(active));
-    banner?.classList.toggle("hidden", !active);
-    if (!active && lbl) lbl.textContent = "Saved locally";
-    if (active && lbl) lbl.textContent = "What-If (unsaved)";
-  }
-
-  document.getElementById("whatif-toggle-btn")?.addEventListener("click", () => {
-    if (whatIfSnapshot === null) {
-      whatIfSnapshot = JSON.parse(JSON.stringify(serializeData()));
-      setWhatIfActive(true);
-      showToast("What-If Mode enabled — saved data will not change.");
-    } else {
-      const snap = whatIfSnapshot;
-      whatIfSnapshot = null;
-      restoreFromData(snap);
-      setWhatIfActive(false);
-      showToast("What-If discarded. Saved data restored.");
-    }
-  });
-  document.getElementById("whatif-discard-btn")?.addEventListener("click", () => {
-    if (whatIfSnapshot === null) return;
-    const snap = whatIfSnapshot;
-    whatIfSnapshot = null;
-    restoreFromData(snap);
-    setWhatIfActive(false);
-    showToast("What-If changes discarded.");
-  });
-  document.getElementById("whatif-apply-btn")?.addEventListener("click", () => {
-    if (whatIfSnapshot === null) return;
-    whatIfSnapshot = null;
-    saveData();
-    setWhatIfActive(false);
-    showToast("What-If grades applied and saved locally.");
-  });
-
-  // JSON Backup & Restore with strict validation
-  document.getElementById("export-json-btn")?.addEventListener("click", () => {
-    const analyzerState = readJson("lpu-analyzer-v1", null);
-    const payload = {
-      schemaVersion: 1,
-      exportedAt: new Date().toISOString(),
-      terms: serializeData(),
-      attendanceCourses: courses,
-      analyzerState,
-    };
-    const stamp = new Date().toISOString().slice(0, 10);
-    downloadJsonFile(`lpu-cgpa-backup-${stamp}.json`, payload);
-    showToast("Backup JSON downloaded.");
-  });
-
-  document.getElementById("import-json-input")?.addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    const errBox = document.getElementById("backup-error");
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      let parsed;
-      try {
-        parsed = JSON.parse(String(reader.result || ""));
-      } catch {
-        if (errBox) {
-          errBox.textContent = "Invalid JSON file. Please select a valid backup exported from this app.";
-          errBox.classList.remove("hidden");
-        }
-        return;
-      }
-      const check = core.validateBackupPayload(parsed);
-      if (!check.valid) {
-        if (errBox) {
-          errBox.textContent = `Backup rejected: ${check.errors.slice(0, 3).join(" · ")}`;
-          errBox.classList.remove("hidden");
-        }
-        return;
-      }
-      errBox?.classList.add("hidden");
-      const prevTerms = JSON.parse(JSON.stringify(serializeData()));
-      const prevCourses = JSON.parse(JSON.stringify(courses));
-      whatIfSnapshot = null;
-      setWhatIfActive(false);
-      restoreFromData(check.normalized.terms);
-      if (check.normalized.attendanceCourses) {
-        courses = check.normalized.attendanceCourses;
-        saveCourses();
-        renderCourseTracker();
-      }
-      if (check.normalized.analyzerState) {
-        try { localStorage.setItem("lpu-analyzer-v1", JSON.stringify(check.normalized.analyzerState)); } catch {}
-        if (typeof window.refreshLPUAnalyzer === "function") window.refreshLPUAnalyzer();
-      }
-      saveData();
-      showToast(`Restored ${check.normalized.terms.length} term(s) from backup.`, () => {
-        restoreFromData(prevTerms);
-        courses = prevCourses;
-        saveCourses();
-        saveData();
-      });
-    };
-    reader.readAsText(file);
-  });
-
+  // ================= TARGET CGPA & ETE ESTIMATOR =================
   function updateTargetCgpaUI() {
     const out = document.getElementById("target-cgpa-output");
     const tIn = document.getElementById("target-cgpa-input");
@@ -1597,7 +1448,6 @@ function bootApp() {
   restoreFromData(saved);
   updateAttendanceUI();
   renderCourseTracker();
-  updateReappearCalc();
   updateGradeExplorer();
   updateTargetCgpaUI();
   updateEteTargetUI();
