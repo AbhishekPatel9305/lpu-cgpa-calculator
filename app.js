@@ -1,4 +1,9 @@
-document.addEventListener("DOMContentLoaded", () => {
+import { escapeHtml, copyWithFallback } from "./modules/dom.js";
+import { readJson, writeJson, downloadJsonFile } from "./modules/storage.js";
+import { renderTrendChart as drawTrendChart, renderGradeDistribution as drawGradeDistribution } from "./modules/charts.js";
+import { exportFormattedPdfDoc } from "./modules/pdf-export.js";
+
+function bootApp() {
   const core = window.LPUCore;
   const STORAGE_KEY = "lpu-cgpa-calculator-v3";
   const THEME_KEY = "lpu-cgpa-theme";
@@ -51,16 +56,12 @@ document.addEventListener("DOMContentLoaded", () => {
   let whatIfSnapshot = null; // Non-null while non-destructive What-If grade mode is active
 
   function loadProfile() {
-    try {
-      const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
-      if (p && typeof p === "object") return { name: String(p.name || "").trim(), reg: String(p.reg || "").trim() };
-    } catch {}
+    const p = readJson(PROFILE_KEY, null);
+    if (p && typeof p === "object") return { name: String(p.name || "").trim(), reg: String(p.reg || "").trim() };
     return { name: "", reg: "" };
   }
   function saveProfile() {
-    try {
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(studentProfile));
-    } catch {}
+    writeJson(PROFILE_KEY, studentProfile);
   }
 
   function moveNavGlider() {
@@ -293,12 +294,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (lbl) lbl.textContent = "What-If (unsaved)";
       return;
     }
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeData()));
+    if (writeJson(STORAGE_KEY, serializeData())) {
       const lbl = document.getElementById("last-saved-label");
       if (lbl) lbl.textContent = `Saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
-    } catch (err) {
-      console.warn("Unable to save calculator data.", err);
     }
   }
 
@@ -647,79 +645,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderTrendChart(termResults) {
-    const wrap = document.getElementById("trend-chart-wrap");
-    const valid = termResults.filter((t) => t.valid);
-
-    if (!valid.length) {
-      wrap.innerHTML = `<div class="trend-empty">Enter marks or click <strong>Load Sample</strong> to plot your TGPA trend.</div>`;
-      return;
-    }
-
-    const W = 520;
-    const H = 152;
-    const padL = 32;
-    const padR = 56;
-    const padT = 22;
-    const padB = 26;
-    const innerW = W - padL - padR;
-    const innerH = H - padT - padB;
-    const yFor = (val) => padT + innerH * (1 - Math.min(10, Math.max(0, val)) / 10);
-    const xFor = (idx) => (valid.length === 1 ? padL + innerW / 2 : padL + (innerW * idx) / (valid.length - 1));
-
-    const pts = valid.map((t, i) => ({ x: xFor(i), y: yFor(t.tgpa), val: t.tgpa, idx: t.index }));
-    const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
-    const areaPath =
-      valid.length > 1
-        ? `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + innerH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + innerH).toFixed(1)} Z`
-        : "";
-    const goalY = Number(yFor(chartGoal).toFixed(1));
-
-    const gridLines = [0, 5, 10]
-      .map((v) => {
-        const y = yFor(v).toFixed(1);
-        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--line)" stroke-width="1" />
-                <text x="${padL - 8}" y="${Number(y) + 3.5}" text-anchor="end" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">${v}</text>`;
-      })
-      .join("");
-
-    const dots = pts
-      .map(
-        (p) =>
-          `<circle class="trend-dot" data-term="${p.idx}" data-tgpa="${p.val.toFixed(2)}" data-cr="${valid.find((v) => v.index === p.idx)?.credits ?? 0}" data-px="${((p.x / W) * 100).toFixed(2)}" data-py="${((p.y / H) * 100).toFixed(2)}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="var(--surface)" stroke="var(--accent-bright)" stroke-width="2.5"></circle>
-           <text x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${p.val.toFixed(2)}</text>
-           <text x="${p.x.toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="var(--ink-muted)" font-size="10" font-family="Inter, sans-serif">T${p.idx}</text>`
-      )
-      .join("");
-
-    wrap.innerHTML = `<div class="trend-wrap-rel">
-      <div class="chart-tooltip hidden" id="trend-tooltip"></div>
-      <svg class="trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Term-by-term TGPA trend">
-        <defs>
-          <linearGradient id="sgpaArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.28" />
-            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.01" />
-          </linearGradient>
-        </defs>
-        ${gridLines}
-        <line x1="${padL}" y1="${goalY}" x2="${W - padR}" y2="${goalY}" stroke="var(--emerald)" stroke-width="1.4" stroke-dasharray="4 4" />
-        <rect x="${W - padR + 5}" y="${goalY - 8}" width="48" height="16" rx="4" fill="var(--emerald-soft)" stroke="var(--emerald-border)" stroke-width="1" />
-        <text x="${W - padR + 29}" y="${goalY + 3.2}" text-anchor="middle" fill="var(--emerald)" font-size="8.8" font-weight="700" font-family="JetBrains Mono, monospace">G ${chartGoal.toFixed(1)}</text>
-        ${areaPath ? `<path d="${areaPath}" fill="url(#sgpaArea)" />` : ""}
-        ${valid.length > 1 ? `<path class="trend-line-draw" d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />` : ""}
-        ${dots}
-      </svg>
-    </div>`;
-
-    const tip = wrap.querySelector("#trend-tooltip");
-    wrap.querySelectorAll(".trend-dot").forEach((dot) => {
-      dot.addEventListener("pointerenter", () => {
-        tip.textContent = `Term ${dot.dataset.term} · ${dot.dataset.tgpa} TGPA · ${dot.dataset.cr} cr`;
-        tip.style.left = `${dot.dataset.px}%`;
-        tip.style.top = `${dot.dataset.py}%`;
-        tip.classList.remove("hidden");
-      });
-      dot.addEventListener("pointerleave", () => tip.classList.add("hidden"));
-    });
+    drawTrendChart(document.getElementById("trend-chart-wrap"), termResults, chartGoal);
   }
 
   document.querySelectorAll(".goal-pill").forEach((pill) => {
@@ -731,26 +657,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   function renderGradeDistribution(dist) {
-    const wrap = document.getElementById("dist-chart-wrap");
-    const entries = core.GRADE_META.filter((g) => (dist[g.grade] || 0) > 0);
-    const total = entries.reduce((sum, g) => sum + dist[g.grade], 0);
-    if (!total) {
-      wrap.innerHTML = `<div class="trend-empty">Detailed subject grades appear here as a credit-weighted breakdown bar.</div>`;
-      return;
-    }
-    const bar = entries
-      .map((g) => {
-        const pct = ((dist[g.grade] / total) * 100).toFixed(1);
-        return `<div class="dist-seg" style="width:${pct}%;background:${g.color}" title="${g.grade} (${g.desc}): ${dist[g.grade]} cr (${pct}%)"></div>`;
-      })
-      .join("");
-    const legend = entries
-      .map(
-        (g) =>
-          `<span><i class="dist-dot" style="background:${g.color}"></i><strong>${g.grade}</strong> ${dist[g.grade]}cr</span>`
-      )
-      .join("");
-    wrap.innerHTML = `<div class="dist-bar">${bar}</div><div class="dist-legend">${legend}</div>`;
+    drawGradeDistribution(document.getElementById("dist-chart-wrap"), dist, core.GRADE_META);
   }
 
   // ================= DEMO DATA & RESTORE =================
@@ -836,15 +743,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  function escapeHtml(str) {
-    return String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
   function getFormatDate() {
     return new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
   }
@@ -906,26 +804,6 @@ document.addEventListener("DOMContentLoaded", () => {
       rows.push({ name, credits: Number.isFinite(crNum) && crNum > 0 ? String(crNum) : "--", score, grade, pts, isAlert });
     });
     return rows;
-  }
-
-  function copyWithFallback(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text).catch(() => fallbackExecCopy(text));
-    }
-    return Promise.resolve(fallbackExecCopy(text));
-  }
-
-  function fallbackExecCopy(text) {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      document.execCommand("copy");
-    } catch {}
-    ta.remove();
   }
 
   function buildPrintSheet() {
@@ -1007,212 +885,27 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>`;
   }
 
-  let pdfLibsPromise = null;
-  function loadLocalScript(src) {
-    return new Promise((resolve, reject) => {
-      const existing = document.querySelector(`script[src="${src}"]`);
-      if (existing && existing.dataset.loaded === "1") return resolve();
-      if (existing) {
-        existing.addEventListener("load", () => resolve());
-        existing.addEventListener("error", () => reject(new Error(`Failed to load ${src}`)));
-        return;
-      }
-      const s = document.createElement("script");
-      s.src = src;
-      s.async = true;
-      s.addEventListener("load", () => { s.dataset.loaded = "1"; resolve(); });
-      s.addEventListener("error", () => reject(new Error(`Failed to load ${src}`)));
-      document.head.appendChild(s);
-    });
-  }
-  function ensurePdfLibs() {
-    if (window.jspdf && window.jspdf.jsPDF && typeof window.jspdf.jsPDF.API?.autoTable === "function") {
-      return Promise.resolve();
-    }
-    if (!pdfLibsPromise) {
-      pdfLibsPromise = loadLocalScript("./vendor/jspdf.umd.min.js")
-        .then(() => loadLocalScript("./vendor/jspdf.plugin.autotable.min.js"))
-        .catch((err) => { pdfLibsPromise = null; throw err; });
-    }
-    return pdfLibsPromise;
-  }
-
   async function exportFormattedPdf() {
     try {
-      await ensurePdfLibs();
+      const result = await exportFormattedPdfDoc({
+        terms: serializeData(),
+        overall: latestOverall,
+        dateLabel: getFormatDate(),
+        studentProfile,
+        getTranscriptRows,
+      });
+      if (!result.ok) {
+        buildPrintSheet();
+        showToast("Opening print-to-PDF dialog (A4 formatted marksheet).");
+        window.print();
+        return;
+      }
+      showToast(`Downloaded ${result.filename}.`);
     } catch {
       buildPrintSheet();
       showToast("PDF library unavailable — opening print-to-PDF dialog.");
       window.print();
-      return;
     }
-
-    const terms = serializeData();
-    const overall = latestOverall;
-    const dateLabel = getFormatDate();
-    const jsPdfLib = window.jspdf && window.jspdf.jsPDF;
-
-    if (!jsPdfLib || typeof jsPdfLib.API?.autoTable !== "function") {
-      buildPrintSheet();
-      showToast("Opening print-to-PDF dialog (A4 formatted marksheet).");
-      window.print();
-      return;
-    }
-
-    const doc = new jsPdfLib({ orientation: "portrait", unit: "mm", format: "a4" });
-    const W = doc.internal.pageSize.getWidth();
-    const margin = 14;
-
-    // Header band with vector brand monogram
-    doc.setFillColor(20, 20, 19);
-    doc.rect(0, 0, W, 28, "F");
-    doc.setFillColor(201, 71, 0);
-    doc.rect(0, 28, W, 1.5, "F");
-
-    // Draw ascending-bars brand monogram in vector
-    const lx = margin;
-    const ly = 7.5;
-    doc.setFillColor(34, 38, 46);
-    doc.roundedRect(lx, ly, 12.5, 12.5, 2.2, 2.2, "F");
-    doc.setFillColor(148, 163, 184);
-    doc.rect(lx + 2.4, ly + 6.9, 1.9, 3.3, "F");
-    doc.setFillColor(255, 255, 255);
-    doc.rect(lx + 5.3, ly + 4.8, 1.9, 5.4, "F");
-    doc.setFillColor(232, 106, 42);
-    doc.rect(lx + 8.2, ly + 2.5, 1.9, 7.7, "F");
-
-    doc.setTextColor(255, 255, 255);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(14.5);
-    doc.text("LPU CGPA Calculator", margin + 16, 13.2);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.2);
-    doc.setTextColor(205, 210, 218);
-    const pdfProfile = [studentProfile.name, studentProfile.reg ? `Reg. ${studentProfile.reg}` : ""].filter(Boolean).join(" · ");
-    doc.text(pdfProfile || "Unofficial Student Summary  ·  Formula: CGPA × 10", margin + 16, 19.2);
-    doc.setFont("courier", "normal");
-    doc.text(`Date: ${dateLabel}`, W - margin, 12.8, { align: "right" });
-    doc.text("lpu-cgpa-calculator-nu.vercel.app", W - margin, 19.2, { align: "right" });
-
-    // 4 KPI Boxes
-    const boxY = 35;
-    const gap = 3.5;
-    const boxW = (W - margin * 2 - gap * 3) / 4;
-    const kpis = [
-      ["OVERALL CGPA", overall.hasData ? `${overall.cgpa.toFixed(2)} / 10` : "--"],
-      ["PERCENTAGE (x10)", overall.hasData ? `${overall.percentage.toFixed(1)}%` : "--"],
-      ["TOTAL CREDITS", overall.hasData ? String(overall.totalCredits) : "0"],
-      ["STANDING", overall.standing.label],
-    ];
-    kpis.forEach(([lbl, val], i) => {
-      const x = margin + i * (boxW + gap);
-      doc.setFillColor(250, 249, 245);
-      doc.setDrawColor(212, 212, 216);
-      doc.roundedRect(x, boxY, boxW, 17, 1.5, 1.5, "FD");
-      doc.setFillColor(229, 83, 0);
-      doc.rect(x, boxY, 1.6, 17, "F");
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(6.6);
-      doc.setTextColor(113, 113, 122);
-      doc.text(lbl, x + 4, boxY + 5.5);
-      doc.setFont("courier", "bold");
-      doc.setFontSize(i === 3 ? 9.5 : 12);
-      doc.setTextColor(17, 17, 16);
-      doc.text(val, x + 4, boxY + 12.6);
-    });
-
-    let y = 59;
-    overall.termResults.forEach((tr, idx) => {
-      if (y > 258) {
-        doc.addPage();
-        y = 18;
-      }
-      const term = terms[idx] || {};
-      const title = tr.mode === "quick" ? `Term ${tr.index} (Quick Entry)` : `Term ${tr.index}`;
-      const rightTxt = `TGPA: ${tr.valid ? tr.tgpa.toFixed(2) : "--"}   |   Credits: ${tr.credits || 0}`;
-
-      doc.setFillColor(24, 24, 27);
-      doc.roundedRect(margin, y, W - margin * 2, 7.5, 1, 1, "F");
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(9);
-      doc.setTextColor(255, 255, 255);
-      doc.text(title, margin + 3.5, y + 5.1);
-      doc.setFont("courier", "bold");
-      doc.setTextColor(255, 176, 122);
-      doc.text(rightTxt, W - margin - 3.5, y + 5.1, { align: "right" });
-
-      if (tr.mode === "quick") {
-        doc.autoTable({
-          startY: y + 7.5,
-          margin: { left: margin, right: margin },
-          body: [["Previous term summary entered directly via TGPA & total credits.", tr.valid ? tr.tgpa.toFixed(2) : "--", String(tr.credits || 0)]],
-          columns: [
-            { header: "Summary", dataKey: 0 },
-            { header: "TGPA", dataKey: 1 },
-            { header: "Credits", dataKey: 2 },
-          ],
-          styles: { fontSize: 8.5, cellPadding: 2.8, textColor: [30, 30, 30] },
-          headStyles: { fillColor: [243, 244, 246], textColor: [75, 85, 99], fontSize: 7.5 },
-          theme: "grid",
-        });
-      } else {
-        const rows = getTranscriptRows(term);
-        const bodyRows = rows.length
-          ? rows.map((r) => [r.name, r.credits, r.score, r.grade, r.pts])
-          : [["No subjects entered", "--", "--", "--", "--"]];
-        doc.autoTable({
-          startY: y + 7.5,
-          margin: { left: margin, right: margin },
-          head: [["Subject Code / Name", "Credits", "Marks / Mode", "Grade", "Points"]],
-          body: bodyRows,
-          styles: { fontSize: 8.5, cellPadding: 2.6, textColor: [24, 24, 27] },
-          headStyles: { fillColor: [243, 244, 246], textColor: [75, 85, 99], fontSize: 7.5, fontStyle: "bold" },
-          columnStyles: {
-            0: { cellWidth: 68 },
-            1: { cellWidth: 20, halign: "center" },
-            2: { cellWidth: 34, halign: "center" },
-            3: { cellWidth: 38, halign: "center" },
-            4: { cellWidth: 22, halign: "center" },
-          },
-          didParseCell: (data) => {
-            if (data.section === "body" && data.column.index === 3) {
-              const t = String(data.cell.raw || "");
-              if (t.includes("Backlog") || t.includes("Reappear")) {
-                data.cell.styles.textColor = [190, 18, 60];
-                data.cell.styles.fontStyle = "bold";
-              } else if (t.includes("Incomplete")) {
-                data.cell.styles.textColor = [124, 58, 237];
-                data.cell.styles.fontStyle = "bold";
-              }
-            }
-          },
-          theme: "grid",
-        });
-      }
-      y = doc.lastAutoTable.finalY + 7;
-    });
-
-    // Footer disclaimer on last page
-    const pageH = doc.internal.pageSize.getHeight();
-    doc.setDrawColor(212, 212, 216);
-    doc.line(margin, pageH - 15, W - margin, pageH - 15);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
-    doc.setTextColor(107, 114, 128);
-    const alertNote =
-      overall.totalBacklogs > 0 || overall.totalFails > 0
-        ? ` | Alerts: ${overall.totalBacklogs} Backlog (F), ${overall.totalFails} Reappear/Inc (E/I)`
-        : "";
-    doc.text(
-      `Estimate based on LPU standard grade table; actual grades may vary due to relative grading.${alertNote}`,
-      margin,
-      pageH - 9.5
-    );
-    doc.text("LPU All Updates", W - margin, pageH - 9.5, { align: "right" });
-
-    const fname = overall.hasData ? `LPU_Academic_Summary_${overall.cgpa.toFixed(2)}.pdf` : "LPU_Academic_Summary.pdf";
-    doc.save(fname);
-    showToast(`Downloaded ${fname}.`);
   }
 
   document.getElementById("copy-summary-btn").addEventListener("click", () => {
@@ -1340,17 +1033,12 @@ document.addEventListener("DOMContentLoaded", () => {
   [attDone, attTotal, attTarget].forEach((el) => el.addEventListener("input", updateAttendanceUI));
 
   function loadCourses() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(COURSES_KEY) || "null");
-      if (Array.isArray(parsed)) return parsed;
-    } catch {}
-    return [];
+    const parsed = readJson(COURSES_KEY, null);
+    return Array.isArray(parsed) ? parsed : [];
   }
 
   function saveCourses() {
-    try {
-      localStorage.setItem(COURSES_KEY, JSON.stringify(courses));
-    } catch {}
+    writeJson(COURSES_KEY, courses);
   }
 
   function renderCourseTracker() {
@@ -1755,8 +1443,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // JSON Backup & Restore with strict validation
   document.getElementById("export-json-btn")?.addEventListener("click", () => {
-    let analyzerState = null;
-    try { analyzerState = JSON.parse(localStorage.getItem("lpu-analyzer-v1") || "null"); } catch {}
+    const analyzerState = readJson("lpu-analyzer-v1", null);
     const payload = {
       schemaVersion: 1,
       exportedAt: new Date().toISOString(),
@@ -1764,14 +1451,8 @@ document.addEventListener("DOMContentLoaded", () => {
       attendanceCourses: courses,
       analyzerState,
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
     const stamp = new Date().toISOString().slice(0, 10);
-    a.href = url;
-    a.download = `lpu-cgpa-backup-${stamp}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadJsonFile(`lpu-cgpa-backup-${stamp}.json`, payload);
     showToast("Backup JSON downloaded.");
   });
 
@@ -1917,4 +1598,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(moveNavGlider).catch(() => {});
   }
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootApp);
+} else {
+  bootApp();
+}

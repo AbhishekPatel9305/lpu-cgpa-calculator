@@ -79,21 +79,26 @@ const refIds = [...new Set([...appJs.matchAll(/getElementById\("([^"]+)"\)/g)].m
 const missing = refIds.filter((id) => !seen.has(id));
 if (missing.length) throw new Error(`Missing IDs referenced in app.js: ${missing.join(",")}`);
 
-// 7. Cache-bust v=suite-15 + assets + storage keys
+// 7. Cache-bust v=suite-26 + modules precache + assets + storage keys
 for (const [needle, hay] of [
   ["data:image/jpeg;base64,/9j/", html],
-  ["core.js?v=suite-25", html],
-  ["analyzer.js?v=suite-25", html],
-  ["app.js?v=suite-25", html],
-  ["analyzer-ui.js?v=suite-25", html],
-  ["tour.js?v=suite-25", html],
-  ["style.css?v=suite-25", html],
-  ["lpu-cgpa-suite-v25", swJs],
+  ["core.js?v=suite-26", html],
+  ["analyzer.js?v=suite-26", html],
+  ["app.js?v=suite-26", html],
+  ["analyzer-ui.js?v=suite-26", html],
+  ["tour.js?v=suite-26", html],
+  ["style.css?v=suite-26", html],
+  ["lpu-cgpa-suite-v26", swJs],
+  ["./modules/dom.js", swJs],
+  ["./modules/storage.js", swJs],
+  ["./modules/charts.js", swJs],
+  ["./modules/pdf-export.js", swJs],
+  ["./modules/import-parser.js", swJs],
   ["./vendor/jspdf.umd.min.js", swJs],
   ["./vendor/jspdf.plugin.autotable.min.js", swJs],
-  ["analyzer.js?v=suite-25", swJs],
-  ["analyzer-ui.js?v=suite-25", swJs],
-  ["tour.js?v=suite-25", swJs],
+  ["analyzer.js?v=suite-26", swJs],
+  ["analyzer-ui.js?v=suite-26", swJs],
+  ["tour.js?v=suite-26", swJs],
   ['id="confirm-backdrop"', html],
   ["skip-link", html],
   ["aria-current", appJs],
