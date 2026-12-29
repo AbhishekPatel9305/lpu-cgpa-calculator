@@ -313,13 +313,33 @@
   }
 
   function init() {
+    let autoTimer = null;
+    const cancelAuto = () => {
+      if (autoTimer) {
+        clearTimeout(autoTimer);
+        autoTimer = null;
+      }
+      window.removeEventListener("pointerdown", triggerAuto);
+      window.removeEventListener("keydown", triggerAuto);
+      window.removeEventListener("scroll", triggerAuto);
+    };
+    const triggerAuto = () => {
+      cancelAuto();
+      if (!active && !isDone()) start(false);
+    };
+
     document.getElementById("replay-tour-btn")?.addEventListener("click", () => {
+      cancelAuto();
       start(true);
     });
 
-    // Show automatically ONLY once on first visit (skip if printing)
+    // Show automatically ONLY once on first visit — deferred until first interaction
+    // or idle delay so initial paint / LCP stays focused on the calculator hero.
     if (!isDone() && !window.matchMedia?.("print").matches) {
-      setTimeout(() => start(false), 700);
+      window.addEventListener("pointerdown", triggerAuto, { once: true, passive: true });
+      window.addEventListener("keydown", triggerAuto, { once: true, passive: true });
+      window.addEventListener("scroll", triggerAuto, { once: true, passive: true });
+      autoTimer = setTimeout(triggerAuto, 4500);
     }
   }
 
