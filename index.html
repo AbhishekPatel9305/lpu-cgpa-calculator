@@ -58,7 +58,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=suite-26" />
+    <link rel="stylesheet" href="style.css?v=suite-27" />
   </head>
   <body>
     <a href="#app-top" class="skip-link no-print">Skip to main content</a>
@@ -490,8 +490,8 @@
               <label>
                 Attended / Total (optional)
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
-                  <input type="number" id="course-att-input" name="course-attended" min="0" inputmode="numeric" placeholder="Attended" />
-                  <input type="number" id="course-tot-input" name="course-total" min="0" inputmode="numeric" placeholder="Total" />
+                  <input type="number" id="course-att-input" name="course-attended" min="0" inputmode="numeric" aria-label="Attended classes" placeholder="Attended" />
+                  <input type="number" id="course-tot-input" name="course-total" min="0" inputmode="numeric" aria-label="Total classes" placeholder="Total" />
                 </div>
               </label>
             <button type="submit" class="btn btn-primary" style="height: 35px">
@@ -999,6 +999,7 @@
           <input
             type="text"
             id="cmd-input"
+            aria-label="Quick navigation search"
             placeholder="Jump to page or action (e.g. attendance, light, demo, print)..."
             autocomplete="off"
           />
@@ -1259,6 +1260,7 @@
           <textarea
             id="ums-textarea"
             class="ums-textarea"
+            aria-label="UMS grade or result rows"
             placeholder="Example:&#10;CSE306&#9;DBMS&#9;4&#9;A+&#10;MTH166&#9;Math&#9;4&#9;82&#10;PHY110, 3, F"
           ></textarea>
           <div id="ums-preview-wrap" class="ums-preview hidden"></div>

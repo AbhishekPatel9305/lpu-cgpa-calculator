@@ -546,15 +546,13 @@ body {
 .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 6px; }
 .controls-group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .calc-guide-tip {
-  display: flex;
-  align-items: center;
-  gap: 7px;
+  display: block;
   font-size: 0.74rem;
   color: var(--ink-muted);
   margin: 0 0 11px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
-.calc-guide-tip .ico { color: var(--accent); font-size: 0.85em; flex-shrink: 0; }
+.calc-guide-tip .ico { color: var(--accent); font-size: 0.9em; margin-right: 5px; vertical-align: -0.14em; }
 .calc-guide-tip strong { color: var(--ink-secondary); font-weight: 600; }
 #semesters-container { display: grid; gap: 11px; }
 
