@@ -429,29 +429,49 @@
 
       // Extract course code (e.g. CSE306, MTH 166, INT217)
       let name = "";
+      let codeTokenIdx = -1;
       const codeMatch = line.match(/\b([A-Za-z]{2,4}\s*-?\d{3}[A-Za-z]?)\b/);
       if (codeMatch) {
         name = codeMatch[1].replace(/\s+/g, "").toUpperCase();
+        const codeCompact = name;
+        codeTokenIdx = tokens.findIndex((tok) => tok.replace(/[\s-]+/g, "").toUpperCase().includes(codeCompact));
+        if (codeTokenIdx === -1) {
+          // Handle split course code across two tokens like "MTH" "166"
+          codeTokenIdx = tokens.findIndex((tok, idx) =>
+            idx + 1 < tokens.length && `${tok}${tokens[idx + 1]}`.replace(/[\s-]+/g, "").toUpperCase() === codeCompact
+          );
+          if (codeTokenIdx !== -1) codeTokenIdx += 1;
+        }
       } else {
+        // Drop leading serial number token when there is no course code (e.g. "1  Physics  4  A")
+        if (tokens.length >= 3 && /^\d{1,3}[.)]?$/.test(tokens[0])) {
+          tokens = tokens.slice(1);
+        }
         name = tokens[0].replace(/[^A-Za-z0-9 &.+:-]/g, "").trim().slice(0, 24);
       }
 
-      // Find grade letter token (prefer scanning from the end)
+      // Start scanning values after the course code (or after the leading name token)
+      const valueStartIdx = codeTokenIdx >= 0 ? codeTokenIdx + 1 : 1;
+      const valueTokens = tokens.slice(valueStartIdx);
+
+      // Find grade letter token (prefer scanning from the end of valueTokens)
       let gradeToken = null;
-      for (let i = tokens.length - 1; i >= 0; i--) {
-        const up = tokens[i].toUpperCase().replace(/[()]/g, "");
+      let gradeIdx = -1;
+      for (let i = valueTokens.length - 1; i >= 0; i--) {
+        const up = valueTokens[i].toUpperCase().replace(/[()]/g, "");
         if (validGrades.has(up)) {
           gradeToken = up;
+          gradeIdx = i;
           break;
         }
       }
 
-      // Find numeric tokens (skip pure course-code numbers)
-      const nums = [];
-      for (const tok of tokens) {
-        const cleaned = tok.replace(/cr(?:edits?)?/i, "").trim();
+      // Extract numeric tokens from valueTokens only (ignores leading serial numbers & course codes)
+      const numEntries = [];
+      for (let i = 0; i < valueTokens.length; i++) {
+        const cleaned = valueTokens[i].replace(/cr(?:edits?)?/i, "").trim();
         if (/^\d+(?:\.\d+)?$/.test(cleaned)) {
-          nums.push(Number(cleaned));
+          numEntries.push({ idx: i, val: Number(cleaned) });
         }
       }
 
@@ -460,13 +480,15 @@
       let marks = null;
 
       if (gradeToken) {
-        // Pick first valid credit (prefer values <= 10)
-        const cr = nums.find((n) => n >= 0.5 && n <= 10);
-        if (cr !== undefined) credits = cr;
-      } else if (nums.length >= 2) {
-        // Expect credits (0.5..10) + marks (0..100)
-        const first = nums[0];
-        const second = nums[1];
+        // Prefer the last valid credit number appearing before the grade token
+        const beforeGrade = numEntries.filter((e) => e.idx < gradeIdx && e.val >= 0.5 && e.val <= 10);
+        const fallback = numEntries.filter((e) => e.val >= 0.5 && e.val <= 10);
+        if (beforeGrade.length) credits = beforeGrade[beforeGrade.length - 1].val;
+        else if (fallback.length) credits = fallback[0].val;
+      } else if (numEntries.length >= 2) {
+        // Use the last two numeric columns so any stray leading numbers are ignored
+        const first = numEntries[numEntries.length - 2].val;
+        const second = numEntries[numEntries.length - 1].val;
         if (first >= 0.5 && first <= 10 && second >= 0 && second <= 100) {
           credits = first;
           marks = second;

@@ -201,6 +201,33 @@ test("parseUmsPaste handles tabs, CSV, headers, marks, and E/F/I grades", () => 
   assert.deepEqual(rows[4], { name: "INT217", credits: "2", type: "grade", marks: "", grade: "I" });
 });
 
+test("parseUmsPaste ignores serial numbers, handles decimal credits and marks <= 10", () => {
+  const raw = [
+    "1  CSE306  Computer Networks  4  A",
+    "2  CSE310  Java Programming  4  82",
+    "3  MTH166  Calculus  4  8",
+    "CSE307  Operating Systems  4  8",
+    "4.  INT217  Web Lab  1.5  A+",
+    "5)  ECE279  BEE Lab  2.5  9",
+    "INT218  Project  1.5  74",
+    "10  PHY110  Physics  3  F",
+    "11  MTH165  Linear Algebra  82  4",
+    "CSE401  Seminar  4  10",
+  ].join("\n");
+  const rows = core.parseUmsPaste(raw);
+  assert.equal(rows.length, 10);
+  assert.deepEqual(rows[0], { name: "CSE306", credits: "4", type: "grade", marks: "", grade: "8" });
+  assert.deepEqual(rows[1], { name: "CSE310", credits: "4", type: "marks", marks: "82", grade: "10" });
+  assert.deepEqual(rows[2], { name: "MTH166", credits: "4", type: "marks", marks: "8", grade: "10" });
+  assert.deepEqual(rows[3], { name: "CSE307", credits: "4", type: "marks", marks: "8", grade: "10" });
+  assert.deepEqual(rows[4], { name: "INT217", credits: "1.5", type: "grade", marks: "", grade: "9" });
+  assert.deepEqual(rows[5], { name: "ECE279", credits: "2.5", type: "marks", marks: "9", grade: "10" });
+  assert.deepEqual(rows[6], { name: "INT218", credits: "1.5", type: "marks", marks: "74", grade: "10" });
+  assert.deepEqual(rows[7], { name: "PHY110", credits: "3", type: "grade", marks: "", grade: "F" });
+  assert.deepEqual(rows[8], { name: "MTH165", credits: "4", type: "marks", marks: "82", grade: "10" });
+  assert.deepEqual(rows[9], { name: "CSE401", credits: "4", type: "marks", marks: "10", grade: "10" });
+});
+
 test("getPlacementReference respects backlogs and thresholds", () => {
   const clean = core.getPlacementReference(8.2, 0, true);
   assert.equal(clean.length, 3);
