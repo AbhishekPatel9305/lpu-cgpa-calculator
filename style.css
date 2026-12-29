@@ -534,7 +534,8 @@ body {
   transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .semester-card.is-collapsed .accordion-shell { grid-template-rows: 0fr; }
-.accordion-inner { overflow: hidden; }
+.accordion-inner { overflow: hidden; min-height: 0; }
+.semester-card.is-collapsed .accordion-inner { visibility: hidden; }
 
 .term-title-btn { display: inline-flex; align-items: center; gap: 8px; border: none; background: transparent; color: var(--ink); font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
 .term-chevron { font-size: 0.66rem; color: var(--ink-muted); transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -551,7 +552,7 @@ body {
 .subjects-list { padding: 4px 14px 6px; }
 .subject-header-row {
   display: grid;
-  grid-template-columns: minmax(150px, 1.55fr) 86px minmax(200px, 1.2fr) 32px;
+  grid-template-columns: minmax(150px, 1.5fr) 84px minmax(216px, 1.25fr) 32px;
   gap: 8px;
   padding: 7px 2px;
   font-size: 0.63rem;
@@ -560,10 +561,11 @@ body {
   letter-spacing: 0.06em;
   color: var(--ink-muted);
   border-bottom: 1px solid var(--line);
+  white-space: nowrap;
 }
 .subject-row {
   display: grid;
-  grid-template-columns: minmax(150px, 1.55fr) 86px minmax(200px, 1.2fr) 32px;
+  grid-template-columns: minmax(150px, 1.5fr) 84px minmax(216px, 1.25fr) 32px;
   gap: 8px;
   align-items: center;
   padding: 6.5px 2px;
@@ -658,7 +660,8 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 /* ================= PANELS & GRIDS ================= */
 .panel { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 11px; padding: 15px 17px; box-shadow: var(--shadow-xs); }
 .panel-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
-.panel h2 { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 1.06rem; font-weight: 700; letter-spacing: -0.02em; }
+.panel h2 { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 1.06rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 7px; }
+.panel h2 i { color: var(--accent); font-size: 0.94em; }
 .panel h3 { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: -0.015em; }
 .section-kicker { display: block; font-family: "JetBrains Mono", monospace; font-size: 0.61rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--accent); margin-bottom: 2px; }
 
@@ -732,7 +735,7 @@ tbody td:nth-child(3) { font-family: "JetBrains Mono", monospace; font-weight: 7
 
 .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 .faq-card { padding: 12px 14px; border-radius: 8px; background: var(--surface-header); border: 1px solid var(--line); }
-.faq-card strong { display: block; font-size: 0.83rem; margin-bottom: 3px; }
+.faq-card > strong { display: block; font-size: 0.83rem; margin-bottom: 3px; }
 .faq-card p { font-size: 0.77rem; color: var(--ink-secondary); line-height: 1.5; }
 
 .slider-big { font-family: "JetBrains Mono", monospace; font-size: 1.9rem; font-weight: 700; color: var(--accent); line-height: 1; }
@@ -823,7 +826,8 @@ tbody td:nth-child(3) { font-family: "JetBrains Mono", monospace; font-weight: 7
   }
   .col-name { grid-area: name; }
   .col-credits { grid-area: credits; }
-  .col-marks { grid-area: marks; grid-template-columns: 76px minmax(0, 1fr); gap: 6px; }
+  .col-marks { grid-area: marks; grid-template-columns: 98px minmax(0, 1fr); gap: 6px; }
+  .input-type-selector { padding: 0 6px; }
   .col-action { grid-area: del; }
   .fail-indicator-container { grid-area: status; }
   /* 16px prevents iOS Safari auto-zoom when tapping fields */

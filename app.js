@@ -612,15 +612,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const valid = termResults.filter((t) => t.valid);
 
     if (!valid.length) {
-      wrap.innerHTML = `<div class="trend-empty">Add marks in at least one term (or click <strong>Try Sample Data</strong>) to plot your SGPA trajectory.</div>`;
+      wrap.innerHTML = `<div class="trend-empty">Enter marks or click <strong>Load Sample</strong> to plot your TGPA trend.</div>`;
       return;
     }
 
     const W = 520;
     const H = 152;
     const padL = 32;
-    const padR = 16;
-    const padT = 18;
+    const padR = 56;
+    const padT = 22;
     const padB = 26;
     const innerW = W - padL - padR;
     const innerH = H - padT - padB;
@@ -633,13 +633,13 @@ document.addEventListener("DOMContentLoaded", () => {
       valid.length > 1
         ? `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + innerH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + innerH).toFixed(1)} Z`
         : "";
-    const goalY = yFor(chartGoal).toFixed(1);
+    const goalY = Number(yFor(chartGoal).toFixed(1));
 
-    const gridLines = [0, 5, 7.5, 10]
+    const gridLines = [0, 5, 10]
       .map((v) => {
         const y = yFor(v).toFixed(1);
         return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--line)" stroke-width="1" />
-                <text x="${padL - 6}" y="${Number(y) + 3}" text-anchor="end" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">${v}</text>`;
+                <text x="${padL - 8}" y="${Number(y) + 3.5}" text-anchor="end" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">${v}</text>`;
       })
       .join("");
 
@@ -657,13 +657,14 @@ document.addEventListener("DOMContentLoaded", () => {
       <svg class="trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Term-by-term TGPA trend">
         <defs>
           <linearGradient id="sgpaArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.32" />
+            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.28" />
             <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.01" />
           </linearGradient>
         </defs>
         ${gridLines}
         <line x1="${padL}" y1="${goalY}" x2="${W - padR}" y2="${goalY}" stroke="var(--emerald)" stroke-width="1.4" stroke-dasharray="4 4" />
-        <text x="${W - padR - 2}" y="${Math.max(11, Number(goalY) - 4)}" text-anchor="end" fill="var(--emerald)" font-size="9" font-family="JetBrains Mono, monospace">Goal ${chartGoal.toFixed(1)}</text>
+        <rect x="${W - padR + 5}" y="${goalY - 8}" width="48" height="16" rx="4" fill="var(--emerald-soft)" stroke="var(--emerald-border)" stroke-width="1" />
+        <text x="${W - padR + 29}" y="${goalY + 3.2}" text-anchor="middle" fill="var(--emerald)" font-size="8.8" font-weight="700" font-family="JetBrains Mono, monospace">G ${chartGoal.toFixed(1)}</text>
         ${areaPath ? `<path d="${areaPath}" fill="url(#sgpaArea)" />` : ""}
         ${valid.length > 1 ? `<path class="trend-line-draw" d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />` : ""}
         ${dots}

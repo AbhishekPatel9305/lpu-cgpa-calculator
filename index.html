@@ -62,7 +62,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=suite-8" />
+    <link rel="stylesheet" href="style.css?v=suite-9" />
   </head>
   <body>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -438,17 +438,17 @@
             </div>
           </div>
           <form id="course-add-form" class="tool-form tool-form-3" style="align-items: end">
-            <label>
-              Course Code / Name
-              <input type="text" id="course-name-input" placeholder="Write subject code e.g. CSE111" required />
-            </label>
-            <label>
-              Attended / Total (optional)
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
-                <input type="number" id="course-att-input" min="0" placeholder="Attended" />
-                <input type="number" id="course-tot-input" min="0" placeholder="Total" />
-              </div>
-            </label>
+              <label>
+                Course Code / Name
+                <input type="text" id="course-name-input" name="course-name" placeholder="Write subject code e.g. CSE111" required />
+              </label>
+              <label>
+                Attended / Total (optional)
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
+                  <input type="number" id="course-att-input" name="course-attended" min="0" placeholder="Attended" />
+                  <input type="number" id="course-tot-input" name="course-total" min="0" placeholder="Total" />
+                </div>
+              </label>
             <button type="submit" class="btn btn-primary" style="height: 35px">
               <i class="fas fa-plus"></i> Add Course
             </button>
@@ -856,29 +856,33 @@
         </div>
 
         <div class="accordion-shell">
-          <div class="accordion-inner semester-body quick-body">
-            <label>
-              Past Term TGPA (0–10)
-              <input
-                type="number"
-                min="0"
-                max="10"
-                step="0.01"
-                placeholder="e.g. 7.85"
-                class="quick-tgpa"
-              />
-            </label>
-            <label>
-              Total Term Credits (1–60)
-              <input
-                type="number"
-                min="1"
-                max="60"
-                step="0.5"
-                placeholder="e.g. 22"
-                class="quick-credits"
-              />
-            </label>
+          <div class="accordion-inner">
+            <div class="semester-body quick-body">
+              <label>
+                Past Term TGPA (0–10)
+                <input
+                  type="number"
+                  name="quick-tgpa"
+                  min="0"
+                  max="10"
+                  step="0.01"
+                  placeholder="e.g. 7.85"
+                  class="quick-tgpa"
+                />
+              </label>
+              <label>
+                Total Term Credits (1–60)
+                <input
+                  type="number"
+                  name="quick-credits"
+                  min="1"
+                  max="60"
+                  step="0.5"
+                  placeholder="e.g. 22"
+                  class="quick-credits"
+                />
+              </label>
+            </div>
           </div>
         </div>
       </div>
@@ -889,6 +893,8 @@
         <div class="col-name">
           <input
             type="text"
+            name="subject-name"
+            aria-label="Subject code or name"
             placeholder="Write subject code e.g. CSE111"
             class="subject-name"
             autocomplete="off"
@@ -897,6 +903,8 @@
         <div class="col-credits">
           <input
             type="number"
+            name="credits"
+            aria-label="Credits"
             min="0.5"
             max="10"
             step="0.5"
@@ -905,18 +913,20 @@
           />
         </div>
         <div class="col-marks">
-          <select class="input-type-selector" aria-label="Input mode">
+          <select name="input-mode" class="input-type-selector" aria-label="Input mode">
             <option value="marks">Marks</option>
             <option value="grade">Grade</option>
           </select>
           <input
             type="number"
+            name="marks"
+            aria-label="Marks"
             min="0"
             max="100"
             placeholder="0-100"
             class="marks-input"
           />
-          <select class="grade-select hidden" aria-label="Grade">
+          <select name="grade" class="grade-select hidden" aria-label="Grade">
             <option value="10">O (90-100)</option>
             <option value="9">A+ (80-89)</option>
             <option value="8">A (70-79)</option>
@@ -1017,7 +1027,7 @@
 
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <script src="core.js?v=suite-8"></script>
-    <script src="app.js?v=suite-8"></script>
+    <script src="core.js?v=suite-9"></script>
+    <script src="app.js?v=suite-9"></script>
   </body>
 </html>
