@@ -62,7 +62,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=suite-17" />
+    <link rel="stylesheet" href="style.css?v=suite-18" />
   </head>
   <body>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -208,27 +208,27 @@
           <div class="calc-main">
             <div class="controls no-print">
               <div class="controls-group controls-primary">
-                <button type="button" id="add-semester-btn" class="btn btn-primary btn-sm">
-                  <i class="fas fa-plus"></i><span>Add Term</span>
+                <button type="button" id="add-semester-btn" class="btn btn-primary btn-sm" title="Add a term with subject-wise marks or grades">
+                  <i class="fas fa-plus"></i><span>Add<span class="lbl-ext"> Term</span></span>
                 </button>
                 <button
                   type="button"
                   id="add-quick-term-btn"
                   class="btn btn-sm"
-                  title="Add a completed term using TGPA and total credits"
+                  title="Add a completed term using just TGPA and total credits"
                 >
-                  <i class="fas fa-bolt"></i><span>Past</span>
+                  <i class="fas fa-bolt"></i><span>Past<span class="lbl-ext"> Term</span></span>
                 </button>
                 <button
                   type="button"
                   id="open-ums-btn"
                   class="btn btn-sm"
-                  title="Import rows copied directly from UMS"
+                  title="Paste and import multiple rows copied directly from UMS"
                 >
-                  <i class="fas fa-paste"></i><span>UMS</span>
+                  <i class="fas fa-paste"></i><span><span class="lbl-ext">Paste </span>UMS</span>
                 </button>
-                <button type="button" id="collapse-all-btn" class="btn btn-sm">
-                  <i class="fas fa-compress-alt"></i><span>Fold</span>
+                <button type="button" id="collapse-all-btn" class="btn btn-sm" title="Collapse or expand all term cards">
+                  <i class="fas fa-compress-alt"></i><span id="collapse-all-label">Collapse</span>
                 </button>
               </div>
               <div class="controls-group controls-actions">
@@ -249,6 +249,10 @@
                 </button>
               </div>
             </div>
+            <p class="calc-guide-tip no-print">
+              <i class="fas fa-lightbulb"></i>
+              Start by entering subjects below, click <strong>Past Term</strong> for older TGPA, or <strong>Paste UMS</strong> to import in bulk.
+            </p>
 
             <div class="term-jump-strip hidden no-print" id="term-jump-strip" aria-label="Jump to term"></div>
 
@@ -412,6 +416,9 @@
           <div class="panel">
             <span class="section-kicker">Quick Calculator</span>
             <h2>Skip or Attend Forecast</h2>
+            <p class="criteria-intro" style="margin-bottom: 10px">
+              Enter your attended and total classes from UMS to see safe absences or classes needed to recover.
+            </p>
             <div class="tool-form tool-form-3">
               <label>
                 Attended Classes
@@ -843,6 +850,9 @@
       <footer class="main-footer no-print">
         <div class="footer-content">
           <div class="footer-links">
+            <button type="button" id="replay-tour-btn" class="footer-tour-btn">
+              <i class="fas fa-compass"></i> Tour Guide
+            </button>
             <a
               href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/"
               target="_blank"
@@ -1168,9 +1178,10 @@
 
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <script src="core.js?v=suite-17"></script>
-    <script src="analyzer.js?v=suite-17"></script>
-    <script src="app.js?v=suite-17"></script>
-    <script src="analyzer-ui.js?v=suite-17"></script>
+    <script src="core.js?v=suite-18"></script>
+    <script src="analyzer.js?v=suite-18"></script>
+    <script src="app.js?v=suite-18"></script>
+    <script src="analyzer-ui.js?v=suite-18"></script>
+    <script src="tour.js?v=suite-18"></script>
   </body>
 </html>

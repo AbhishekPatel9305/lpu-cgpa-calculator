@@ -777,6 +777,10 @@ document.addEventListener("DOMContentLoaded", () => {
       c.classList.toggle("is-collapsed", anyOpen);
       c.querySelector(".term-title-btn")?.setAttribute("aria-expanded", String(!anyOpen));
     });
+    const lbl = document.getElementById("collapse-all-label");
+    if (lbl) lbl.textContent = anyOpen ? "Expand" : "Collapse";
+    const ico = document.querySelector("#collapse-all-btn i");
+    if (ico) ico.className = anyOpen ? "fas fa-expand-alt" : "fas fa-compress-alt";
     saveData();
   });
   document.getElementById("reset-btn").addEventListener("click", () => {
