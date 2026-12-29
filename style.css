@@ -707,7 +707,7 @@ input:disabled, select:disabled { opacity: 0.52; cursor: not-allowed; }
 .panel-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .panel h2 { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 1.06rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 7px; }
 .panel h2 .ico { color: var(--accent); font-size: 0.94em; }
-.panel h3 { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: -0.015em; }
+.panel h3, .panel .panel-sub-h { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: -0.015em; }
 .section-kicker { display: block; font-family: "JetBrains Mono", monospace; font-size: 0.61rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--accent); margin-bottom: 2px; }
 
 .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
