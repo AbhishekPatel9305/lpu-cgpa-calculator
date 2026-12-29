@@ -592,6 +592,220 @@
     return lines.join("\n");
   }
 
+  // Target CGPA Calculator — required TGPA across remaining credits
+  function computeTargetCgpa(currentPoints, currentCredits, targetCgpa, remainingCredits) {
+    const curPts = Number(currentPoints);
+    const curCr = Number(currentCredits);
+    const target = Number(targetCgpa);
+    const remCr = Number(remainingCredits);
+    if (
+      !Number.isFinite(curPts) || curPts < 0 ||
+      !Number.isFinite(curCr) || curCr < 0 ||
+      !Number.isFinite(target) || target < 0 || target > 10 ||
+      !Number.isFinite(remCr) || remCr <= 0
+    ) {
+      return { valid: false, message: "Enter a target CGPA (0–10) and remaining credits (> 0)." };
+    }
+    const totalCr = curCr + remCr;
+    const neededTotalPts = target * totalCr;
+    const requiredPts = neededTotalPts - curPts;
+    const requiredTgpa = requiredPts / remCr;
+    const maxPossibleCgpa = (curPts + 10 * remCr) / totalCr;
+    const minPossibleCgpa = curPts / totalCr;
+    const impossible = requiredTgpa > 10 + 1e-9;
+    const alreadyGuaranteed = requiredTgpa <= 0;
+    const currentCgpa = curCr > 0 ? curPts / curCr : null;
+
+    return {
+      valid: true,
+      currentCgpa,
+      targetCgpa: target,
+      remainingCredits: remCr,
+      totalCreditsAfter: totalCr,
+      requiredTgpa: Math.max(0, requiredTgpa),
+      rawRequiredTgpa: requiredTgpa,
+      maxPossibleCgpa,
+      minPossibleCgpa,
+      impossible,
+      alreadyGuaranteed,
+      estimateNote: "Assumes all remaining credits are graded on the 10-point scale.",
+    };
+  }
+
+  // Validate JSON backup payload (supports v1 envelope object or legacy lpu-cgpa-calculator-v3 array)
+  function validateBackupPayload(payload) {
+    const errors = [];
+    if (!payload || typeof payload !== "object") {
+      return { valid: false, errors: ["Backup file must be a JSON object or terms array."], normalized: null };
+    }
+
+    const rawTerms = Array.isArray(payload) ? payload : payload.terms;
+    if (!Array.isArray(rawTerms) || rawTerms.length === 0) {
+      return { valid: false, errors: ["Backup must contain a non-empty 'terms' array."], normalized: null };
+    }
+    if (rawTerms.length > 30) {
+      errors.push("Too many terms in backup (max 30).");
+    }
+
+    const allowedGrades = new Set(["10", "9", "8", "7", "6", "5", "4", "0", "E", "F", "G", "M", "I", "R", "S", "U"]);
+    const normalizedTerms = [];
+
+    rawTerms.forEach((t, ti) => {
+      if (!t || typeof t !== "object") {
+        errors.push(`Term ${ti + 1}: must be an object.`);
+        return;
+      }
+      if (t.mode === "quick") {
+        const tgpaStr = t.tgpa === undefined || t.tgpa === null ? "" : String(t.tgpa).trim();
+        const crStr = t.credits === undefined || t.credits === null ? "" : String(t.credits).trim();
+        if (tgpaStr !== "") {
+          const tv = Number(tgpaStr);
+          if (!Number.isFinite(tv) || tv < 0 || tv > 10) errors.push(`Term ${ti + 1}: TGPA must be between 0 and 10.`);
+        }
+        if (crStr !== "") {
+          const cv = Number(crStr);
+          if (!Number.isFinite(cv) || cv < 1 || cv > 60) errors.push(`Term ${ti + 1}: credits must be between 1 and 60.`);
+        }
+        normalizedTerms.push({ mode: "quick", tgpa: tgpaStr, credits: crStr });
+        return;
+      }
+
+      if (!Array.isArray(t.subjects)) {
+        errors.push(`Term ${ti + 1}: missing 'subjects' array.`);
+        return;
+      }
+      const subs = [];
+      t.subjects.forEach((s, si) => {
+        if (!s || typeof s !== "object") {
+          errors.push(`Term ${ti + 1} row ${si + 1}: invalid subject entry.`);
+          return;
+        }
+        const type = s.type === "grade" ? "grade" : "marks";
+        const crStr = s.credits === undefined || s.credits === null ? "" : String(s.credits).trim();
+        const mStr = s.marks === undefined || s.marks === null ? "" : String(s.marks).trim();
+        const gRaw = String(s.grade ?? "10").trim().toUpperCase();
+        const gStr = gRaw === "0" ? "E" : gRaw;
+
+        if (crStr !== "") {
+          const cv = Number(crStr);
+          if (!Number.isFinite(cv) || cv < 0 || cv > 10) errors.push(`Term ${ti + 1} row ${si + 1}: credits out of range (0–10).`);
+        }
+        if (type === "marks" && mStr !== "") {
+          const mv = Number(mStr);
+          if (!Number.isFinite(mv) || mv < 0 || mv > 100) errors.push(`Term ${ti + 1} row ${si + 1}: marks out of range (0–100).`);
+        }
+        if (type === "grade" && !allowedGrades.has(gStr)) {
+          errors.push(`Term ${ti + 1} row ${si + 1}: unknown grade '${gStr}'.`);
+        }
+        subs.push({
+          name: String(s.name ?? "").trim().slice(0, 60),
+          credits: crStr,
+          type,
+          marks: mStr,
+          grade: allowedGrades.has(gStr) ? gStr : "10",
+        });
+      });
+      normalizedTerms.push({ mode: "detailed", subjects: subs });
+    });
+
+    if (errors.length) {
+      return { valid: false, errors, normalized: null };
+    }
+
+    let attendanceCourses = null;
+    if (!Array.isArray(payload) && Array.isArray(payload.attendanceCourses)) {
+      attendanceCourses = payload.attendanceCourses
+        .filter((c) => c && typeof c === "object" && String(c.name ?? "").trim())
+        .slice(0, 60)
+        .map((c) => {
+          const att = Math.max(0, Math.floor(Number(c.attended) || 0));
+          const tot = Math.max(att, Math.floor(Number(c.total) || 0));
+          return { name: String(c.name).trim().slice(0, 60), attended: att, total: tot };
+        });
+    }
+
+    let analyzerState = null;
+    if (!Array.isArray(payload) && payload.analyzerState && Array.isArray(payload.analyzerState.subjects)) {
+      analyzerState = {
+        subjects: payload.analyzerState.subjects.slice(0, 40),
+        activeId: typeof payload.analyzerState.activeId === "string" ? payload.analyzerState.activeId : null,
+        targetScore: Number.isFinite(Number(payload.analyzerState.targetScore)) ? Number(payload.analyzerState.targetScore) : 40,
+      };
+    }
+
+    return {
+      valid: true,
+      errors: [],
+      normalized: {
+        schemaVersion: 1,
+        terms: normalizedTerms,
+        attendanceCourses,
+        analyzerState,
+      },
+    };
+  }
+
+  // Estimate ETE marks (%) needed for a target letter grade on the standard 10-point scale
+  const GRADE_MIN_SCORE = { 10: 90, 9: 80, 8: 70, 7: 60, 6: 50, 5: 45, 4: 40 };
+  function computeEteForTargetGrade(targetGradePoints, caWeighted, attWeighted, mteWeight, mtePct, eteWeight) {
+    const pts = Number(targetGradePoints);
+    const ca = Number(caWeighted);
+    const att = Number(attWeighted);
+    const mteW = Number(mteWeight);
+    const mteP = mtePct === "" || mtePct === null || mtePct === undefined ? 0 : Number(mtePct);
+    const eteW = Number(eteWeight);
+
+    const targetScore = GRADE_MIN_SCORE[pts];
+    if (!targetScore) {
+      return { valid: false, message: "Select a valid target grade (D through O)." };
+    }
+    if (
+      !Number.isFinite(ca) || ca < 0 ||
+      !Number.isFinite(att) || att < 0 ||
+      !Number.isFinite(mteW) || mteW < 0 ||
+      !Number.isFinite(mteP) || mteP < 0 || mteP > 100 ||
+      !Number.isFinite(eteW) || eteW <= 0
+    ) {
+      return { valid: false, message: "Enter valid non-negative scores (MTE % must be 0–100, ETE weight > 0)." };
+    }
+    const totalW = ca + att + mteW + eteW;
+    if (totalW > 100.01) {
+      return { valid: false, message: `Total weightage (${totalW.toFixed(1)}) cannot exceed 100.` };
+    }
+
+    const mteWeighted = mteW * (mteP / 100);
+    const baseScore = ca + att + mteWeighted;
+    const neededForTarget = Math.max(0, targetScore - baseScore);
+
+    // Passing exam rule: ETE >= 30% OR (MTE + ETE) >= 30% of combined (mteW + eteW)
+    const minEte30 = eteW * 0.30;
+    const minComb30 = Math.max(0, (mteW + eteW) * 0.30 - mteWeighted);
+    const minPassExam = Math.min(minEte30, minComb30);
+
+    const requiredEteWeighted = Math.max(neededForTarget, minPassExam);
+    const requiredEtePct = (requiredEteWeighted / eteW) * 100;
+    const maxPossible = baseScore + eteW;
+    const achievable = requiredEteWeighted <= eteW + 1e-9;
+    const alreadyMet = baseScore >= targetScore && (mteW + eteW > 0 ? mteWeighted >= (mteW + eteW) * 0.30 : true);
+
+    return {
+      valid: true,
+      targetPoints: pts,
+      targetLetter: POINTS_TO_GRADE[pts],
+      targetScore,
+      mteWeighted,
+      baseScore,
+      minPassExam,
+      requiredEteWeighted,
+      requiredEtePct: Math.max(0, requiredEtePct),
+      maxPossible,
+      achievable,
+      alreadyMet,
+      boundBy: minPassExam > neededForTarget ? "exam-30" : "grade-total",
+      estimateNote: "Estimate based on standard grade boundaries; actual grades may vary due to relative grading.",
+    };
+  }
+
   return {
     GRADE_META,
     POINTS_TO_GRADE,
@@ -607,5 +821,8 @@
     computeReappearRequirement,
     parseUmsPaste,
     buildFormattedSummary,
+    computeTargetCgpa,
+    validateBackupPayload,
+    computeEteForTargetGrade,
   };
 });

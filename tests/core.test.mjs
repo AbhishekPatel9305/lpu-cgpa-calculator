@@ -262,4 +262,84 @@ test("getPlacementReference respects backlogs and thresholds", () => {
   assert.equal(backlog[2].ok, true);
 });
 
+test("computeTargetCgpa calculates required TGPA and detects impossible/guaranteed targets", () => {
+  // Current 300 pts / 40 cr = 7.50, want 8.00 after 20 more cr -> need 480-300 = 180 pts -> 9.00 TGPA
+  const r1 = core.computeTargetCgpa(300, 40, 8.0, 20);
+  assert.equal(r1.valid, true);
+  assert.equal(r1.impossible, false);
+  assert.equal(r1.alreadyGuaranteed, false);
+  assert.ok(Math.abs(r1.requiredTgpa - 9.0) < 1e-9);
+
+  // Impossible target: 200 pts / 40 cr = 5.00, want 8.50 in 20 cr -> need (8.5*60-200)/20 = 15.5 > 10
+  const r2 = core.computeTargetCgpa(200, 40, 8.5, 20);
+  assert.equal(r2.valid, true);
+  assert.equal(r2.impossible, true);
+  assert.ok(Math.abs(r2.maxPossibleCgpa - 400 / 60) < 1e-9);
+
+  // Already guaranteed: 90 pts / 10 cr = 9.00, target 4.00 in 10 cr -> need 0
+  const r3 = core.computeTargetCgpa(90, 10, 4.0, 10);
+  assert.equal(r3.alreadyGuaranteed, true);
+  assert.equal(r3.requiredTgpa, 0);
+
+  // Invalid inputs
+  assert.equal(core.computeTargetCgpa(100, 20, 11, 20).valid, false);
+  assert.equal(core.computeTargetCgpa(100, 20, 8.0, 0).valid, false);
+});
+
+test("validateBackupPayload accepts valid v1 & legacy arrays and rejects invalid backups", () => {
+  const validV1 = core.validateBackupPayload({
+    schemaVersion: 1,
+    terms: [
+      { mode: "quick", tgpa: "8.2", credits: "20" },
+      { mode: "detailed", subjects: [{ name: "CSE111", credits: "4", type: "marks", marks: "85", grade: "9" }] },
+    ],
+    attendanceCourses: [{ name: "CSE111", attended: 18, total: 20 }],
+  });
+  assert.equal(validV1.valid, true);
+  assert.equal(validV1.normalized.terms.length, 2);
+  assert.equal(validV1.normalized.attendanceCourses[0].attended, 18);
+
+  const validLegacy = core.validateBackupPayload([
+    { subjects: [{ name: "MTH166", credits: "4", type: "grade", marks: "", grade: "0" }] },
+  ]);
+  assert.equal(validLegacy.valid, true);
+  assert.equal(validLegacy.normalized.terms[0].subjects[0].grade, "E");
+
+  const badMarks = core.validateBackupPayload({
+    terms: [{ subjects: [{ name: "X", credits: "4", type: "marks", marks: "150", grade: "10" }] }],
+  });
+  assert.equal(badMarks.valid, false);
+  assert.ok(badMarks.errors.some((e) => e.includes("marks out of range")));
+
+  const badGrade = core.validateBackupPayload({
+    terms: [{ subjects: [{ name: "X", credits: "4", type: "grade", grade: "Z" }] }],
+  });
+  assert.equal(badGrade.valid, false);
+  assert.equal(core.validateBackupPayload({ terms: [] }).valid, false);
+  assert.equal(core.validateBackupPayload("not-an-object").valid, false);
+});
+
+test("computeEteForTargetGrade estimates ETE % with 30% passing rule and flags impossible targets", () => {
+  // CA=18, Att=5, MTE=20 (60% -> 12 wt), ETE=50. Current base = 35.
+  // Target A (70): need 35/50 = 70% ETE.
+  const a = core.computeEteForTargetGrade(8, 18, 5, 20, 60, 50);
+  assert.equal(a.valid, true);
+  assert.equal(a.targetLetter, "A");
+  assert.equal(a.achievable, true);
+  assert.ok(Math.abs(a.requiredEteWeighted - 35) < 1e-9);
+  assert.ok(Math.abs(a.requiredEtePct - 70) < 1e-9);
+  assert.ok(a.estimateNote.toLowerCase().includes("estimate"));
+
+  // Target D (40) when base=39 (need 1 for total, but minPassExam = min(15, 21-12=9) = 9)
+  const d = core.computeEteForTargetGrade(4, 22, 5, 20, 60, 50);
+  assert.equal(d.valid, true);
+  assert.equal(d.boundBy, "exam-30");
+  assert.ok(Math.abs(d.requiredEteWeighted - 9) < 1e-9);
+
+  // Impossible O (90): base = 35, max = 85 < 90
+  const o = core.computeEteForTargetGrade(10, 18, 5, 20, 60, 50);
+  assert.equal(o.achievable, false);
+  assert.ok(Math.abs(o.maxPossible - 85) < 1e-9);
+});
+
 console.log(`\nALL ${passed} TEST SUITES PASSED!`);
