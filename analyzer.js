@@ -762,31 +762,6 @@
   }
 
   /**
-   * Non-destructive What-If simulator: overrides raw marks or weightage on a copy.
-   */
-  function simulateSubject(subject, overrides) {
-    const map = overrides || {};
-    const cloned = {
-      ...subject,
-      components: (subject.components || []).map((c) => {
-        const ov = map[c.id];
-        if (!ov) return { ...c };
-        // If user overrides raw marks in simulator, clear obtWeight so estimated weightage recomputes cleanly
-        const useRaw = ov.obtMarks !== undefined;
-        return {
-          ...c,
-          obtMarks: useRaw ? ov.obtMarks : c.obtMarks,
-          obtWeight: useRaw ? "" : (ov.obtWeight !== undefined ? ov.obtWeight : c.obtWeight),
-        };
-      }),
-    };
-    const baseline = analyzeSubject(subject);
-    const simulated = analyzeSubject(cloned);
-    const delta = simulated.totals.effectiveWeight - baseline.totals.effectiveWeight;
-    return { baseline, simulated, delta };
-  }
-
-  /**
    * Separate Reappear & Improvement calculator.
    * mode: "reappear" (E Grade official rules) | "improvement" (configurable estimate)
    * options.replacedIds: array of component IDs replaced in the exam
@@ -1080,7 +1055,6 @@
     detectAssessmentPattern,
     analyzeSubject,
     computeTargetRequirement,
-    simulateSubject,
     analyzeReappearOrImprovement,
     matchAssessmentType,
     parseDashboardText,

@@ -62,7 +62,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=suite-16" />
+    <link rel="stylesheet" href="style.css?v=suite-17" />
   </head>
   <body>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -619,33 +619,25 @@
           </div>
         </div>
 
-        <!-- 4-Tab Editorial Workspace -->
+        <!-- 3-Tab Editorial Workspace -->
         <div class="az-tabs" role="tablist" aria-label="Analyzer views">
           <button type="button" class="az-tab active" role="tab" aria-selected="true" data-az-tab="regular">
-            <i class="fas fa-table-list"></i><span>Regular Analyzer</span>
-          </button>
-          <button type="button" class="az-tab" role="tab" aria-selected="false" data-az-tab="simulator">
-            <i class="fas fa-sliders"></i><span>What-If Simulator</span>
+            <i class="fas fa-table-list"></i><span>Marks Analyzer</span>
           </button>
           <button type="button" class="az-tab" role="tab" aria-selected="false" data-az-tab="reappear">
             <i class="fas fa-rotate-right"></i><span>Reappear &amp; Improvement</span>
           </button>
           <button type="button" class="az-tab" role="tab" aria-selected="false" data-az-tab="import">
-            <i class="fas fa-file-arrow-up"></i><span>Import Dashboard</span>
+            <i class="fas fa-file-arrow-up"></i><span>Import PDF / Text</span>
           </button>
         </div>
 
-        <!-- TAB 1: REGULAR ANALYZER -->
+        <!-- TAB 1: MARKS ANALYZER -->
         <div class="az-panel-view" id="az-tab-regular" role="tabpanel">
           <div id="az-regular-root"></div>
         </div>
 
-        <!-- TAB 2: WHAT-IF SIMULATOR (Non-Destructive) -->
-        <div class="az-panel-view hidden" id="az-tab-simulator" role="tabpanel">
-          <div id="az-simulator-root"></div>
-        </div>
-
-        <!-- TAB 3: REAPPEAR & IMPROVEMENT -->
+        <!-- TAB 2: REAPPEAR & IMPROVEMENT -->
         <div class="az-panel-view hidden" id="az-tab-reappear" role="tabpanel">
           <div id="az-reappear-root"></div>
 
@@ -1176,9 +1168,9 @@
 
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <script src="core.js?v=suite-16"></script>
-    <script src="analyzer.js?v=suite-16"></script>
-    <script src="app.js?v=suite-16"></script>
-    <script src="analyzer-ui.js?v=suite-16"></script>
+    <script src="core.js?v=suite-17"></script>
+    <script src="analyzer.js?v=suite-17"></script>
+    <script src="app.js?v=suite-17"></script>
+    <script src="analyzer-ui.js?v=suite-17"></script>
   </body>
 </html>

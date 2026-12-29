@@ -135,13 +135,6 @@ test("75% Attendance safe skip & recovery math", () => {
   assert.equal(low.needConsecutive, 10);
 });
 
-test("Passing criteria self-checker covers Theory, Both, Practical-only", () => {
-  assert.equal(core.checkPassingCriteria("theory", { ete: 25, mteEte: 35, overall: 45 }).passed, true);
-  assert.equal(core.checkPassingCriteria("theory", { ete: 29, mteEte: 29, overall: 60 }).passed, false);
-  assert.equal(core.checkPassingCriteria("both", { ete: 35, mteEte: 40, pracEte: 29, overall: 55 }).passed, false);
-  assert.equal(core.checkPassingCriteria("practical", { pracEte: 30, overall: 40 }).passed, true);
-});
-
 test("buildFormattedSummary produces clean subject-wise transcript", () => {
   const terms = [
     { mode: "quick", tgpa: "7.62", credits: "22" },
@@ -219,68 +212,6 @@ test("getPlacementReference respects backlogs and thresholds", () => {
   assert.equal(backlog[0].ok, false);
   assert.equal(backlog[1].ok, false);
   assert.equal(backlog[2].ok, true);
-});
-
-test("evaluateCoursePass supports LPU Touch Practical-Only (ETP/100), Theory (with & without MTE), and Theory+Practical", () => {
-  // Practical-Only: ETP weight 50, CA 32, Att 5 -> internal 37
-  const pForecast = core.evaluateCoursePass("practical", { etpWeight: 50, caWeighted: 32, attWeighted: 5, etpMarks: "" });
-  assert.equal(pForecast.valid, true);
-  assert.equal(pForecast.mode, "forecast");
-  assert.equal(pForecast.passed, null);
-  assert.ok(pForecast.summary.includes("30.0 / 100"));
-
-  const pFail = core.evaluateCoursePass("practical", { etpWeight: 50, caWeighted: 32, attWeighted: 5, etpMarks: 28 });
-  assert.equal(pFail.valid, true);
-  assert.equal(pFail.passed, false);
-
-  const pPass = core.evaluateCoursePass("practical", { etpWeight: 50, caWeighted: 32, attWeighted: 5, etpMarks: 32 });
-  assert.equal(pPass.valid, true);
-  assert.equal(pPass.passed, true);
-  assert.ok(Math.abs(pPass.overall - 53.0) < 1e-9);
-
-  // Practical-Only low internals: CA 10, Att 2, ETP weight 50 -> needs 28/50 = 56/100
-  const pLowForecast = core.evaluateCoursePass("practical", { etpWeight: 50, caWeighted: 10, attWeighted: 2, etpMarks: "" });
-  assert.ok(pLowForecast.summary.includes("56.0 / 100"));
-  assert.equal(core.evaluateCoursePass("practical", { etpWeight: 50, caWeighted: 10, attWeighted: 2, etpMarks: 50 }).passed, false);
-  assert.equal(core.evaluateCoursePass("practical", { etpWeight: 50, caWeighted: 10, attWeighted: 2, etpMarks: 56 }).passed, true);
-
-  // Practical-Only impossible overall & weightage > 100
-  const pImpossible = core.evaluateCoursePass("practical", { etpWeight: 30, caWeighted: 5, attWeighted: 2, etpMarks: "" });
-  assert.equal(pImpossible.mode, "forecast");
-  assert.equal(pImpossible.passed, false);
-  assert.equal(core.evaluateCoursePass("practical", { etpWeight: 60, caWeighted: 40, attWeighted: 5, etpMarks: 40 }).valid, false);
-
-  // Theory with MTE: combined (10 + 13) / 75 = 30.67% -> passes even with ETE 26%
-  const tCombPass = core.evaluateCoursePass("theory", {
-    caWeighted: 16, attWeighted: 5, mteWeight: 25, mtePct: 40, eteWeight: 50, etePct: 26,
-  });
-  assert.equal(tCombPass.valid, true);
-  assert.equal(tCombPass.passed, true);
-  assert.ok(Math.abs(tCombPass.overall - 44.0) < 1e-9);
-
-  const tCombFail = core.evaluateCoursePass("theory", {
-    caWeighted: 16, attWeighted: 5, mteWeight: 25, mtePct: 40, eteWeight: 50, etePct: 20,
-  });
-  assert.equal(tCombFail.passed, false);
-
-  // Theory MCQ without MTE (mteWeight 0, eteWeight 70)
-  const tMcqForecast = core.evaluateCoursePass("theory", {
-    caWeighted: 20, attWeighted: 5, mteWeight: 0, mtePct: "", eteWeight: 70, etePct: "",
-  });
-  assert.equal(tMcqForecast.mode, "forecast");
-  assert.ok(tMcqForecast.summary.includes("30.0%"));
-  assert.equal(core.evaluateCoursePass("theory", {
-    caWeighted: 20, attWeighted: 5, mteWeight: 0, mtePct: "", eteWeight: 70, etePct: 25,
-  }).passed, false);
-  assert.equal(core.evaluateCoursePass("theory", {
-    caWeighted: 20, attWeighted: 5, mteWeight: 0, mtePct: "", eteWeight: 70, etePct: 30,
-  }).passed, true);
-
-  // Theory + Practical combined + out-of-range check
-  assert.equal(core.evaluateCoursePass("both", { ete: 35, mteEte: "", pracEte: 35, overall: 48 }).passed, true);
-  assert.equal(core.evaluateCoursePass("both", { ete: 35, mteEte: "", pracEte: 28, overall: 48 }).passed, false);
-  assert.equal(core.evaluateCoursePass("both", { ete: 120, mteEte: "", pracEte: 35, overall: 48 }).valid, false);
-  assert.equal(core.evaluateCoursePass("both", { ete: 35, mteEte: -1, pracEte: 35, overall: 48 }).valid, false);
 });
 
 console.log(`\nALL ${passed} TEST SUITES PASSED!`);

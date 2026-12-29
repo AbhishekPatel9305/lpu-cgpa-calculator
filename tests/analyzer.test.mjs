@@ -174,19 +174,6 @@ test("Invalid inputs detected cleanly", () => {
   assert.ok(res.errors.length >= 2);
 });
 
-test("What-If Simulator is non-destructive and reports exact delta", () => {
-  const orig = JSON.stringify(ECE249);
-  const sim = analyzer.simulateSubject(ECE249, {
-    oete: { obtMarks: "20" }, // 20/30 * 15 = 10 (was 4 -> +6)
-    tete: { obtMarks: "28" }, // 28/40 * 35 = 24.5 (was 6 -> +18.5)
-  });
-  assert.equal(JSON.stringify(ECE249), orig); // untouched!
-  assert.equal(sim.baseline.totals.effectiveWeight, 27);
-  assert.ok(Math.abs(sim.simulated.totals.effectiveWeight - 51.5) < 1e-6);
-  assert.ok(Math.abs(sim.delta - 24.5) < 1e-6);
-  assert.equal(sim.simulated.status, "pass");
-});
-
 test("Reappear (ECE249 & ECE279) and Improvement calculators", () => {
   // ECE249 E-grade reappear: retained Att(5)+CA(9)=14, exam pool ObjMTE(20)+ObjETE(15)+TheoryETE(35)=70
   // Needs max(30% of 70 = 21, 40 - 14 = 26) = 26 / 70 = 37.14%

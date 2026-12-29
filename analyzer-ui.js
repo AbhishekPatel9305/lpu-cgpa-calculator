@@ -55,7 +55,6 @@
 
   const state = loadState();
   let activeTab = "regular";
-  let simOverrides = {}; // Non-destructive per-subject simulator overrides { [subId]: { [compId]: { obtMarks } } }
   let rpMode = "reappear"; // "reappear" | "improvement"
   let rpConfig = {}; // { [subId]: { customRetention, replacedIds, combinedPct, overrides } }
   let verifyQueue = []; // Parsed subjects awaiting user verification
@@ -170,22 +169,22 @@
 
     container.innerHTML = `
       <div class="panel az-empty-panel">
-        <span class="section-kicker">Get Started &middot; ${esc(contextLabel)}</span>
-        <h2>Add a subject or import your LPU marks dashboard</h2>
-        <p class="checker-intro-note" style="max-width: 640px">
-          Every LPU subject uses its own combination of Attendance, CA, Objective, Theory, and
-          Practical components. Import your PDF/screenshot for automatic pattern detection, or
-          start from a blank structure below (no pre-filled marks).
+        <span class="section-kicker">${esc(contextLabel)}</span>
+        <h2>Analyze any LPU subject in 2 steps</h2>
+        <p class="checker-intro-note" style="max-width: 600px">
+          <strong>1.</strong> Import your LPU Marks PDF/screenshot or pick your subject&rsquo;s
+          exam pattern below. <strong>2.</strong> Instantly see your exact weighted score, pass
+          status, and minimum marks required.
         </p>
         <div class="controls-group" style="margin: 10px 0 14px">
           <button type="button" class="btn btn-primary btn-sm" data-az-go="import">
             <i class="fas fa-file-arrow-up"></i> Import PDF / Screenshot / Text
           </button>
           <button type="button" class="btn btn-sm" data-az-new-blank="1">
-            <i class="fas fa-plus"></i> Start Blank Subject
+            <i class="fas fa-plus"></i> Blank Subject
           </button>
         </div>
-        <span class="section-kicker" style="margin-top: 4px">Or choose a blank assessment structure</span>
+        <span class="section-kicker" style="margin-top: 4px">Quick start with a blank structure</span>
         <div class="az-tpl-grid">${tplBtns}</div>
       </div>`;
 
@@ -272,9 +271,6 @@
             </label>
           </div>
           <div class="az-head-actions">
-            <button type="button" class="btn btn-xs btn-ghost" id="az-dup-sub-btn" title="Duplicate subject">
-              <i class="fas fa-clone"></i> Duplicate
-            </button>
             <button type="button" class="btn btn-xs btn-danger" id="az-del-sub-btn" title="Delete subject">
               <i class="fas fa-trash"></i> Delete
             </button>
@@ -352,20 +348,6 @@
     document.getElementById("az-sub-name")?.addEventListener("input", (e) => {
       sub.name = e.target.value;
       saveState();
-    });
-
-    document.getElementById("az-dup-sub-btn")?.addEventListener("click", () => {
-      const copy = {
-        id: A.makeId("sub"),
-        code: sub.code ? `${sub.code}_COPY` : "",
-        name: sub.name,
-        components: sub.components.map((c) => ({ ...c, id: A.makeId("c") })),
-      };
-      state.subjects.push(copy);
-      state.activeId = copy.id;
-      saveState();
-      renderSubjectBar();
-      renderRegularTab();
     });
 
     document.getElementById("az-del-sub-btn")?.addEventListener("click", () => {
@@ -595,146 +577,7 @@
     }
   }
 
-  // ==================== TAB 2: WHAT-IF SIMULATOR ====================
-  function renderSimulatorTab() {
-    const root = document.getElementById("az-simulator-root");
-    if (!root) return;
-    const sub = getActiveSubject();
-    if (!sub) {
-      renderEmptyState(root, "What-If Simulator");
-      return;
-    }
-    if (!simOverrides[sub.id]) simOverrides[sub.id] = {};
-    const ov = simOverrides[sub.id];
-
-    const controlsHtml = sub.components
-      .map((c) => {
-        const meta = A.getTypeMeta(c.type);
-        const maxM = Number(c.maxMarks) || meta.defaultMaxMarks;
-        const val = ov[c.id]?.obtMarks !== undefined ? ov[c.id].obtMarks : c.obtMarks;
-        const numVal = val === "" ? 0 : Math.min(maxM, Math.max(0, Number(val) || 0));
-        return `<div class="az-sim-row" data-sim-id="${esc(c.id)}">
-          <div class="az-sim-label">
-            <strong>${esc(c.label || meta.label)}</strong>
-            <span class="mono">Max ${fmt(maxM)} raw &middot; Wt ${c.maxWeight ? fmt(c.maxWeight) : "--"}</span>
-          </div>
-          <div class="az-sim-ctrl">
-            <input type="range" name="az-sim-range-${esc(c.id)}" min="0" max="${maxM}" step="1" value="${numVal}" class="az-sim-range" aria-label="Simulate ${esc(c.label)}" />
-            <input type="number" name="az-sim-num-${esc(c.id)}" min="0" max="${maxM}" step="any" value="${esc(val)}" placeholder="Obt" class="az-sim-num" aria-label="Simulated raw marks" />
-          </div>
-        </div>`;
-      })
-      .join("");
-
-    root.innerHTML = `
-      <div class="az-results-grid">
-        <div class="panel">
-          <div class="panel-head-row">
-            <div>
-              <span class="section-kicker">Non-Destructive Sandbox</span>
-              <h2><i class="fas fa-sliders"></i> What-If Marks Simulator</h2>
-            </div>
-            <button type="button" class="btn btn-xs btn-ghost" id="az-sim-reset-btn">
-              <i class="fas fa-rotate-left"></i> Reset
-            </button>
-          </div>
-          <p class="checker-intro-note">
-            Experiment with hypothetical raw marks for <strong>${esc(sub.code || "this subject")}</strong>.
-            Your saved regular marks are <strong>never modified</strong>.
-          </p>
-          <div class="az-sim-list">${controlsHtml}</div>
-        </div>
-
-        <div class="panel">
-          <span class="section-kicker">Live Comparison</span>
-          <h2>Baseline vs Simulated</h2>
-          <div id="az-sim-compare"></div>
-          <div id="az-sim-checks" class="check-list" style="margin-top: 10px"></div>
-          <div id="az-sim-target" style="margin-top: 10px"></div>
-        </div>
-      </div>`;
-
-    document.getElementById("az-sim-reset-btn")?.addEventListener("click", () => {
-      simOverrides[sub.id] = {};
-      renderSimulatorTab();
-    });
-
-    root.querySelectorAll(".az-sim-row").forEach((row) => {
-      const cid = row.dataset.simId;
-      const range = row.querySelector(".az-sim-range");
-      const num = row.querySelector(".az-sim-num");
-      range?.addEventListener("input", () => {
-        num.value = range.value;
-        ov[cid] = { obtMarks: range.value };
-        updateSimOutputs(sub);
-      });
-      num?.addEventListener("input", () => {
-        if (num.value.trim() === "") {
-          delete ov[cid];
-        } else {
-          ov[cid] = { obtMarks: num.value };
-          range.value = String(Math.min(Number(range.max), Math.max(0, Number(num.value) || 0)));
-        }
-        updateSimOutputs(sub);
-      });
-    });
-
-    updateSimOutputs(sub);
-  }
-
-  function updateSimOutputs(sub) {
-    const { baseline, simulated, delta } = A.simulateSubject(sub, simOverrides[sub.id] || {});
-    const cmp = document.getElementById("az-sim-compare");
-    const chk = document.getElementById("az-sim-checks");
-    const tgt = document.getElementById("az-sim-target");
-
-    if (cmp) {
-      const dSign = delta > 0.005 ? "+" : "";
-      const dCls = delta > 0.005 ? "ok" : delta < -0.005 ? "bad" : "";
-      cmp.innerHTML = `
-        <div class="az-compare-grid">
-          <div class="az-compare-box">
-            <small>Saved Baseline</small>
-            <strong class="mono">${fmt(baseline.totals.effectiveWeight)} / ${fmt(baseline.totals.maxWeight)}</strong>
-            <span>${esc(baseline.statusLabel)}</span>
-          </div>
-          <div class="az-compare-box ${simulated.status === "pass" ? "ok" : simulated.status === "fail" ? "bad" : ""}">
-            <small>Simulated Score</small>
-            <strong class="mono">${fmt(simulated.totals.effectiveWeight)} / ${fmt(simulated.totals.maxWeight)}</strong>
-            <span>${esc(simulated.statusLabel)}${simulated.gradeEstimate ? ` &middot; Est. ${simulated.gradeEstimate.grade}` : ""}</span>
-          </div>
-          <div class="az-compare-box ${dCls}">
-            <small>Difference</small>
-            <strong class="mono">${dSign}${fmt(delta)}</strong>
-            <span>${simulated.totals.overallPct !== null ? `${simulated.totals.overallPct.toFixed(1)}% overall` : "--"}</span>
-          </div>
-        </div>
-        <p class="hint-sm" style="margin-top:8px">Simulated components compute proportional weightage from raw marks (actual LPU rounding may be up to +1 per component).</p>`;
-    }
-
-    if (chk) {
-      chk.innerHTML = simulated.checks
-        .map((c) => {
-          const cls = c.pass === true ? "pass" : c.pass === false ? "fail" : "pend";
-          const icon = c.pass === true ? "check-circle" : c.pass === false ? "times-circle" : "clock";
-          return `<div class="check-row ${cls}"><i class="fas fa-${icon}"></i><span><strong>${esc(c.label)}:</strong> ${esc(c.detail)}</span></div>`;
-        })
-        .join("");
-    }
-
-    if (tgt) {
-      const tr = A.computeTargetRequirement(simulated, state.targetScore);
-      if (tr.valid) {
-        tgt.innerHTML = `<div class="tool-output ${tr.alreadyMet ? "ok" : tr.achievable ? "" : "bad"}">
-          <strong>Target ${fmt(state.targetScore)}:</strong> ${esc(tr.summary)}
-        </div>`;
-      } else {
-        tgt.innerHTML = "";
-      }
-    }
-  }
-
-  // ==================== TAB 3: REAPPEAR & IMPROVEMENT ====================
+  // ==================== TAB 2: REAPPEAR & IMPROVEMENT ====================
   function renderReappearTab() {
     const root = document.getElementById("az-reappear-root");
     if (!root) return;
@@ -1213,7 +1056,6 @@
 
   function renderActiveTab() {
     if (activeTab === "regular") renderRegularTab();
-    else if (activeTab === "simulator") renderSimulatorTab();
     else if (activeTab === "reappear") renderReappearTab();
   }
 

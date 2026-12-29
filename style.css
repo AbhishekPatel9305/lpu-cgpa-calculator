@@ -1038,13 +1038,6 @@ tbody td:nth-child(3) { font-family: "JetBrains Mono", monospace; font-weight: 7
 .az-tpl-card strong { font-size: 0.79rem; }
 .az-tpl-card span { font-size: 0.69rem; color: var(--ink-muted); line-height: 1.38; }
 
-/* Simulator */
-.az-sim-list { display: grid; gap: 10px; margin-top: 6px; }
-.az-sim-row { padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); display: grid; gap: 6px; }
-.az-sim-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.78rem; }
-.az-sim-label span { font-size: 0.69rem; color: var(--ink-muted); }
-.az-sim-ctrl { display: grid; grid-template-columns: 1fr 82px; gap: 10px; align-items: center; }
-
 .az-compare-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .az-compare-box { padding: 10px 11px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); display: grid; gap: 2px; }
 .az-compare-box small { font-size: 0.63rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: var(--ink-muted); }
