@@ -65,20 +65,6 @@
     return 0;
   }
 
-  function getProjectedPoints(marks, credits, basePoints) {
-    if (!Number.isFinite(marks)) return basePoints;
-    if (credits === 4) {
-      if (marks < 40) return 0;
-      if (marks >= 87) return 10;
-      if (marks >= 77) return 9;
-      if (marks >= 67) return 8;
-      if (marks >= 57) return 7;
-      if (marks >= 47) return 6;
-      return 5;
-    }
-    return basePoints;
-  }
-
   function getGradeLabel(points) {
     return POINTS_TO_GRADE[points] || "E";
   }
@@ -93,11 +79,11 @@
     if (!hasData) return { label: "No data yet", tier: "idle", insight: "Enter course credits and marks or grades to generate your academic summary." };
     if (cgpa >= 9.0) {
       if (hasZeroGrade) {
-        return { label: "First Division", tier: "good", insight: "CGPA is 9.0+, but official First with Distinction requires passing all courses on the 1st attempt." };
+        return { label: "First Division", tier: "good", insight: "CGPA is 9.0+, but First with Distinction requires passing all courses on the 1st attempt." };
       }
-      return { label: "First w/ Distinction", tier: "great", insight: "Meets official LPU First with Distinction (≥ 9.0 CGPA, 1st attempt pass in all courses)." };
+      return { label: "First w/ Distinction", tier: "great", insight: "Meets LPU's cited First with Distinction note (≥ 9.0 CGPA, 1st attempt pass in all courses)." };
     }
-    if (cgpa >= 7.0) return { label: "First Division", tier: "good", insight: `Official First Division (7.0–8.99). Within +${(9.0 - cgpa).toFixed(2)} CGPA of Distinction (9.00, 1st attempt).` };
+    if (cgpa >= 7.0) return { label: "First Division", tier: "good", insight: `First Division (7.0–8.99). Within +${(9.0 - cgpa).toFixed(2)} CGPA of Distinction (9.00, 1st attempt).` };
     if (cgpa >= 5.0) return { label: "Pass (Regular)", tier: "mid", insight: `Meets Regular degree minimum (≥ 5.0). Within +${(7.0 - cgpa).toFixed(2)} CGPA of First Division (7.00).` };
     if (cgpa >= 4.0) return { label: "Distance Min (4.0+)", tier: "mid", insight: `Meets Distance minimum (≥ 4.0), but Regular programmes require ≥ 5.0 CGPA (+${(5.0 - cgpa).toFixed(2)}).` };
     return { label: "Below Minimum", tier: "low", insight: "Below minimum CGPA requirement (5.0 Regular / 4.0 Distance). Clear E/F/G/M courses first." };
@@ -105,33 +91,32 @@
 
   function computeTermMetrics(term) {
     if (!term || typeof term !== "object") {
-      return { valid: false, invalid: false, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+      return { valid: false, invalid: false, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
     }
 
     if (term.mode === "quick") {
       const rawT = term.tgpa === undefined || term.tgpa === null ? "" : String(term.tgpa).trim();
       const rawC = term.credits === undefined || term.credits === null ? "" : String(term.credits).trim();
       if (rawT === "" && rawC === "") {
-        return { valid: false, invalid: false, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+        return { valid: false, invalid: false, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
       }
       const tgpa = rawT === "" ? null : Number(rawT);
       const credits = rawC === "" ? null : Number(rawC);
       const invalidT = rawT !== "" && (!Number.isFinite(tgpa) || tgpa < 0 || tgpa > 10);
       const invalidC = rawC !== "" && (!Number.isFinite(credits) || credits < 1 || credits > 60);
       if (invalidT || invalidC) {
-        return { valid: false, invalid: true, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+        return { valid: false, invalid: true, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
       }
       if (tgpa === null || credits === null) {
-        return { valid: false, invalid: false, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+        return { valid: false, invalid: false, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
       }
       const pts = tgpa * credits;
-      return { valid: true, invalid: false, credits, points: pts, projectedPoints: pts, tgpa, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+      return { valid: true, invalid: false, credits, points: pts, tgpa, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
     }
 
     const subjects = Array.isArray(term.subjects) ? term.subjects : [];
     let credits = 0;
     let points = 0;
-    let projectedPoints = 0;
     let invalid = false;
     let failCount = 0;
     let backlogCount = 0;
@@ -153,7 +138,6 @@
       }
 
       let pts = null;
-      let projPts = null;
       let letter = null;
       let isZero = false;
 
@@ -166,13 +150,11 @@
             continue;
           }
           pts = getPointsFromMarks(mVal);
-          projPts = getProjectedPoints(mVal, cVal, pts);
           letter = getGradeLabel(pts);
           isZero = mVal < 40;
         }
       } else if (parsedGrade && !parsedGrade.excluded) {
         pts = parsedGrade.points;
-        projPts = parsedGrade.points;
         letter = parsedGrade.letter;
         isZero = parsedGrade.isZero;
       }
@@ -180,7 +162,6 @@
       if (cVal !== null && pts !== null) {
         credits += cVal;
         points += pts * cVal;
-        projectedPoints += projPts * cVal;
         if (isZero) {
           if (letter === "F" || letter === "G" || letter === "M") backlogCount += 1;
           else failCount += 1;
@@ -205,7 +186,6 @@
       invalid,
       credits: invalid ? 0 : credits,
       points: invalid ? 0 : points,
-      projectedPoints: invalid ? 0 : projectedPoints,
       tgpa: valid ? points / credits : null,
       failCount: invalid ? 0 : failCount,
       backlogCount: invalid ? 0 : backlogCount,
@@ -224,7 +204,6 @@
 
     let totalCredits = 0;
     let totalPoints = 0;
-    let totalProjectedPoints = 0;
     let totalFails = 0;
     let totalBacklogs = 0;
     let topOpportunity = null;
@@ -234,7 +213,6 @@
       if (!r.valid) continue;
       totalCredits += r.credits;
       totalPoints += r.points;
-      totalProjectedPoints += r.projectedPoints;
       totalFails += r.failCount;
       totalBacklogs += r.backlogCount;
       if (r.topSubject && r.topSubject.lost > 0 && (!topOpportunity || r.topSubject.lost > topOpportunity.lost)) {
@@ -247,7 +225,6 @@
 
     const hasData = totalCredits > 0;
     const cgpa = hasData ? totalPoints / totalCredits : 0;
-    const projectedCgpa = hasData ? totalProjectedPoints / totalCredits : 0;
     const lastValid = [...termResults].reverse().find((r) => r.valid);
     const tgpa = lastValid ? lastValid.tgpa : null;
     const percentage = hasData ? cgpaToPercentage(cgpa) : 0;
@@ -266,11 +243,9 @@
       hasData,
       totalCredits,
       totalPoints,
-      totalProjectedPoints,
       totalFails,
       totalBacklogs,
       cgpa,
-      projectedCgpa,
       tgpa,
       percentage,
       standing,
@@ -302,15 +277,28 @@
     else if (currentPct >= 80) bonusMarks = 3;
     else if (currentPct >= 75) bonusMarks = 2;
 
+    const reqLabel = Number.isInteger(req) ? String(req) : req.toFixed(1);
+    const belowLpuCondonation = currentPct < 65;
     let zone = "eligible";
-    let zoneLabel = "Eligible (≥75%)";
-    if (currentPct < 65) {
-      zone = "detained";
-      zoneLabel = "Detained / Backlog Risk (<65%)";
-    } else if (currentPct < req) {
-      zone = "condonation";
-      zoneLabel = "Medical / DL Condonation Zone (65–74.9%)";
+    let zoneLabel = `Eligible (≥${reqLabel}%)`;
+    if (!isSafe) {
+      if (req === 75 && currentPct < 65) {
+        zone = "detained";
+        zoneLabel = "Detained Risk (<65%)";
+      } else if (req === 75) {
+        zone = "condonation";
+        zoneLabel = "Below 75% (65–74.9% Condonation Zone)";
+      } else {
+        zone = "below-required";
+        zoneLabel = `Below Required (${currentPct.toFixed(1)}% < ${reqLabel}%)`;
+      }
     }
+
+    const condonationNote = belowLpuCondonation
+      ? "Note: LPU's standard policy requires 75% attendance (65% minimum with approved Medical/DL condonation)."
+      : currentPct < 75
+        ? "Note: Under LPU's standard 75% rule, 65–74.9% falls in the Medical/DL condonation zone."
+        : "";
 
     return {
       valid: true,
@@ -325,6 +313,8 @@
       bonusMarks,
       zone,
       zoneLabel,
+      belowLpuCondonation,
+      condonationNote,
     };
   }
 
@@ -429,29 +419,49 @@
 
       // Extract course code (e.g. CSE306, MTH 166, INT217)
       let name = "";
+      let codeTokenIdx = -1;
       const codeMatch = line.match(/\b([A-Za-z]{2,4}\s*-?\d{3}[A-Za-z]?)\b/);
       if (codeMatch) {
         name = codeMatch[1].replace(/\s+/g, "").toUpperCase();
+        const codeCompact = name;
+        codeTokenIdx = tokens.findIndex((tok) => tok.replace(/[\s-]+/g, "").toUpperCase().includes(codeCompact));
+        if (codeTokenIdx === -1) {
+          // Handle split course code across two tokens like "MTH" "166"
+          codeTokenIdx = tokens.findIndex((tok, idx) =>
+            idx + 1 < tokens.length && `${tok}${tokens[idx + 1]}`.replace(/[\s-]+/g, "").toUpperCase() === codeCompact
+          );
+          if (codeTokenIdx !== -1) codeTokenIdx += 1;
+        }
       } else {
+        // Drop leading serial number token when there is no course code (e.g. "1  Physics  4  A")
+        if (tokens.length >= 3 && /^\d{1,3}[.)]?$/.test(tokens[0])) {
+          tokens = tokens.slice(1);
+        }
         name = tokens[0].replace(/[^A-Za-z0-9 &.+:-]/g, "").trim().slice(0, 24);
       }
 
-      // Find grade letter token (prefer scanning from the end)
+      // Start scanning values after the course code (or after the leading name token)
+      const valueStartIdx = codeTokenIdx >= 0 ? codeTokenIdx + 1 : 1;
+      const valueTokens = tokens.slice(valueStartIdx);
+
+      // Find grade letter token (prefer scanning from the end of valueTokens)
       let gradeToken = null;
-      for (let i = tokens.length - 1; i >= 0; i--) {
-        const up = tokens[i].toUpperCase().replace(/[()]/g, "");
+      let gradeIdx = -1;
+      for (let i = valueTokens.length - 1; i >= 0; i--) {
+        const up = valueTokens[i].toUpperCase().replace(/[()]/g, "");
         if (validGrades.has(up)) {
           gradeToken = up;
+          gradeIdx = i;
           break;
         }
       }
 
-      // Find numeric tokens (skip pure course-code numbers)
-      const nums = [];
-      for (const tok of tokens) {
-        const cleaned = tok.replace(/cr(?:edits?)?/i, "").trim();
+      // Extract numeric tokens from valueTokens only (ignores leading serial numbers & course codes)
+      const numEntries = [];
+      for (let i = 0; i < valueTokens.length; i++) {
+        const cleaned = valueTokens[i].replace(/cr(?:edits?)?/i, "").trim();
         if (/^\d+(?:\.\d+)?$/.test(cleaned)) {
-          nums.push(Number(cleaned));
+          numEntries.push({ idx: i, val: Number(cleaned) });
         }
       }
 
@@ -460,13 +470,15 @@
       let marks = null;
 
       if (gradeToken) {
-        // Pick first valid credit (prefer values <= 10)
-        const cr = nums.find((n) => n >= 0.5 && n <= 10);
-        if (cr !== undefined) credits = cr;
-      } else if (nums.length >= 2) {
-        // Expect credits (0.5..10) + marks (0..100)
-        const first = nums[0];
-        const second = nums[1];
+        // Prefer the last valid credit number appearing before the grade token
+        const beforeGrade = numEntries.filter((e) => e.idx < gradeIdx && e.val >= 0.5 && e.val <= 10);
+        const fallback = numEntries.filter((e) => e.val >= 0.5 && e.val <= 10);
+        if (beforeGrade.length) credits = beforeGrade[beforeGrade.length - 1].val;
+        else if (fallback.length) credits = fallback[0].val;
+      } else if (numEntries.length >= 2) {
+        // Use the last two numeric columns so any stray leading numbers are ignored
+        const first = numEntries[numEntries.length - 2].val;
+        const second = numEntries[numEntries.length - 1].val;
         if (first >= 0.5 && first <= 10 && second >= 0 && second <= 100) {
           credits = first;
           marks = second;
@@ -491,7 +503,7 @@
     const lines = [];
     const rule = "────────────────────────────────────────────";
     lines.push("LPU CGPA CALCULATOR  ·  ACADEMIC SUMMARY");
-    lines.push(dateLabel ? `Report Date: ${dateLabel}` : "Official 10-Point Scale (CGPA × 10)");
+    lines.push(dateLabel ? `Report Date: ${dateLabel}` : "10-Point Scale (CGPA × 10)");
     lines.push(rule);
     lines.push("");
 
@@ -569,18 +581,229 @@
 
     lines.push(rule);
     lines.push(`Overall CGPA       : ${overall.hasData ? overall.cgpa.toFixed(2) : "--"} / 10.00`);
-    lines.push(`Official % (×10)   : ${overall.hasData ? overall.percentage.toFixed(1) + "%" : "--"}`);
+    lines.push(`Percentage (×10)   : ${overall.hasData ? overall.percentage.toFixed(1) + "%" : "--"}`);
     lines.push(`Total Credits      : ${overall.hasData ? overall.totalCredits : 0}`);
     lines.push(`Academic Standing  : ${overall.standing.label}`);
     if (overall.totalBacklogs > 0) lines.push(`Backlogs (F)       : ${overall.totalBacklogs}`);
     if (overall.totalFails > 0) lines.push(`Reappear / Inc     : ${overall.totalFails}`);
-    if (overall.hasData && Math.abs(overall.projectedCgpa - overall.cgpa) > 0.009) {
-      lines.push(`Projected (4-Cr)   : ${overall.projectedCgpa.toFixed(2)}`);
-    }
     lines.push(rule);
     lines.push("LPU CGPA Calculator  ·  lpu-cgpa-calculator-nu.vercel.app");
     lines.push("Unofficial estimate · LPU All Updates");
     return lines.join("\n");
+  }
+
+  // Target CGPA Calculator — required TGPA across remaining credits
+  function computeTargetCgpa(currentPoints, currentCredits, targetCgpa, remainingCredits) {
+    const curPts = Number(currentPoints);
+    const curCr = Number(currentCredits);
+    const target = Number(targetCgpa);
+    const remCr = Number(remainingCredits);
+    if (
+      !Number.isFinite(curPts) || curPts < 0 ||
+      !Number.isFinite(curCr) || curCr < 0 ||
+      !Number.isFinite(target) || target < 0 || target > 10 ||
+      !Number.isFinite(remCr) || remCr <= 0
+    ) {
+      return { valid: false, message: "Enter a target CGPA (0–10) and remaining credits (> 0)." };
+    }
+    const totalCr = curCr + remCr;
+    const neededTotalPts = target * totalCr;
+    const requiredPts = neededTotalPts - curPts;
+    const requiredTgpa = requiredPts / remCr;
+    const maxPossibleCgpa = (curPts + 10 * remCr) / totalCr;
+    const minPossibleCgpa = curPts / totalCr;
+    const impossible = requiredTgpa > 10 + 1e-9;
+    const alreadyGuaranteed = requiredTgpa <= 0;
+    const currentCgpa = curCr > 0 ? curPts / curCr : null;
+
+    return {
+      valid: true,
+      currentCgpa,
+      targetCgpa: target,
+      remainingCredits: remCr,
+      totalCreditsAfter: totalCr,
+      requiredTgpa: Math.max(0, requiredTgpa),
+      rawRequiredTgpa: requiredTgpa,
+      maxPossibleCgpa,
+      minPossibleCgpa,
+      impossible,
+      alreadyGuaranteed,
+      estimateNote: "Assumes all remaining credits are graded on the 10-point scale.",
+    };
+  }
+
+  // Validate JSON backup payload (supports v1 envelope object or legacy lpu-cgpa-calculator-v3 array)
+  function validateBackupPayload(payload) {
+    const errors = [];
+    if (!payload || typeof payload !== "object") {
+      return { valid: false, errors: ["Backup file must be a JSON object or terms array."], normalized: null };
+    }
+
+    const rawTerms = Array.isArray(payload) ? payload : payload.terms;
+    if (!Array.isArray(rawTerms) || rawTerms.length === 0) {
+      return { valid: false, errors: ["Backup must contain a non-empty 'terms' array."], normalized: null };
+    }
+    if (rawTerms.length > 30) {
+      errors.push("Too many terms in backup (max 30).");
+    }
+
+    const allowedGrades = new Set(["10", "9", "8", "7", "6", "5", "4", "0", "E", "F", "G", "M", "I", "R", "S", "U"]);
+    const normalizedTerms = [];
+
+    rawTerms.forEach((t, ti) => {
+      if (!t || typeof t !== "object") {
+        errors.push(`Term ${ti + 1}: must be an object.`);
+        return;
+      }
+      if (t.mode === "quick") {
+        const tgpaStr = t.tgpa === undefined || t.tgpa === null ? "" : String(t.tgpa).trim();
+        const crStr = t.credits === undefined || t.credits === null ? "" : String(t.credits).trim();
+        if (tgpaStr !== "") {
+          const tv = Number(tgpaStr);
+          if (!Number.isFinite(tv) || tv < 0 || tv > 10) errors.push(`Term ${ti + 1}: TGPA must be between 0 and 10.`);
+        }
+        if (crStr !== "") {
+          const cv = Number(crStr);
+          if (!Number.isFinite(cv) || cv < 1 || cv > 60) errors.push(`Term ${ti + 1}: credits must be between 1 and 60.`);
+        }
+        normalizedTerms.push({ mode: "quick", tgpa: tgpaStr, credits: crStr });
+        return;
+      }
+
+      if (!Array.isArray(t.subjects)) {
+        errors.push(`Term ${ti + 1}: missing 'subjects' array.`);
+        return;
+      }
+      const subs = [];
+      t.subjects.forEach((s, si) => {
+        if (!s || typeof s !== "object") {
+          errors.push(`Term ${ti + 1} row ${si + 1}: invalid subject entry.`);
+          return;
+        }
+        const type = s.type === "grade" ? "grade" : "marks";
+        const crStr = s.credits === undefined || s.credits === null ? "" : String(s.credits).trim();
+        const mStr = s.marks === undefined || s.marks === null ? "" : String(s.marks).trim();
+        const gRaw = String(s.grade ?? "10").trim().toUpperCase();
+        const gStr = gRaw === "0" ? "E" : gRaw;
+
+        if (crStr !== "") {
+          const cv = Number(crStr);
+          if (!Number.isFinite(cv) || cv < 0 || cv > 10) errors.push(`Term ${ti + 1} row ${si + 1}: credits out of range (0–10).`);
+        }
+        if (type === "marks" && mStr !== "") {
+          const mv = Number(mStr);
+          if (!Number.isFinite(mv) || mv < 0 || mv > 100) errors.push(`Term ${ti + 1} row ${si + 1}: marks out of range (0–100).`);
+        }
+        if (type === "grade" && !allowedGrades.has(gStr)) {
+          errors.push(`Term ${ti + 1} row ${si + 1}: unknown grade '${gStr}'.`);
+        }
+        subs.push({
+          name: String(s.name ?? "").trim().slice(0, 60),
+          credits: crStr,
+          type,
+          marks: mStr,
+          grade: allowedGrades.has(gStr) ? gStr : "10",
+        });
+      });
+      normalizedTerms.push({ mode: "detailed", subjects: subs });
+    });
+
+    if (errors.length) {
+      return { valid: false, errors, normalized: null };
+    }
+
+    let attendanceCourses = null;
+    if (!Array.isArray(payload) && Array.isArray(payload.attendanceCourses)) {
+      attendanceCourses = payload.attendanceCourses
+        .filter((c) => c && typeof c === "object" && String(c.name ?? "").trim())
+        .slice(0, 60)
+        .map((c) => {
+          const att = Math.max(0, Math.floor(Number(c.attended) || 0));
+          const tot = Math.max(att, Math.floor(Number(c.total) || 0));
+          return { name: String(c.name).trim().slice(0, 60), attended: att, total: tot };
+        });
+    }
+
+    let analyzerState = null;
+    if (!Array.isArray(payload) && payload.analyzerState && Array.isArray(payload.analyzerState.subjects)) {
+      analyzerState = {
+        subjects: payload.analyzerState.subjects.slice(0, 40),
+        activeId: typeof payload.analyzerState.activeId === "string" ? payload.analyzerState.activeId : null,
+        targetScore: Number.isFinite(Number(payload.analyzerState.targetScore)) ? Number(payload.analyzerState.targetScore) : 40,
+      };
+    }
+
+    return {
+      valid: true,
+      errors: [],
+      normalized: {
+        schemaVersion: 1,
+        terms: normalizedTerms,
+        attendanceCourses,
+        analyzerState,
+      },
+    };
+  }
+
+  // Estimate ETE marks (%) needed for a target letter grade on the standard 10-point scale
+  const GRADE_MIN_SCORE = { 10: 90, 9: 80, 8: 70, 7: 60, 6: 50, 5: 45, 4: 40 };
+  function computeEteForTargetGrade(targetGradePoints, caWeighted, attWeighted, mteWeight, mtePct, eteWeight) {
+    const pts = Number(targetGradePoints);
+    const ca = Number(caWeighted);
+    const att = Number(attWeighted);
+    const mteW = Number(mteWeight);
+    const mteP = mtePct === "" || mtePct === null || mtePct === undefined ? 0 : Number(mtePct);
+    const eteW = Number(eteWeight);
+
+    const targetScore = GRADE_MIN_SCORE[pts];
+    if (!targetScore) {
+      return { valid: false, message: "Select a valid target grade (D through O)." };
+    }
+    if (
+      !Number.isFinite(ca) || ca < 0 ||
+      !Number.isFinite(att) || att < 0 ||
+      !Number.isFinite(mteW) || mteW < 0 ||
+      !Number.isFinite(mteP) || mteP < 0 || mteP > 100 ||
+      !Number.isFinite(eteW) || eteW <= 0
+    ) {
+      return { valid: false, message: "Enter valid non-negative scores (MTE % must be 0–100, ETE weight > 0)." };
+    }
+    const totalW = ca + att + mteW + eteW;
+    if (totalW > 100.01) {
+      return { valid: false, message: `Total weightage (${totalW.toFixed(1)}) cannot exceed 100.` };
+    }
+
+    const mteWeighted = mteW * (mteP / 100);
+    const baseScore = ca + att + mteWeighted;
+    const neededForTarget = Math.max(0, targetScore - baseScore);
+
+    // Passing exam rule: ETE >= 30% OR (MTE + ETE) >= 30% of combined (mteW + eteW)
+    const minEte30 = eteW * 0.30;
+    const minComb30 = Math.max(0, (mteW + eteW) * 0.30 - mteWeighted);
+    const minPassExam = Math.min(minEte30, minComb30);
+
+    const requiredEteWeighted = Math.max(neededForTarget, minPassExam);
+    const requiredEtePct = (requiredEteWeighted / eteW) * 100;
+    const maxPossible = baseScore + eteW;
+    const achievable = requiredEteWeighted <= eteW + 1e-9;
+    const alreadyMet = baseScore >= targetScore && (mteW + eteW > 0 ? mteWeighted >= (mteW + eteW) * 0.30 : true);
+
+    return {
+      valid: true,
+      targetPoints: pts,
+      targetLetter: POINTS_TO_GRADE[pts],
+      targetScore,
+      mteWeighted,
+      baseScore,
+      minPassExam,
+      requiredEteWeighted,
+      requiredEtePct: Math.max(0, requiredEtePct),
+      maxPossible,
+      achievable,
+      alreadyMet,
+      boundBy: minPassExam > neededForTarget ? "exam-30" : "grade-total",
+      estimateNote: "Estimate based on standard grade boundaries; actual grades may vary due to relative grading.",
+    };
   }
 
   return {
@@ -588,7 +811,6 @@
     POINTS_TO_GRADE,
     parseGradeSelection,
     getPointsFromMarks,
-    getProjectedPoints,
     getGradeLabel,
     cgpaToPercentage,
     getStanding,
@@ -599,5 +821,8 @@
     computeReappearRequirement,
     parseUmsPaste,
     buildFormattedSummary,
+    computeTargetCgpa,
+    validateBackupPayload,
+    computeEteForTargetGrade,
   };
 });

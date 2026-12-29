@@ -3,54 +3,34 @@
  * Owns #view-checker inside the existing SPA without touching other routes.
  * Local storage key: lpu-analyzer-v1 (independent from CGPA calculator data).
  */
-(function () {
-  "use strict";
+import { escapeHtml as esc, fmt } from "./modules/dom.js";
+import { readJson, writeJson } from "./modules/storage.js";
+import { extractTextFromPdf, extractTextFromImage } from "./modules/import-parser.js";
 
-  const AZ_STORAGE_KEY = "lpu-analyzer-v1";
-  const PDFJS_CDN = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-  const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  const TESS_CDN = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+const AZ_STORAGE_KEY = "lpu-analyzer-v1";
+const A = window.LPUAnalyzer;
 
-  const A = window.LPUAnalyzer;
+function initAnalyzerUI() {
   if (!A) return;
 
-  function esc(str) {
-    return String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  function fmt(n, d = 1) {
-    if (n === null || n === undefined || !Number.isFinite(Number(n))) return "--";
-    const r = Math.round(Number(n) * Math.pow(10, d)) / Math.pow(10, d);
-    return Number.isInteger(r) ? String(r) : r.toFixed(d).replace(/\.0+$/, "");
-  }
-
   function loadState() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(AZ_STORAGE_KEY) || "null");
-      if (raw && Array.isArray(raw.subjects)) {
-        return {
-          subjects: raw.subjects,
-          activeId: raw.activeId || (raw.subjects[0] ? raw.subjects[0].id : null),
-          targetScore: Number.isFinite(Number(raw.targetScore)) ? Number(raw.targetScore) : 40,
-        };
-      }
-    } catch {}
+    const raw = readJson(AZ_STORAGE_KEY, null);
+    if (raw && Array.isArray(raw.subjects)) {
+      return {
+        subjects: raw.subjects,
+        activeId: raw.activeId || (raw.subjects[0] ? raw.subjects[0].id : null),
+        targetScore: Number.isFinite(Number(raw.targetScore)) ? Number(raw.targetScore) : 40,
+      };
+    }
     return { subjects: [], activeId: null, targetScore: 40 };
   }
 
   function saveState() {
-    try {
-      localStorage.setItem(AZ_STORAGE_KEY, JSON.stringify({
-        subjects: state.subjects,
-        activeId: state.activeId,
-        targetScore: state.targetScore,
-      }));
-    } catch {}
+    writeJson(AZ_STORAGE_KEY, {
+      subjects: state.subjects,
+      activeId: state.activeId,
+      targetScore: state.targetScore,
+    });
   }
 
   const state = loadState();
@@ -178,10 +158,10 @@
         </p>
         <div class="controls-group" style="margin: 10px 0 14px">
           <button type="button" class="btn btn-primary btn-sm" data-az-go="import">
-            <i class="fas fa-file-arrow-up"></i> Import PDF / Screenshot / Text
+            <svg class="ico ico-file-arrow-up" aria-hidden="true"><use href="#ico-file-arrow-up"></use></svg> Import PDF / Screenshot / Text
           </button>
           <button type="button" class="btn btn-sm" data-az-new-blank="1">
-            <i class="fas fa-plus"></i> Blank Subject
+            <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg> Blank Subject
           </button>
         </div>
         <span class="section-kicker" style="margin-top: 4px">Quick start with a blank structure</span>
@@ -234,23 +214,23 @@
           </td>
           <td data-label="Marks (Obt / Max)">
             <div class="az-pair">
-              <input type="number" name="az-obt-marks-${esc(c.id)}" step="any" min="0" class="az-in" data-field="obtMarks" value="${esc(c.obtMarks)}" placeholder="Obt" aria-label="Obtained marks" />
+              <input type="number" name="az-obt-marks-${esc(c.id)}" step="any" min="0" inputmode="decimal" class="az-in" data-field="obtMarks" value="${esc(c.obtMarks)}" placeholder="Obt" aria-label="Obtained marks" />
               <span class="az-slash">/</span>
-              <input type="number" name="az-max-marks-${esc(c.id)}" step="any" min="0.5" class="az-in" data-field="maxMarks" value="${esc(c.maxMarks)}" placeholder="Max" aria-label="Max marks" />
+              <input type="number" name="az-max-marks-${esc(c.id)}" step="any" min="0.5" inputmode="decimal" class="az-in" data-field="maxMarks" value="${esc(c.maxMarks)}" placeholder="Max" aria-label="Max marks" />
             </div>
           </td>
           <td data-label="Weightage (Obt / Max)">
             <div class="az-pair">
-              <input type="number" name="az-obt-wt-${esc(c.id)}" step="any" min="0" class="az-in" data-field="obtWeight" value="${esc(c.obtWeight)}" placeholder="Actual" aria-label="Obtained weightage" />
+              <input type="number" name="az-obt-wt-${esc(c.id)}" step="any" min="0" inputmode="decimal" class="az-in" data-field="obtWeight" value="${esc(c.obtWeight)}" placeholder="Actual" aria-label="Obtained weightage" />
               <span class="az-slash">/</span>
-              <input type="number" name="az-max-wt-${esc(c.id)}" step="any" min="0.5" class="az-in" data-field="maxWeight" value="${esc(c.maxWeight)}" placeholder="Max Wt" aria-label="Max weightage" />
+              <input type="number" name="az-max-wt-${esc(c.id)}" step="any" min="0.5" inputmode="decimal" class="az-in" data-field="maxWeight" value="${esc(c.maxWeight)}" placeholder="Max Wt" aria-label="Max weightage" />
             </div>
           </td>
           <td data-label="Contribution" class="az-contrib-cell"></td>
           <td data-label="Source" class="az-source-cell"></td>
           <td class="az-act-cell">
             <button type="button" class="btn-icon del az-del-comp" title="Remove component" aria-label="Remove component">
-              <i class="fas fa-trash"></i>
+              <svg class="ico ico-trash" aria-hidden="true"><use href="#ico-trash"></use></svg>
             </button>
           </td>
         </tr>`;
@@ -272,7 +252,7 @@
           </div>
           <div class="az-head-actions">
             <button type="button" class="btn btn-xs btn-danger" id="az-del-sub-btn" title="Delete subject">
-              <i class="fas fa-trash"></i> Delete
+              <svg class="ico ico-trash" aria-hidden="true"><use href="#ico-trash"></use></svg> Delete
             </button>
           </div>
         </div>
@@ -299,7 +279,7 @@
           <div class="az-add-group">
             <select id="az-new-comp-type" name="az-new-comp-type" aria-label="Select assessment component to add">${typeOptions}</select>
             <button type="button" class="btn btn-sm btn-primary" id="az-add-comp-btn">
-              <i class="fas fa-plus"></i> Add Component
+              <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg> Add Component
             </button>
           </div>
           <span class="hint-sm">Leave <strong>Weightage Obtained</strong> blank if unavailable &mdash; we estimate proportionally from raw marks and label it clearly.</span>
@@ -311,10 +291,10 @@
           <div class="panel-head-row" style="margin-bottom: 8px">
             <div>
               <span class="section-kicker">Final Result &amp; Breakdown</span>
-              <h2><i class="fas fa-award"></i> Subject Result Summary</h2>
+              <h2><svg class="ico ico-award" aria-hidden="true"><use href="#ico-award"></use></svg> Subject Result Summary</h2>
             </div>
             <button type="button" class="btn btn-xs" id="az-copy-result-btn" title="Copy formatted subject result">
-              <i class="fas fa-copy"></i> Copy Result
+              <svg class="ico ico-copy" aria-hidden="true"><use href="#ico-copy"></use></svg> Copy Result
             </button>
           </div>
           <div id="az-verdict-box" aria-live="polite"></div>
@@ -327,7 +307,7 @@
 
         <div class="panel">
           <span class="section-kicker">Plan Your Next Step</span>
-          <h2><i class="fas fa-bullseye"></i> Target Marks Planner</h2>
+          <h2><svg class="ico ico-bullseye" aria-hidden="true"><use href="#ico-bullseye"></use></svg> Target Marks Planner</h2>
           <p class="checker-intro-note">
             Choose a target overall score (out of total weightage) to calculate exact marks needed
             across remaining components.
@@ -340,7 +320,7 @@
           <div class="tool-form" style="margin-top: 8px; grid-template-columns: 1fr">
             <label>
               Custom Target Score (0&ndash;100)
-              <input type="number" id="az-target-input" name="az-target-input" min="0" max="100" step="any" value="${esc(state.targetScore)}" />
+              <input type="number" id="az-target-input" name="az-target-input" min="0" max="100" step="any" inputmode="decimal" value="${esc(state.targetScore)}" />
             </label>
           </div>
           <div id="az-target-output" class="tool-output" style="margin-top: 10px"></div>
@@ -454,7 +434,7 @@
       const btn = document.getElementById("az-copy-result-btn");
       if (btn) {
         const prev = btn.innerHTML;
-        btn.innerHTML = `<i class="fas fa-check"></i> Copied`;
+        btn.innerHTML = `<svg class="ico ico-check" aria-hidden="true"><use href="#ico-check"></use></svg> Copied`;
         setTimeout(() => { btn.innerHTML = prev; }, 1600);
       }
       if (typeof window.showLPUToast === "function") {
@@ -606,7 +586,7 @@
         <div class="az-verdict-card ${v.cls}">
           <div class="az-verdict-main">
             <div class="az-verdict-head">
-              <i class="fas fa-${v.icon}"></i>
+              <svg class="ico" aria-hidden="true"><use href="#ico-${v.icon}"></use></svg>
               <strong>${esc(v.headline)}</strong>
             </div>
             <p>${esc(v.reason)}</p>
@@ -662,7 +642,7 @@
         parts.push(`<div class="tool-output bad" style="margin-top:10px"><strong>Input Issues:</strong><br/>${res.errors.map(esc).join("<br/>")}</div>`);
       }
       if (res.warnings.length) {
-        parts.push(`<div class="az-warn-note">${res.warnings.map((w) => `<i class="fas fa-circle-info"></i> ${esc(w)}`).join("<br/>")}</div>`);
+        parts.push(`<div class="az-warn-note">${res.warnings.map((w) => `<svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg> ${esc(w)}`).join("<br/>")}</div>`);
       }
       errEl.innerHTML = parts.join("");
     }
@@ -677,7 +657,7 @@
           const pill = ch.pass === true ? "PASS" : ch.pass === false ? "FAIL" : "PENDING";
           return `<div class="check-row az-check-row ${cls}">
             <div class="az-check-body">
-              <i class="fas fa-${icon}"></i>
+              <svg class="ico" aria-hidden="true"><use href="#ico-${icon}"></use></svg>
               <span><strong>${esc(ch.label)}:</strong> ${esc(ch.detail)}</span>
             </div>
             <span class="az-check-pill ${cls}">${pill}</span>
@@ -693,7 +673,7 @@
         nextEl.innerHTML = `<div class="az-next-box bad">
           <span>Need to clear this subject? Check exactly how much you need in the reappear exam.</span>
           <button type="button" class="btn btn-xs btn-primary" id="az-go-reappear-btn">
-            Open Reappear Checker <i class="fas fa-arrow-right"></i>
+            Open Reappear Checker <svg class="ico ico-arrow-right" aria-hidden="true"><use href="#ico-arrow-right"></use></svg>
           </button>
         </div>`;
         document.getElementById("az-go-reappear-btn")?.addEventListener("click", () => switchTab("reappear"));
@@ -779,7 +759,7 @@
           <td class="mono">${r.effectiveWeight !== null ? `${fmt(r.effectiveWeight)} / ${fmt(r.maxWeight)}` : `-- / ${fmt(r.maxWeight)}`}</td>
           <td>${isReplaced ? `<span class="az-src-pill est">Replaced</span>` : `<span class="az-src-pill ok">Retained</span>`}</td>
           <td>
-            ${isReplaced ? `<input type="number" name="az-rp-hyp-${esc(r.id)}" step="any" min="0" max="${r.maxMarks || 100}" class="az-rp-hyp" value="${esc(ovVal)}" placeholder="Hyp. / ${fmt(r.maxMarks || 100)}" aria-label="Hypothetical raw marks" />` : `<span class="hint-sm">Carried forward</span>`}
+            ${isReplaced ? `<input type="number" name="az-rp-hyp-${esc(r.id)}" step="any" min="0" inputmode="decimal" max="${r.maxMarks || 100}" class="az-rp-hyp" value="${esc(ovVal)}" placeholder="Hyp. / ${fmt(r.maxMarks || 100)}" aria-label="Hypothetical raw marks" />` : `<span class="hint-sm">Carried forward</span>`}
           </td>
         </tr>`;
       })
@@ -790,7 +770,7 @@
         <div class="panel-head-row" style="flex-wrap: wrap; gap: 10px">
           <div>
             <span class="section-kicker">${esc(sub.code || "Subject")} &middot; ${esc(analysis.pattern.shortBadge)}</span>
-            <h2><i class="fas fa-rotate-right"></i> Reappear &amp; Improvement Analyzer</h2>
+            <h2><svg class="ico ico-rotate-right" aria-hidden="true"><use href="#ico-rotate-right"></use></svg> Reappear &amp; Improvement Analyzer</h2>
           </div>
           <div class="az-mode-switch" role="group" aria-label="Exam mode">
             <button type="button" class="az-mode-btn ${rpMode === "reappear" ? "active" : ""}" data-rp-mode="reappear">Reappear (E Grade)</button>
@@ -823,7 +803,7 @@
         <div class="tool-form" style="margin-top: 12px; grid-template-columns: minmax(220px, 320px) 1fr; align-items: end">
           <label>
             Or Apply Combined Score % to Replaced Exams
-            <input type="number" id="az-rp-comb-pct" min="0" max="100" step="any" value="${esc(cfg.combinedPct)}" placeholder="e.g. 50 (optional)" />
+            <input type="number" id="az-rp-comb-pct" min="0" max="100" step="any" inputmode="decimal" value="${esc(cfg.combinedPct)}" placeholder="e.g. 50 (optional)" />
           </label>
           <div id="az-rp-min-box" class="az-min-inline"></div>
         </div>
@@ -936,89 +916,23 @@
       </div>
       <div class="check-list" style="margin-top: 8px">
         <div class="check-row ${r.hypExamPass ? "pass" : "fail"}">
-          <i class="fas fa-${r.hypExamPass ? "check-circle" : "times-circle"}"></i>
+          <svg class="ico" aria-hidden="true"><use href="#ico-${r.hypExamPass ? "check-circle" : "times-circle"}"></use></svg>
           <span><strong>Replaced Exam Minimum (30%):</strong> ${fmt(r.hypExamWeight)} / ${fmt(r.examPoolMax)} (${r.hypExamPct.toFixed(1)}%) &mdash; needs &ge; ${fmt(r.minExam30)}.</span>
         </div>
         <div class="check-row ${r.hypOverallPass ? "pass" : "fail"}">
-          <i class="fas fa-${r.hypOverallPass ? "check-circle" : "times-circle"}"></i>
+          <svg class="ico" aria-hidden="true"><use href="#ico-${r.hypOverallPass ? "check-circle" : "times-circle"}"></use></svg>
           <span><strong>Overall Minimum (40%):</strong> ${fmt(r.hypTotal)} / ${fmt(r.totalMax)} (Retained ${fmt(r.retainedWeight)} + Hyp. Exam ${fmt(r.hypExamWeight)}).</span>
         </div>
       </div>`;
   }
 
   // ==================== TAB 4: IMPORT (PDF / IMAGE / TEXT) ====================
-  function loadExternalScript(src) {
-    return new Promise((resolve, reject) => {
-      const existing = document.querySelector(`script[src="${src}"]`);
-      if (existing) {
-        if (existing.dataset.loaded === "1") return resolve();
-        existing.addEventListener("load", () => resolve());
-        existing.addEventListener("error", () => reject(new Error("Failed to load parser library.")));
-        return;
-      }
-      const s = document.createElement("script");
-      s.src = src;
-      s.async = true;
-      s.addEventListener("load", () => {
-        s.dataset.loaded = "1";
-        resolve();
-      });
-      s.addEventListener("error", () => reject(new Error("Could not load external library (check internet connection).")));
-      document.head.appendChild(s);
-    });
-  }
-
   function setImportStatus(msg, kind = "info") {
     const el = document.getElementById("az-import-status");
     if (!el) return;
     el.className = `az-import-status ${kind}`;
     el.innerHTML = msg;
     el.classList.remove("hidden");
-  }
-
-  async function extractTextFromPdf(file) {
-    setImportStatus(`<i class="fas fa-spinner fa-spin"></i> Loading PDF reader (runs locally in your browser)...`);
-    await loadExternalScript(PDFJS_CDN);
-    const pdfjsLib = window.pdfjsLib;
-    if (!pdfjsLib) throw new Error("PDF reader unavailable.");
-    pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
-
-    const buf = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-    const chunks = [];
-    for (let p = 1; p <= pdf.numPages; p++) {
-      setImportStatus(`<i class="fas fa-spinner fa-spin"></i> Reading PDF page ${p} of ${pdf.numPages}...`);
-      const page = await pdf.getPage(p);
-      const tc = await page.getTextContent();
-      // Group text items by rounded Y coordinate so table rows remain on single lines
-      const lines = new Map();
-      for (const item of tc.items) {
-        if (!item.str || !item.str.trim()) continue;
-        const y = Math.round(item.transform[5] / 4) * 4;
-        if (!lines.has(y)) lines.set(y, []);
-        lines.get(y).push({ x: item.transform[4], text: item.str.trim() });
-      }
-      const sortedYs = [...lines.keys()].sort((a, b) => b - a);
-      for (const y of sortedYs) {
-        const rowItems = lines.get(y).sort((a, b) => a.x - b.x);
-        chunks.push(rowItems.map((i) => i.text).join(" "));
-      }
-    }
-    return chunks.join("\n");
-  }
-
-  async function extractTextFromImage(file) {
-    setImportStatus(`<i class="fas fa-spinner fa-spin"></i> Loading OCR engine (first run takes a few seconds)...`);
-    await loadExternalScript(TESS_CDN);
-    if (!window.Tesseract) throw new Error("OCR engine unavailable.");
-    const res = await window.Tesseract.recognize(file, "eng", {
-      logger: (m) => {
-        if (m.status === "recognizing text") {
-          setImportStatus(`<i class="fas fa-spinner fa-spin"></i> Scanning screenshot... ${Math.round((m.progress || 0) * 100)}%`);
-        }
-      },
-    });
-    return res?.data?.text || "";
   }
 
   function renderVerificationTable() {
@@ -1041,18 +955,18 @@
             const missW = c.obtWeight === "" || c.maxWeight === "";
             return `<tr class="${c.uncertain ? "az-row-warn" : ""}">
               <td>${esc(c.label)}</td>
-              <td>
+              <td data-label="Marks (Obt/Max)">
                 <div class="az-pair">
-                  <input type="text" name="az-v-om-${sIdx}-${cIdx}" class="az-v-in ${missM ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="obtMarks" value="${esc(c.obtMarks)}" placeholder="?" aria-label="Verified obtained marks" />
+                  <input type="text" inputmode="decimal" name="az-v-om-${sIdx}-${cIdx}" class="az-v-in ${missM ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="obtMarks" value="${esc(c.obtMarks)}" placeholder="?" aria-label="Verified obtained marks" />
                   <span class="az-slash">/</span>
-                  <input type="text" name="az-v-mm-${sIdx}-${cIdx}" class="az-v-in ${missM ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="maxMarks" value="${esc(c.maxMarks)}" placeholder="?" aria-label="Verified max marks" />
+                  <input type="text" inputmode="decimal" name="az-v-mm-${sIdx}-${cIdx}" class="az-v-in ${missM ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="maxMarks" value="${esc(c.maxMarks)}" placeholder="?" aria-label="Verified max marks" />
                 </div>
               </td>
-              <td>
+              <td data-label="Weight (Obt/Max)">
                 <div class="az-pair">
-                  <input type="text" name="az-v-ow-${sIdx}-${cIdx}" class="az-v-in ${missW ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="obtWeight" value="${esc(c.obtWeight)}" placeholder="?" aria-label="Verified obtained weightage" />
+                  <input type="text" inputmode="decimal" name="az-v-ow-${sIdx}-${cIdx}" class="az-v-in ${missW ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="obtWeight" value="${esc(c.obtWeight)}" placeholder="?" aria-label="Verified obtained weightage" />
                   <span class="az-slash">/</span>
-                  <input type="text" name="az-v-mw-${sIdx}-${cIdx}" class="az-v-in ${missW ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="maxWeight" value="${esc(c.maxWeight)}" placeholder="?" aria-label="Verified max weightage" />
+                  <input type="text" inputmode="decimal" name="az-v-mw-${sIdx}-${cIdx}" class="az-v-in ${missW ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="maxWeight" value="${esc(c.maxWeight)}" placeholder="?" aria-label="Verified max weightage" />
                 </div>
               </td>
             </tr>`;
@@ -1089,7 +1003,7 @@
         <div class="controls-group">
           <button type="button" class="btn btn-sm btn-ghost" id="az-v-discard-btn">Discard</button>
           <button type="button" class="btn btn-sm btn-primary" id="az-v-confirm-btn">
-            <i class="fas fa-check"></i> Import Selected
+            <svg class="ico ico-check" aria-hidden="true"><use href="#ico-check"></use></svg> Import Selected
           </button>
         </div>
       </div>
@@ -1149,7 +1063,7 @@
       saveState();
       verifyQueue = [];
       renderVerificationTable();
-      setImportStatus(`<i class="fas fa-check-circle"></i> Imported ${picks.length} subject${picks.length > 1 ? "s" : ""}. Review your breakdown in Regular Analyzer.`, "ok");
+      setImportStatus(`<svg class="ico ico-check-circle" aria-hidden="true"><use href="#ico-check-circle"></use></svg> Imported ${picks.length} subject${picks.length > 1 ? "s" : ""}. Review your breakdown in Regular Analyzer.`, "ok");
       renderSubjectBar();
       switchTab("regular");
     });
@@ -1161,14 +1075,14 @@
       verifyQueue = [];
       renderVerificationTable();
       setImportStatus(
-        `<i class="fas fa-triangle-exclamation"></i> Could not detect LPU subject mark tables from ${esc(sourceLabel)}. Try copying text directly from <code>UMS &rarr; Student Dashboard &rarr; Marks Details</code> or add components manually.`,
+        `<svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg> Could not detect LPU subject mark tables from ${esc(sourceLabel)}. Try copying text directly from <code>UMS &rarr; Student Dashboard &rarr; Marks Details</code> or add components manually.`,
         "err"
       );
       return;
     }
     verifyQueue = parsed;
     setImportStatus(
-      `<i class="fas fa-circle-check"></i> Detected <strong>${parsed.length}</strong> unique subject${parsed.length > 1 ? "s" : ""} from ${esc(sourceLabel)}. Highlighted cells need verification before importing.`,
+      `<svg class="ico ico-circle-check" aria-hidden="true"><use href="#ico-circle-check"></use></svg> Detected <strong>${parsed.length}</strong> unique subject${parsed.length > 1 ? "s" : ""} from ${esc(sourceLabel)}. Highlighted cells need verification before importing.`,
       "ok"
     );
     renderVerificationTable();
@@ -1185,16 +1099,16 @@
       if (!file) return;
       try {
         if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
-          const txt = await extractTextFromPdf(file);
+          const txt = await extractTextFromPdf(file, (m) => setImportStatus(m));
           processExtractedText(txt, file.name);
         } else if (/^image\//.test(file.type)) {
-          const txt = await extractTextFromImage(file);
+          const txt = await extractTextFromImage(file, (m) => setImportStatus(m));
           processExtractedText(txt, file.name);
         } else {
-          setImportStatus(`<i class="fas fa-triangle-exclamation"></i> Unsupported file type. Upload a .pdf, .png, .jpg, or .webp file.`, "err");
+          setImportStatus(`<svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg> Unsupported file type. Upload a .pdf, .png, .jpg, or .webp file.`, "err");
         }
       } catch (err) {
-        setImportStatus(`<i class="fas fa-triangle-exclamation"></i> ${esc(err?.message || "Failed to read file.")} You can also paste the text from UMS directly.`, "err");
+        setImportStatus(`<svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg> ${esc(err?.message || "Failed to read file.")} You can also paste the text from UMS directly.`, "err");
       } finally {
         if (fileInput) fileInput.value = "";
       }
@@ -1215,7 +1129,7 @@
     pasteBtn?.addEventListener("click", () => {
       const txt = pasteArea?.value || "";
       if (!txt.trim()) {
-        setImportStatus(`<i class="fas fa-circle-info"></i> Paste your LPU Marks Details text first.`, "info");
+        setImportStatus(`<svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg> Paste your LPU Marks Details text first.`, "info");
         return;
       }
       processExtractedText(txt, "pasted text");
@@ -1266,4 +1180,6 @@
   } else {
     init();
   }
-})();
+}
+
+initAnalyzerUI();

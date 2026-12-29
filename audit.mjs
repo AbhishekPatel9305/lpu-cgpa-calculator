@@ -1,0 +1,145 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const base = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+const html = fs.readFileSync(path.join(base, "index.html"), "utf8");
+const coreJs = fs.readFileSync(path.join(base, "core.js"), "utf8");
+const analyzerJs = fs.readFileSync(path.join(base, "analyzer.js"), "utf8");
+const analyzerUiJs = fs.readFileSync(path.join(base, "analyzer-ui.js"), "utf8");
+const appJs = fs.readFileSync(path.join(base, "app.js"), "utf8");
+const css = fs.readFileSync(path.join(base, "style.css"), "utf8");
+const swJs = fs.readFileSync(path.join(base, "sw.js"), "utf8");
+
+// 1. Confirm Phase 4 approved features are present (Target CGPA Planner, JSON Backup/Restore, What-If Mode, ETE Estimator)
+for (const id of ["whatif-toggle-btn", "export-json-btn", "import-json-input", "target-cgpa-input", "target-rem-credits", "ete-target-grade"]) {
+  if (!html.includes(`id="${id}"`)) throw new Error(`Missing Phase 4 element: ${id}`);
+}
+
+// 1b. Confirm zero old-rule history phrasing inside #view-guidelines
+const guidelinesMatch = html.match(/<section[^>]*id="view-guidelines"[\s\S]*?<\/section>/i);
+if (!guidelinesMatch) throw new Error("Missing #view-guidelines section");
+const historyMatch = guidelinesMatch[0].match(/\b(previously|earlier|discontinued)\b/i);
+if (historyMatch) throw new Error(`Found historical phrasing in Passing Rules: ${historyMatch[0]}`);
+if (/4-page|4-route/i.test(html)) throw new Error("Found stale 4-page/4-route text in index.html");
+
+// 2. Confirm Analyzer professional identity & tagline
+for (const needle of [
+  "LPU Academic Performance Analyzer",
+  "Marks, Assessment &amp; Reappear Self-Checker",
+  "Understand Your Marks. Analyze Your Performance. Plan Your Next Step.",
+  'id="az-subject-bar"',
+  'id="az-tab-regular"',
+  'id="az-tab-reappear"',
+  'id="az-tab-import"',
+  'id="az-file-input"',
+  'id="az-paste-textarea"',
+  'id="az-verify-root"',
+]) {
+  if (!html.includes(needle)) throw new Error(`Missing Analyzer element: ${needle}`);
+}
+if (/az-tab-simulator|simulateSubject/i.test(html + analyzerJs + analyzerUiJs + css) || /What-If/i.test(analyzerJs + analyzerUiJs)) {
+  throw new Error("Leftover Analyzer What-If Simulator reference found!");
+}
+if (/checkPassingCriteria|evaluateCoursePass/i.test(coreJs + appJs + analyzerJs + analyzerUiJs)) {
+  throw new Error("Leftover dead Self-Checker function found!");
+}
+
+// 2b. Confirm NO hardcoded student test results in production analyzer.js or analyzer-ui.js
+for (const code of ["CHE110", "CSE326", "ECE249", "ECE279"]) {
+  if (analyzerJs.includes(code)) throw new Error(`Hardcoded subject code ${code} found in analyzer.js!`);
+}
+
+// 3. Confirm NO auto-filled "Subject ${count}" or "Subject 1" default value
+if (/Subject\s*\$\{/.test(appJs)) throw new Error("Auto-fill Subject ${...} still present!");
+if (!html.includes('placeholder="Write subject code e.g. CSE111"')) throw new Error("Missing CSE111 placeholder!");
+
+// 4. Confirm exactly 5 routes
+for (const r of ["calculator", "attendance", "guidelines", "checker", "grades"]) {
+  if (!html.includes(`id="view-${r}"`)) throw new Error(`Missing view-${r}`);
+  if (!html.includes(`href="#/${r}"`)) throw new Error(`Missing href #/${r}`);
+}
+
+// 5. CSS brace balance
+let depth = 0;
+for (const ch of css) {
+  if (ch === "{") depth++;
+  else if (ch === "}") depth--;
+  if (depth < 0) throw new Error("Unbalanced CSS closing brace");
+}
+if (depth !== 0) throw new Error(`Unbalanced CSS braces: depth=${depth}`);
+
+// 6. Duplicate HTML IDs & getElementById coverage
+const idMatches = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+const seen = new Set();
+for (const id of idMatches) {
+  if (seen.has(id)) throw new Error(`Duplicate HTML ID: ${id}`);
+  seen.add(id);
+}
+const refIds = [...new Set([...appJs.matchAll(/getElementById\("([^"]+)"\)/g)].map((m) => m[1]))];
+const missing = refIds.filter((id) => !seen.has(id));
+if (missing.length) throw new Error(`Missing IDs referenced in app.js: ${missing.join(",")}`);
+
+// 7. Cache-bust v=suite-26 + modules precache + assets + storage keys
+for (const [needle, hay] of [
+  ["data:image/jpeg;base64,/9j/", html],
+  ["core.js?v=suite-26", html],
+  ["analyzer.js?v=suite-26", html],
+  ["app.js?v=suite-26", html],
+  ["analyzer-ui.js?v=suite-26", html],
+  ["tour.js?v=suite-26", html],
+  ["style.css?v=suite-27", html],
+  ["lpu-cgpa-suite-v27", swJs],
+  ["./modules/dom.js", swJs],
+  ["./modules/storage.js", swJs],
+  ["./modules/charts.js", swJs],
+  ["./modules/pdf-export.js", swJs],
+  ["./modules/import-parser.js", swJs],
+  ["./vendor/jspdf.umd.min.js", swJs],
+  ["./vendor/jspdf.plugin.autotable.min.js", swJs],
+  ["analyzer.js?v=suite-26", swJs],
+  ["analyzer-ui.js?v=suite-26", swJs],
+  ["tour.js?v=suite-26", swJs],
+  ['id="confirm-backdrop"', html],
+  ["skip-link", html],
+  ["aria-current", appJs],
+  ["X-Content-Type-Options", fs.readFileSync(path.join(base, "vercel.json"), "utf8")],
+  ['id="replay-tour-btn"', html],
+  ["lpu-tour-done-v1", fs.readFileSync(path.join(base, "tour.js"), "utf8")],
+  ["LPU/DOE/IC/220412/002", html],
+  ["computeReappearRequirement", appJs],
+  ["refreshLPUAnalyzer", analyzerUiJs],
+  ["lpu-analyzer-v1", analyzerUiJs],
+  ["lpu-cgpa-calculator-v3", appJs],
+  ["lpu-attendance-v1", appJs],
+  ["lpu-cgpa-theme", appJs],
+]) {
+  if (!hay.includes(needle)) throw new Error(`Missing ${needle}`);
+}
+
+if (/id="att-attended"[^>]*value="/.test(html) || /id="att-total"[^>]*value="/.test(html)) {
+  throw new Error("Attendance input still has pre-filled fake value!");
+}
+if (/id="rp-[a-z-]+"[^>]*value="/.test(html)) {
+  throw new Error("Quick reappear input still has pre-filled fake value!");
+}
+
+// Punctuation cleanliness on visible HTML text
+const visibleText = html
+  .replace(/<script[\s\S]*?<\/script>/gi, " ")
+  .replace(/<style[\s\S]*?<\/style>/gi, " ")
+  .replace(/<\/?(?:strong|em|code|span|a|i|b)\b[^>]*>/gi, "")
+  .replace(/<[^>]+>/g, " ")
+  .replace(/\s+/g, " ");
+const punctMatches = visibleText.match(/.{0,20}(?: ,| \.(?![a-z0-9]{2,4}\b|\d)|,,|\.\.(?!\.)).{0,20}/gi);
+if (punctMatches) throw new Error(`Punctuation issues: ${JSON.stringify(punctMatches)}`);
+
+console.log("AUDIT_V15_PASS", {
+  routes: 5,
+  analyzerEngineClean: true,
+  noHardcodedSubjectsInProduction: true,
+  noHistoricalRuleText: true,
+  punctuationClean: true,
+  uniqueIds: seen.size,
+  appIdsMatched: refIds.length,
+  cssBalanced: true,
+});

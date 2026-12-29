@@ -14,35 +14,35 @@
       title: "Welcome to LPU CGPA Calculator",
       body: "A quick 30-second tour to show you how to calculate CGPA, check 75% attendance, read passing rules, and analyze your marks.",
       target: null,
-      icon: "fa-compass",
+      icon: "compass",
     },
     {
       title: "Switch Between 5 Tools",
       body: "Jump anytime between Calculator, Attendance (75% tracker), Passing Rules, Analyzer (PDF/Text marks check), and the Grade Table.",
       target: () => (window.innerWidth <= 680 ? document.querySelector(".mobile-nav") : document.getElementById("route-nav")),
       route: "calculator",
-      icon: "fa-grip",
+      icon: "grip",
     },
     {
       title: "Add Marks in Seconds",
       body: "Tap Add Term for subject-wise marks, Previous Term for older TGPA & credits, Paste UMS to bulk import, or Load Sample to preview.",
       target: () => document.querySelector(".controls-primary"),
       route: "calculator",
-      icon: "fa-plus",
+      icon: "plus",
     },
     {
       title: "Live CGPA, LPU % & Trend",
       body: "Your CGPA dial, official LPU percentage (CGPA × 10), grade mix, and TGPA trend update live as you type. Everything saves locally.",
       target: () => document.getElementById("summary-card"),
       route: "calculator",
-      icon: "fa-chart-line",
+      icon: "chart-line",
     },
     {
       title: "Copy, PDF & Print Marksheet",
       body: "Add optional Name / Reg No. via Details, copy a clean subject-wise summary, or export an A4 PDF report for your records.",
       target: () => document.querySelector(".controls-actions"),
       route: "calculator",
-      icon: "fa-file-pdf",
+      icon: "file-pdf",
     },
     {
       title: "Marks Analyzer & Reappear Check",
@@ -52,7 +52,7 @@
           ? document.querySelector('.mobile-nav a[data-route="checker"]')
           : document.querySelector('#route-nav a[data-route="checker"]'),
       route: "calculator",
-      icon: "fa-magnifying-glass-chart",
+      icon: "magnifying-glass-chart",
     },
   ];
 
@@ -222,8 +222,8 @@
 
     popEl.innerHTML = `
       <div class="tour-head">
-        <span class="tour-step-tag"><i class="fas ${step.icon}"></i> Step ${stepIdx + 1} of ${STEPS.length}</span>
-        <button type="button" class="tour-close" id="tour-skip-x" aria-label="Close tour"><i class="fas fa-times"></i></button>
+        <span class="tour-step-tag"><svg class="ico" aria-hidden="true"><use href="#ico-${step.icon}"></use></svg> Step ${stepIdx + 1} of ${STEPS.length}</span>
+        <button type="button" class="tour-close" id="tour-skip-x" aria-label="Close tour"><svg class="ico ico-times" aria-hidden="true"><use href="#ico-times"></use></svg></button>
       </div>
       <h3>${step.title}</h3>
       <p>${step.body}</p>

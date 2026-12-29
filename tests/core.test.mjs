@@ -17,15 +17,19 @@ test("Grade boundaries match LPU standard table", () => {
   for (const [m, exp] of cases) assert.equal(core.getPointsFromMarks(m), exp, `marks=${m}`);
 });
 
-test("4-credit relative-curve projection boundaries", () => {
-  const cases = [
-    [39, 0], [40, 5], [46, 5], [47, 6], [56, 6], [57, 7],
-    [66, 7], [67, 8], [76, 8], [77, 9], [86, 9], [87, 10], [95, 10],
-  ];
-  for (const [m, exp] of cases) {
-    assert.equal(core.getProjectedPoints(m, 4, core.getPointsFromMarks(m)), exp);
-  }
-  assert.equal(core.getProjectedPoints(88, 3, 9), 9);
+test("40 marks gives 4 points (D) regardless of credit value (no unverified curve estimate)", () => {
+  assert.equal("getProjectedPoints" in core, false);
+  assert.equal(core.getPointsFromMarks(40), 4);
+  const overall = core.computeOverall([
+    {
+      subjects: [
+        { name: "CSE306", credits: "4", type: "marks", marks: "40" },
+        { name: "CSE307", credits: "3", type: "marks", marks: "40" },
+      ],
+    },
+  ]);
+  assert.equal(overall.cgpa, 4);
+  assert.equal("projectedCgpa" in overall, false);
 });
 
 test("Official special grades E, F, G, M, I, R, S, U handled accurately", () => {
@@ -156,7 +160,7 @@ test("buildFormattedSummary produces clean subject-wise transcript", () => {
   assert.ok(txt.includes("A+ (9)"));
   assert.ok(txt.includes("F (Fail/Backlog)"));
   assert.ok(txt.includes("I (Incomplete)"));
-  assert.ok(txt.includes("Official % (×10)"));
+  assert.ok(txt.includes("Percentage (×10)"));
   assert.ok(txt.includes("Backlogs (F)       : 1"));
 });
 
@@ -176,11 +180,28 @@ test("Attendance 65% condonation zone & indicative bonus marks tiers", () => {
 
   const a70 = core.computeAttendance(35, 50, 75);
   assert.equal(a70.zone, "condonation");
+  assert.equal(a70.zoneLabel, "Below 75% (65–74.9% Condonation Zone)");
   assert.equal(a70.bonusMarks, 0);
 
   const a60 = core.computeAttendance(30, 50, 75);
   assert.equal(a60.zone, "detained");
+  assert.equal(a60.zoneLabel, "Detained Risk (<65%)");
   assert.equal(a60.bonusMarks, 0);
+
+  // Custom required % = 50, attendance = 60% -> SAFE (never "Detained"!), condonation info separate
+  const custom50 = core.computeAttendance(30, 50, 50);
+  assert.equal(custom50.isSafe, true);
+  assert.equal(custom50.zone, "eligible");
+  assert.equal(custom50.zoneLabel, "Eligible (≥50%)");
+  assert.equal(custom50.belowLpuCondonation, true);
+  assert.ok(custom50.condonationNote.includes("65%"));
+
+  // Custom required % = 80, attendance = 76% -> BELOW REQUIRED (not "Eligible ≥75%")
+  const custom80 = core.computeAttendance(76, 100, 80);
+  assert.equal(custom80.isSafe, false);
+  assert.equal(custom80.zone, "below-required");
+  assert.equal(custom80.zoneLabel, "Below Required (76.0% < 80%)");
+  assert.equal(custom80.belowLpuCondonation, false);
 });
 
 test("parseUmsPaste handles tabs, CSV, headers, marks, and E/F/I grades", () => {
@@ -201,6 +222,33 @@ test("parseUmsPaste handles tabs, CSV, headers, marks, and E/F/I grades", () => 
   assert.deepEqual(rows[4], { name: "INT217", credits: "2", type: "grade", marks: "", grade: "I" });
 });
 
+test("parseUmsPaste ignores serial numbers, handles decimal credits and marks <= 10", () => {
+  const raw = [
+    "1  CSE306  Computer Networks  4  A",
+    "2  CSE310  Java Programming  4  82",
+    "3  MTH166  Calculus  4  8",
+    "CSE307  Operating Systems  4  8",
+    "4.  INT217  Web Lab  1.5  A+",
+    "5)  ECE279  BEE Lab  2.5  9",
+    "INT218  Project  1.5  74",
+    "10  PHY110  Physics  3  F",
+    "11  MTH165  Linear Algebra  82  4",
+    "CSE401  Seminar  4  10",
+  ].join("\n");
+  const rows = core.parseUmsPaste(raw);
+  assert.equal(rows.length, 10);
+  assert.deepEqual(rows[0], { name: "CSE306", credits: "4", type: "grade", marks: "", grade: "8" });
+  assert.deepEqual(rows[1], { name: "CSE310", credits: "4", type: "marks", marks: "82", grade: "10" });
+  assert.deepEqual(rows[2], { name: "MTH166", credits: "4", type: "marks", marks: "8", grade: "10" });
+  assert.deepEqual(rows[3], { name: "CSE307", credits: "4", type: "marks", marks: "8", grade: "10" });
+  assert.deepEqual(rows[4], { name: "INT217", credits: "1.5", type: "grade", marks: "", grade: "9" });
+  assert.deepEqual(rows[5], { name: "ECE279", credits: "2.5", type: "marks", marks: "9", grade: "10" });
+  assert.deepEqual(rows[6], { name: "INT218", credits: "1.5", type: "marks", marks: "74", grade: "10" });
+  assert.deepEqual(rows[7], { name: "PHY110", credits: "3", type: "grade", marks: "", grade: "F" });
+  assert.deepEqual(rows[8], { name: "MTH165", credits: "4", type: "marks", marks: "82", grade: "10" });
+  assert.deepEqual(rows[9], { name: "CSE401", credits: "4", type: "marks", marks: "10", grade: "10" });
+});
+
 test("getPlacementReference respects backlogs and thresholds", () => {
   const clean = core.getPlacementReference(8.2, 0, true);
   assert.equal(clean.length, 3);
@@ -212,6 +260,86 @@ test("getPlacementReference respects backlogs and thresholds", () => {
   assert.equal(backlog[0].ok, false);
   assert.equal(backlog[1].ok, false);
   assert.equal(backlog[2].ok, true);
+});
+
+test("computeTargetCgpa calculates required TGPA and detects impossible/guaranteed targets", () => {
+  // Current 300 pts / 40 cr = 7.50, want 8.00 after 20 more cr -> need 480-300 = 180 pts -> 9.00 TGPA
+  const r1 = core.computeTargetCgpa(300, 40, 8.0, 20);
+  assert.equal(r1.valid, true);
+  assert.equal(r1.impossible, false);
+  assert.equal(r1.alreadyGuaranteed, false);
+  assert.ok(Math.abs(r1.requiredTgpa - 9.0) < 1e-9);
+
+  // Impossible target: 200 pts / 40 cr = 5.00, want 8.50 in 20 cr -> need (8.5*60-200)/20 = 15.5 > 10
+  const r2 = core.computeTargetCgpa(200, 40, 8.5, 20);
+  assert.equal(r2.valid, true);
+  assert.equal(r2.impossible, true);
+  assert.ok(Math.abs(r2.maxPossibleCgpa - 400 / 60) < 1e-9);
+
+  // Already guaranteed: 90 pts / 10 cr = 9.00, target 4.00 in 10 cr -> need 0
+  const r3 = core.computeTargetCgpa(90, 10, 4.0, 10);
+  assert.equal(r3.alreadyGuaranteed, true);
+  assert.equal(r3.requiredTgpa, 0);
+
+  // Invalid inputs
+  assert.equal(core.computeTargetCgpa(100, 20, 11, 20).valid, false);
+  assert.equal(core.computeTargetCgpa(100, 20, 8.0, 0).valid, false);
+});
+
+test("validateBackupPayload accepts valid v1 & legacy arrays and rejects invalid backups", () => {
+  const validV1 = core.validateBackupPayload({
+    schemaVersion: 1,
+    terms: [
+      { mode: "quick", tgpa: "8.2", credits: "20" },
+      { mode: "detailed", subjects: [{ name: "CSE111", credits: "4", type: "marks", marks: "85", grade: "9" }] },
+    ],
+    attendanceCourses: [{ name: "CSE111", attended: 18, total: 20 }],
+  });
+  assert.equal(validV1.valid, true);
+  assert.equal(validV1.normalized.terms.length, 2);
+  assert.equal(validV1.normalized.attendanceCourses[0].attended, 18);
+
+  const validLegacy = core.validateBackupPayload([
+    { subjects: [{ name: "MTH166", credits: "4", type: "grade", marks: "", grade: "0" }] },
+  ]);
+  assert.equal(validLegacy.valid, true);
+  assert.equal(validLegacy.normalized.terms[0].subjects[0].grade, "E");
+
+  const badMarks = core.validateBackupPayload({
+    terms: [{ subjects: [{ name: "X", credits: "4", type: "marks", marks: "150", grade: "10" }] }],
+  });
+  assert.equal(badMarks.valid, false);
+  assert.ok(badMarks.errors.some((e) => e.includes("marks out of range")));
+
+  const badGrade = core.validateBackupPayload({
+    terms: [{ subjects: [{ name: "X", credits: "4", type: "grade", grade: "Z" }] }],
+  });
+  assert.equal(badGrade.valid, false);
+  assert.equal(core.validateBackupPayload({ terms: [] }).valid, false);
+  assert.equal(core.validateBackupPayload("not-an-object").valid, false);
+});
+
+test("computeEteForTargetGrade estimates ETE % with 30% passing rule and flags impossible targets", () => {
+  // CA=18, Att=5, MTE=20 (60% -> 12 wt), ETE=50. Current base = 35.
+  // Target A (70): need 35/50 = 70% ETE.
+  const a = core.computeEteForTargetGrade(8, 18, 5, 20, 60, 50);
+  assert.equal(a.valid, true);
+  assert.equal(a.targetLetter, "A");
+  assert.equal(a.achievable, true);
+  assert.ok(Math.abs(a.requiredEteWeighted - 35) < 1e-9);
+  assert.ok(Math.abs(a.requiredEtePct - 70) < 1e-9);
+  assert.ok(a.estimateNote.toLowerCase().includes("estimate"));
+
+  // Target D (40) when base=39 (need 1 for total, but minPassExam = min(15, 21-12=9) = 9)
+  const d = core.computeEteForTargetGrade(4, 22, 5, 20, 60, 50);
+  assert.equal(d.valid, true);
+  assert.equal(d.boundBy, "exam-30");
+  assert.ok(Math.abs(d.requiredEteWeighted - 9) < 1e-9);
+
+  // Impossible O (90): base = 35, max = 85 < 90
+  const o = core.computeEteForTargetGrade(10, 18, 5, 20, 60, 50);
+  assert.equal(o.achievable, false);
+  assert.ok(Math.abs(o.maxPossible - 85) < 1e-9);
 });
 
 console.log(`\nALL ${passed} TEST SUITES PASSED!`);

@@ -1,7 +1,7 @@
 {
-  "name": "LPU CGPA Calculator — Academic Suite",
+  "name": "LPU CGPA Calculator — Unofficial Student Suite",
   "short_name": "LPU CGPA",
-  "description": "5-route offline-ready LPU Academic Suite: CGPA & TGPA calculator (official ×10 formula), 75% attendance guard, active passing rules, Marks Analyzer (PDF/image import & reappear checker), and A4 PDF report.",
+  "description": "Unofficial, student-built offline-ready LPU Academic Suite: CGPA & TGPA calculator (CGPA × 10 conversion), attendance guard, cited passing rules, Marks Analyzer (PDF/image import & reappear checker), and offline A4 PDF report.",
   "start_url": "./#/calculator",
   "scope": "./",
   "display": "standalone",
