@@ -12,7 +12,6 @@ A fast, client-side, 5-route web suite built for **Lovely Professional Universit
 - **Multiple terms & quick entry:** Add subject-wise terms (**Add Term**) or previous completed terms via TGPA & total credits (**Previous Term**).
 - **Bulk UMS import:** Paste rows directly from UMS, Excel, or CSV (**Paste UMS**) with live preview before importing.
 - **Live academic analytics:** Animated CGPA dial, official LPU percentage (`CGPA × 10`), proportional milestone meter, TGPA trend chart with adjustable goal line, and credit-weighted grade distribution.
-- **4-credit relative-curve preview:** Displays an indicative buffer alongside standard table calculations.
 - **Official export suite:** Add optional Name / Reg No. (**Details**), **Copy** a formatted subject-wise summary, download a vector **A4 PDF** report (`jsPDF`), or **Print** an A4 marksheet.
 - **Zero fake data:** Starts clean; **Load Sample** is strictly opt-in.
 

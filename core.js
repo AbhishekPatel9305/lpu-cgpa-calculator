@@ -65,20 +65,6 @@
     return 0;
   }
 
-  function getProjectedPoints(marks, credits, basePoints) {
-    if (!Number.isFinite(marks)) return basePoints;
-    if (credits === 4) {
-      if (marks < 40) return 0;
-      if (marks >= 87) return 10;
-      if (marks >= 77) return 9;
-      if (marks >= 67) return 8;
-      if (marks >= 57) return 7;
-      if (marks >= 47) return 6;
-      return 5;
-    }
-    return basePoints;
-  }
-
   function getGradeLabel(points) {
     return POINTS_TO_GRADE[points] || "E";
   }
@@ -105,33 +91,32 @@
 
   function computeTermMetrics(term) {
     if (!term || typeof term !== "object") {
-      return { valid: false, invalid: false, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+      return { valid: false, invalid: false, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
     }
 
     if (term.mode === "quick") {
       const rawT = term.tgpa === undefined || term.tgpa === null ? "" : String(term.tgpa).trim();
       const rawC = term.credits === undefined || term.credits === null ? "" : String(term.credits).trim();
       if (rawT === "" && rawC === "") {
-        return { valid: false, invalid: false, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+        return { valid: false, invalid: false, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
       }
       const tgpa = rawT === "" ? null : Number(rawT);
       const credits = rawC === "" ? null : Number(rawC);
       const invalidT = rawT !== "" && (!Number.isFinite(tgpa) || tgpa < 0 || tgpa > 10);
       const invalidC = rawC !== "" && (!Number.isFinite(credits) || credits < 1 || credits > 60);
       if (invalidT || invalidC) {
-        return { valid: false, invalid: true, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+        return { valid: false, invalid: true, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
       }
       if (tgpa === null || credits === null) {
-        return { valid: false, invalid: false, credits: 0, points: 0, projectedPoints: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+        return { valid: false, invalid: false, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
       }
       const pts = tgpa * credits;
-      return { valid: true, invalid: false, credits, points: pts, projectedPoints: pts, tgpa, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+      return { valid: true, invalid: false, credits, points: pts, tgpa, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
     }
 
     const subjects = Array.isArray(term.subjects) ? term.subjects : [];
     let credits = 0;
     let points = 0;
-    let projectedPoints = 0;
     let invalid = false;
     let failCount = 0;
     let backlogCount = 0;
@@ -153,7 +138,6 @@
       }
 
       let pts = null;
-      let projPts = null;
       let letter = null;
       let isZero = false;
 
@@ -166,13 +150,11 @@
             continue;
           }
           pts = getPointsFromMarks(mVal);
-          projPts = getProjectedPoints(mVal, cVal, pts);
           letter = getGradeLabel(pts);
           isZero = mVal < 40;
         }
       } else if (parsedGrade && !parsedGrade.excluded) {
         pts = parsedGrade.points;
-        projPts = parsedGrade.points;
         letter = parsedGrade.letter;
         isZero = parsedGrade.isZero;
       }
@@ -180,7 +162,6 @@
       if (cVal !== null && pts !== null) {
         credits += cVal;
         points += pts * cVal;
-        projectedPoints += projPts * cVal;
         if (isZero) {
           if (letter === "F" || letter === "G" || letter === "M") backlogCount += 1;
           else failCount += 1;
@@ -205,7 +186,6 @@
       invalid,
       credits: invalid ? 0 : credits,
       points: invalid ? 0 : points,
-      projectedPoints: invalid ? 0 : projectedPoints,
       tgpa: valid ? points / credits : null,
       failCount: invalid ? 0 : failCount,
       backlogCount: invalid ? 0 : backlogCount,
@@ -224,7 +204,6 @@
 
     let totalCredits = 0;
     let totalPoints = 0;
-    let totalProjectedPoints = 0;
     let totalFails = 0;
     let totalBacklogs = 0;
     let topOpportunity = null;
@@ -234,7 +213,6 @@
       if (!r.valid) continue;
       totalCredits += r.credits;
       totalPoints += r.points;
-      totalProjectedPoints += r.projectedPoints;
       totalFails += r.failCount;
       totalBacklogs += r.backlogCount;
       if (r.topSubject && r.topSubject.lost > 0 && (!topOpportunity || r.topSubject.lost > topOpportunity.lost)) {
@@ -247,7 +225,6 @@
 
     const hasData = totalCredits > 0;
     const cgpa = hasData ? totalPoints / totalCredits : 0;
-    const projectedCgpa = hasData ? totalProjectedPoints / totalCredits : 0;
     const lastValid = [...termResults].reverse().find((r) => r.valid);
     const tgpa = lastValid ? lastValid.tgpa : null;
     const percentage = hasData ? cgpaToPercentage(cgpa) : 0;
@@ -266,11 +243,9 @@
       hasData,
       totalCredits,
       totalPoints,
-      totalProjectedPoints,
       totalFails,
       totalBacklogs,
       cgpa,
-      projectedCgpa,
       tgpa,
       percentage,
       standing,
@@ -611,9 +586,6 @@
     lines.push(`Academic Standing  : ${overall.standing.label}`);
     if (overall.totalBacklogs > 0) lines.push(`Backlogs (F)       : ${overall.totalBacklogs}`);
     if (overall.totalFails > 0) lines.push(`Reappear / Inc     : ${overall.totalFails}`);
-    if (overall.hasData && Math.abs(overall.projectedCgpa - overall.cgpa) > 0.009) {
-      lines.push(`Projected (4-Cr)   : ${overall.projectedCgpa.toFixed(2)}`);
-    }
     lines.push(rule);
     lines.push("LPU CGPA Calculator  ·  lpu-cgpa-calculator-nu.vercel.app");
     lines.push("Unofficial estimate · LPU All Updates");
@@ -625,7 +597,6 @@
     POINTS_TO_GRADE,
     parseGradeSelection,
     getPointsFromMarks,
-    getProjectedPoints,
     getGradeLabel,
     cgpaToPercentage,
     getStanding,

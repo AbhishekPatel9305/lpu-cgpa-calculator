@@ -17,15 +17,19 @@ test("Grade boundaries match LPU standard table", () => {
   for (const [m, exp] of cases) assert.equal(core.getPointsFromMarks(m), exp, `marks=${m}`);
 });
 
-test("4-credit relative-curve projection boundaries", () => {
-  const cases = [
-    [39, 0], [40, 5], [46, 5], [47, 6], [56, 6], [57, 7],
-    [66, 7], [67, 8], [76, 8], [77, 9], [86, 9], [87, 10], [95, 10],
-  ];
-  for (const [m, exp] of cases) {
-    assert.equal(core.getProjectedPoints(m, 4, core.getPointsFromMarks(m)), exp);
-  }
-  assert.equal(core.getProjectedPoints(88, 3, 9), 9);
+test("40 marks gives 4 points (D) regardless of credit value (no unverified curve estimate)", () => {
+  assert.equal("getProjectedPoints" in core, false);
+  assert.equal(core.getPointsFromMarks(40), 4);
+  const overall = core.computeOverall([
+    {
+      subjects: [
+        { name: "CSE306", credits: "4", type: "marks", marks: "40" },
+        { name: "CSE307", credits: "3", type: "marks", marks: "40" },
+      ],
+    },
+  ]);
+  assert.equal(overall.cgpa, 4);
+  assert.equal("projectedCgpa" in overall, false);
 });
 
 test("Official special grades E, F, G, M, I, R, S, U handled accurately", () => {

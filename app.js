@@ -590,16 +590,6 @@ document.addEventListener("DOMContentLoaded", () => {
         : "--";
     }
 
-    const projRow = document.getElementById("projected-cgpa-row");
-    const projVal = document.getElementById("projected-cgpa");
-    if (has && Math.abs(overall.projectedCgpa - overall.cgpa) > 0.009) {
-      const delta = overall.projectedCgpa - overall.cgpa;
-      projRow.classList.remove("hidden");
-      projVal.textContent = `${overall.projectedCgpa.toFixed(2)} (${delta >= 0 ? "+" : ""}${delta.toFixed(2)})`;
-    } else {
-      projRow.classList.add("hidden");
-    }
-
     const ratio = has ? Math.min(1, Math.max(0, overall.cgpa / 10)) : 0;
     gaugeArc.style.strokeDashoffset = `${CIRCUMFERENCE * (1 - ratio)}`;
     if (!has) gaugeArc.style.stroke = "var(--track)";
@@ -1418,12 +1408,10 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateGradeExplorer() {
     const m = Number(expSlider.value);
     const stdPts = core.getPointsFromMarks(m);
-    const curvePts = core.getProjectedPoints(m, 4, stdPts);
     const grade = core.getGradeLabel(stdPts);
-    const curveGrade = core.getGradeLabel(curvePts);
     document.getElementById("explorer-marks").textContent = String(m);
     document.getElementById("explorer-output").innerHTML =
-      `Standard Grade: <strong>${grade} (${stdPts} pts)</strong> &middot; 4-Cr Relative Buffer: <strong>${curveGrade} (${curvePts} pts)</strong><br/><span class="hint-sm">${m < 40 ? "Below 40% overall triggers Reappear (E = 0). F = Backlog (0), I = Incomplete (0)." : "Meets overall 40% passing marks (verify 30% ETE rule too)."}</span>`;
+      `Standard Grade: <strong>${grade} (${stdPts} pts)</strong><br/><span class="hint-sm">${m < 40 ? "Below 40% overall triggers Reappear (E = 0). F = Backlog (0), I = Incomplete (0)." : "Meets overall 40% passing marks (verify 30% ETE rule too)."}</span>`;
     document.querySelectorAll("#grade-ref-table tbody tr").forEach((tr) => {
       tr.classList.toggle("active-grade", tr.dataset.pts !== undefined && Number(tr.dataset.pts) === stdPts);
     });
