@@ -287,4 +287,15 @@ test("SELECTABLE_COMPONENT_KEYS exposes only the exact 8 requested assessment co
   ]);
 });
 
+test("REAPPEAR_COMPONENT_KEYS has NO Mid Term (MTE) — only Att, CA, and End Term formats", () => {
+  const labels = analyzer.REAPPEAR_COMPONENT_KEYS.map((k) => analyzer.ASSESSMENT_TYPES[k].label);
+  assert.deepEqual(labels, [
+    "Attendance Marks",
+    "Continuous Assessment",
+    "Objective Type End Term",
+    "Theory End Term",
+    "Practical End Term",
+  ]);
+});
+
 console.log(`\nALL ${passed} ANALYZER TEST SUITES PASSED!`);
