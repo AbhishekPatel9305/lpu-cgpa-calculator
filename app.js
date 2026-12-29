@@ -617,7 +617,7 @@ document.addEventListener("DOMContentLoaded", () => {
       refStrip.innerHTML = refs
         .map(
           (r) =>
-            `<span class="ref-badge ${r.ok ? "ok" : ""}" title="Typical reference — ${r.note}"><i class="fas fa-${r.ok ? "check-circle" : "circle-dot"}"></i>${r.label}: ${r.note}</span>`
+            `<span class="ref-badge ${r.ok ? "ok" : ""}" title="Typical reference — ${r.note}"><svg class="ico" aria-hidden="true"><use href="#ico-${r.ok ? "check-circle" : "circle-dot"}"></use></svg>${r.label}: ${r.note}</span>`
         )
         .join("");
     }
@@ -801,8 +801,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     const lbl = document.getElementById("collapse-all-label");
     if (lbl) lbl.textContent = anyOpen ? "Expand" : "Collapse";
-    const ico = document.querySelector("#collapse-all-btn i");
-    if (ico) ico.className = anyOpen ? "fas fa-expand-alt" : "fas fa-compress-alt";
+    /* SVG use updated directly */
+    const useEl = document.querySelector("#collapse-all-btn use"); if (useEl) useEl.setAttribute("href", anyOpen ? "#ico-expand-alt" : "#ico-compress-alt");
     saveData();
   });
   document.getElementById("reset-btn").addEventListener("click", async () => {
@@ -994,7 +994,46 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>`;
   }
 
-  function exportFormattedPdf() {
+  let pdfLibsPromise = null;
+  function loadLocalScript(src) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing && existing.dataset.loaded === "1") return resolve();
+      if (existing) {
+        existing.addEventListener("load", () => resolve());
+        existing.addEventListener("error", () => reject(new Error(`Failed to load ${src}`)));
+        return;
+      }
+      const s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.addEventListener("load", () => { s.dataset.loaded = "1"; resolve(); });
+      s.addEventListener("error", () => reject(new Error(`Failed to load ${src}`)));
+      document.head.appendChild(s);
+    });
+  }
+  function ensurePdfLibs() {
+    if (window.jspdf && window.jspdf.jsPDF && typeof window.jspdf.jsPDF.API?.autoTable === "function") {
+      return Promise.resolve();
+    }
+    if (!pdfLibsPromise) {
+      pdfLibsPromise = loadLocalScript("./vendor/jspdf.umd.min.js")
+        .then(() => loadLocalScript("./vendor/jspdf.plugin.autotable.min.js"))
+        .catch((err) => { pdfLibsPromise = null; throw err; });
+    }
+    return pdfLibsPromise;
+  }
+
+  async function exportFormattedPdf() {
+    try {
+      await ensurePdfLibs();
+    } catch {
+      buildPrintSheet();
+      showToast("PDF library unavailable — opening print-to-PDF dialog.");
+      window.print();
+      return;
+    }
+
     const terms = serializeData();
     const overall = latestOverall;
     const dateLabel = getFormatDate();
@@ -1325,7 +1364,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="course-btns">
           <button type="button" class="btn btn-xs" data-act="p">+ Present</button>
           <button type="button" class="btn btn-xs btn-danger" data-act="a">+ Absent</button>
-          <button type="button" class="btn-icon del" data-act="d" title="Remove course"><i class="fas fa-trash"></i></button>
+          <button type="button" class="btn-icon del" data-act="d" title="Remove course"><svg class="ico ico-trash" aria-hidden="true"><use href="#ico-trash"></use></svg></button>
         </div>`;
       row.querySelector("strong").textContent = c.name;
       row.querySelector('[data-act="p"]').addEventListener("click", () => {
@@ -1427,7 +1466,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch {}
-    themeBtn.innerHTML = theme === "dark" ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+    themeBtn.innerHTML = theme === "dark" ? '<svg class="ico ico-sun" aria-hidden="true"><use href="#ico-sun"></use></svg>' : '<svg class="ico ico-moon" aria-hidden="true"><use href="#ico-moon"></use></svg>';
     themeBtn.title = theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
   }
   const initialTheme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
@@ -1452,17 +1491,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ================= COMMAND PALETTE (Ctrl/Cmd + K) =================
   const COMMANDS = [
-    { label: "Calculator", icon: "fa-calculator", key: "Home", run: () => navigate("calculator") },
-    { label: "Attendance Eligibility", icon: "fa-calendar-check", key: "Attend", run: () => navigate("attendance") },
-    { label: "Passing Rules", icon: "fa-book-open", key: "Rules", run: () => navigate("guidelines") },
-    { label: "LPU Academic Performance Analyzer", icon: "fa-chart-line", key: "Analyzer", run: () => navigate("checker") },
-    { label: "Grade Table", icon: "fa-table", key: "Grades", run: () => navigate("grades") },
-    { label: "Import from UMS", icon: "fa-paste", key: "UMS", run: () => { navigate("calculator"); openUmsModal(); } },
-    { label: "Load Sample Data", icon: "fa-play", key: "Sample", run: () => { navigate("calculator"); loadSampleDemo(); } },
-    { label: "Copy Academic Summary", icon: "fa-copy", key: "Copy", run: () => document.getElementById("copy-summary-btn").click() },
-    { label: "Export PDF Report", icon: "fa-file-pdf", key: "PDF", run: () => exportFormattedPdf() },
-    { label: "Print A4 Report", icon: "fa-print", key: "Print", run: () => { buildPrintSheet(); window.print(); } },
-    { label: "Toggle Color Theme", icon: "fa-moon", key: "Theme", run: () => themeBtn.click() },
+    { label: "Calculator", icon: "calculator", key: "Home", run: () => navigate("calculator") },
+    { label: "Attendance Eligibility", icon: "calendar-check", key: "Attend", run: () => navigate("attendance") },
+    { label: "Passing Rules", icon: "book-open", key: "Rules", run: () => navigate("guidelines") },
+    { label: "LPU Academic Performance Analyzer", icon: "chart-line", key: "Analyzer", run: () => navigate("checker") },
+    { label: "Grade Table", icon: "table", key: "Grades", run: () => navigate("grades") },
+    { label: "Import from UMS", icon: "paste", key: "UMS", run: () => { navigate("calculator"); openUmsModal(); } },
+    { label: "Load Sample Data", icon: "play", key: "Sample", run: () => { navigate("calculator"); loadSampleDemo(); } },
+    { label: "Copy Academic Summary", icon: "copy", key: "Copy", run: () => document.getElementById("copy-summary-btn").click() },
+    { label: "Export PDF Report", icon: "file-pdf", key: "PDF", run: () => exportFormattedPdf() },
+    { label: "Print A4 Report", icon: "print", key: "Print", run: () => { buildPrintSheet(); window.print(); } },
+    { label: "Toggle Color Theme", icon: "moon", key: "Theme", run: () => themeBtn.click() },
   ];
 
   // ================= UMS PASTE IMPORT MODAL =================
@@ -1546,7 +1585,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `cmd-item${idx === cmdIndex ? " selected" : ""}`;
-      btn.innerHTML = `<span><i class="fas ${c.icon}"></i>${c.label}</span><small>${c.key}</small>`;
+      btn.innerHTML = `<span><svg class="ico" aria-hidden="true"><use href="#ico-${c.icon.replace(/^fa-/, "")}"></use></svg>${c.label}</span><small>${c.key}</small>`;
       btn.addEventListener("click", () => {
         closeCmd();
         c.run();

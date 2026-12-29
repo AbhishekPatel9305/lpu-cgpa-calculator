@@ -178,10 +178,10 @@
         </p>
         <div class="controls-group" style="margin: 10px 0 14px">
           <button type="button" class="btn btn-primary btn-sm" data-az-go="import">
-            <i class="fas fa-file-arrow-up"></i> Import PDF / Screenshot / Text
+            <svg class="ico ico-file-arrow-up" aria-hidden="true"><use href="#ico-file-arrow-up"></use></svg> Import PDF / Screenshot / Text
           </button>
           <button type="button" class="btn btn-sm" data-az-new-blank="1">
-            <i class="fas fa-plus"></i> Blank Subject
+            <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg> Blank Subject
           </button>
         </div>
         <span class="section-kicker" style="margin-top: 4px">Quick start with a blank structure</span>
@@ -250,7 +250,7 @@
           <td data-label="Source" class="az-source-cell"></td>
           <td class="az-act-cell">
             <button type="button" class="btn-icon del az-del-comp" title="Remove component" aria-label="Remove component">
-              <i class="fas fa-trash"></i>
+              <svg class="ico ico-trash" aria-hidden="true"><use href="#ico-trash"></use></svg>
             </button>
           </td>
         </tr>`;
@@ -272,7 +272,7 @@
           </div>
           <div class="az-head-actions">
             <button type="button" class="btn btn-xs btn-danger" id="az-del-sub-btn" title="Delete subject">
-              <i class="fas fa-trash"></i> Delete
+              <svg class="ico ico-trash" aria-hidden="true"><use href="#ico-trash"></use></svg> Delete
             </button>
           </div>
         </div>
@@ -299,7 +299,7 @@
           <div class="az-add-group">
             <select id="az-new-comp-type" name="az-new-comp-type" aria-label="Select assessment component to add">${typeOptions}</select>
             <button type="button" class="btn btn-sm btn-primary" id="az-add-comp-btn">
-              <i class="fas fa-plus"></i> Add Component
+              <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg> Add Component
             </button>
           </div>
           <span class="hint-sm">Leave <strong>Weightage Obtained</strong> blank if unavailable &mdash; we estimate proportionally from raw marks and label it clearly.</span>
@@ -311,10 +311,10 @@
           <div class="panel-head-row" style="margin-bottom: 8px">
             <div>
               <span class="section-kicker">Final Result &amp; Breakdown</span>
-              <h2><i class="fas fa-award"></i> Subject Result Summary</h2>
+              <h2><svg class="ico ico-award" aria-hidden="true"><use href="#ico-award"></use></svg> Subject Result Summary</h2>
             </div>
             <button type="button" class="btn btn-xs" id="az-copy-result-btn" title="Copy formatted subject result">
-              <i class="fas fa-copy"></i> Copy Result
+              <svg class="ico ico-copy" aria-hidden="true"><use href="#ico-copy"></use></svg> Copy Result
             </button>
           </div>
           <div id="az-verdict-box" aria-live="polite"></div>
@@ -327,7 +327,7 @@
 
         <div class="panel">
           <span class="section-kicker">Plan Your Next Step</span>
-          <h2><i class="fas fa-bullseye"></i> Target Marks Planner</h2>
+          <h2><svg class="ico ico-bullseye" aria-hidden="true"><use href="#ico-bullseye"></use></svg> Target Marks Planner</h2>
           <p class="checker-intro-note">
             Choose a target overall score (out of total weightage) to calculate exact marks needed
             across remaining components.
@@ -454,7 +454,7 @@
       const btn = document.getElementById("az-copy-result-btn");
       if (btn) {
         const prev = btn.innerHTML;
-        btn.innerHTML = `<i class="fas fa-check"></i> Copied`;
+        btn.innerHTML = `<svg class="ico ico-check" aria-hidden="true"><use href="#ico-check"></use></svg> Copied`;
         setTimeout(() => { btn.innerHTML = prev; }, 1600);
       }
       if (typeof window.showLPUToast === "function") {
@@ -606,7 +606,7 @@
         <div class="az-verdict-card ${v.cls}">
           <div class="az-verdict-main">
             <div class="az-verdict-head">
-              <i class="fas fa-${v.icon}"></i>
+              <svg class="ico" aria-hidden="true"><use href="#ico-${v.icon}"></use></svg>
               <strong>${esc(v.headline)}</strong>
             </div>
             <p>${esc(v.reason)}</p>
@@ -662,7 +662,7 @@
         parts.push(`<div class="tool-output bad" style="margin-top:10px"><strong>Input Issues:</strong><br/>${res.errors.map(esc).join("<br/>")}</div>`);
       }
       if (res.warnings.length) {
-        parts.push(`<div class="az-warn-note">${res.warnings.map((w) => `<i class="fas fa-circle-info"></i> ${esc(w)}`).join("<br/>")}</div>`);
+        parts.push(`<div class="az-warn-note">${res.warnings.map((w) => `<svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg> ${esc(w)}`).join("<br/>")}</div>`);
       }
       errEl.innerHTML = parts.join("");
     }
@@ -677,7 +677,7 @@
           const pill = ch.pass === true ? "PASS" : ch.pass === false ? "FAIL" : "PENDING";
           return `<div class="check-row az-check-row ${cls}">
             <div class="az-check-body">
-              <i class="fas fa-${icon}"></i>
+              <svg class="ico" aria-hidden="true"><use href="#ico-${icon}"></use></svg>
               <span><strong>${esc(ch.label)}:</strong> ${esc(ch.detail)}</span>
             </div>
             <span class="az-check-pill ${cls}">${pill}</span>
@@ -693,7 +693,7 @@
         nextEl.innerHTML = `<div class="az-next-box bad">
           <span>Need to clear this subject? Check exactly how much you need in the reappear exam.</span>
           <button type="button" class="btn btn-xs btn-primary" id="az-go-reappear-btn">
-            Open Reappear Checker <i class="fas fa-arrow-right"></i>
+            Open Reappear Checker <svg class="ico ico-arrow-right" aria-hidden="true"><use href="#ico-arrow-right"></use></svg>
           </button>
         </div>`;
         document.getElementById("az-go-reappear-btn")?.addEventListener("click", () => switchTab("reappear"));
@@ -790,7 +790,7 @@
         <div class="panel-head-row" style="flex-wrap: wrap; gap: 10px">
           <div>
             <span class="section-kicker">${esc(sub.code || "Subject")} &middot; ${esc(analysis.pattern.shortBadge)}</span>
-            <h2><i class="fas fa-rotate-right"></i> Reappear &amp; Improvement Analyzer</h2>
+            <h2><svg class="ico ico-rotate-right" aria-hidden="true"><use href="#ico-rotate-right"></use></svg> Reappear &amp; Improvement Analyzer</h2>
           </div>
           <div class="az-mode-switch" role="group" aria-label="Exam mode">
             <button type="button" class="az-mode-btn ${rpMode === "reappear" ? "active" : ""}" data-rp-mode="reappear">Reappear (E Grade)</button>
@@ -936,11 +936,11 @@
       </div>
       <div class="check-list" style="margin-top: 8px">
         <div class="check-row ${r.hypExamPass ? "pass" : "fail"}">
-          <i class="fas fa-${r.hypExamPass ? "check-circle" : "times-circle"}"></i>
+          <svg class="ico" aria-hidden="true"><use href="#ico-${r.hypExamPass ? "check-circle" : "times-circle"}"></use></svg>
           <span><strong>Replaced Exam Minimum (30%):</strong> ${fmt(r.hypExamWeight)} / ${fmt(r.examPoolMax)} (${r.hypExamPct.toFixed(1)}%) &mdash; needs &ge; ${fmt(r.minExam30)}.</span>
         </div>
         <div class="check-row ${r.hypOverallPass ? "pass" : "fail"}">
-          <i class="fas fa-${r.hypOverallPass ? "check-circle" : "times-circle"}"></i>
+          <svg class="ico" aria-hidden="true"><use href="#ico-${r.hypOverallPass ? "check-circle" : "times-circle"}"></use></svg>
           <span><strong>Overall Minimum (40%):</strong> ${fmt(r.hypTotal)} / ${fmt(r.totalMax)} (Retained ${fmt(r.retainedWeight)} + Hyp. Exam ${fmt(r.hypExamWeight)}).</span>
         </div>
       </div>`;
@@ -977,7 +977,7 @@
   }
 
   async function extractTextFromPdf(file) {
-    setImportStatus(`<i class="fas fa-spinner fa-spin"></i> Loading PDF reader (runs locally in your browser)...`);
+    setImportStatus(`<svg class="ico ico-spinner ico-spin" aria-hidden="true"><use href="#ico-spinner"></use></svg> Loading PDF reader (runs locally in your browser)...`);
     await loadExternalScript(PDFJS_CDN);
     const pdfjsLib = window.pdfjsLib;
     if (!pdfjsLib) throw new Error("PDF reader unavailable.");
@@ -987,7 +987,7 @@
     const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
     const chunks = [];
     for (let p = 1; p <= pdf.numPages; p++) {
-      setImportStatus(`<i class="fas fa-spinner fa-spin"></i> Reading PDF page ${p} of ${pdf.numPages}...`);
+      setImportStatus(`<svg class="ico ico-spinner ico-spin" aria-hidden="true"><use href="#ico-spinner"></use></svg> Reading PDF page ${p} of ${pdf.numPages}...`);
       const page = await pdf.getPage(p);
       const tc = await page.getTextContent();
       // Group text items by rounded Y coordinate so table rows remain on single lines
@@ -1008,13 +1008,13 @@
   }
 
   async function extractTextFromImage(file) {
-    setImportStatus(`<i class="fas fa-spinner fa-spin"></i> Loading OCR engine (first run takes a few seconds)...`);
+    setImportStatus(`<svg class="ico ico-spinner ico-spin" aria-hidden="true"><use href="#ico-spinner"></use></svg> Loading OCR engine (first run takes a few seconds)...`);
     await loadExternalScript(TESS_CDN);
     if (!window.Tesseract) throw new Error("OCR engine unavailable.");
     const res = await window.Tesseract.recognize(file, "eng", {
       logger: (m) => {
         if (m.status === "recognizing text") {
-          setImportStatus(`<i class="fas fa-spinner fa-spin"></i> Scanning screenshot... ${Math.round((m.progress || 0) * 100)}%`);
+          setImportStatus(`<svg class="ico ico-spinner ico-spin" aria-hidden="true"><use href="#ico-spinner"></use></svg> Scanning screenshot... ${Math.round((m.progress || 0) * 100)}%`);
         }
       },
     });
@@ -1089,7 +1089,7 @@
         <div class="controls-group">
           <button type="button" class="btn btn-sm btn-ghost" id="az-v-discard-btn">Discard</button>
           <button type="button" class="btn btn-sm btn-primary" id="az-v-confirm-btn">
-            <i class="fas fa-check"></i> Import Selected
+            <svg class="ico ico-check" aria-hidden="true"><use href="#ico-check"></use></svg> Import Selected
           </button>
         </div>
       </div>
@@ -1149,7 +1149,7 @@
       saveState();
       verifyQueue = [];
       renderVerificationTable();
-      setImportStatus(`<i class="fas fa-check-circle"></i> Imported ${picks.length} subject${picks.length > 1 ? "s" : ""}. Review your breakdown in Regular Analyzer.`, "ok");
+      setImportStatus(`<svg class="ico ico-check-circle" aria-hidden="true"><use href="#ico-check-circle"></use></svg> Imported ${picks.length} subject${picks.length > 1 ? "s" : ""}. Review your breakdown in Regular Analyzer.`, "ok");
       renderSubjectBar();
       switchTab("regular");
     });
@@ -1161,14 +1161,14 @@
       verifyQueue = [];
       renderVerificationTable();
       setImportStatus(
-        `<i class="fas fa-triangle-exclamation"></i> Could not detect LPU subject mark tables from ${esc(sourceLabel)}. Try copying text directly from <code>UMS &rarr; Student Dashboard &rarr; Marks Details</code> or add components manually.`,
+        `<svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg> Could not detect LPU subject mark tables from ${esc(sourceLabel)}. Try copying text directly from <code>UMS &rarr; Student Dashboard &rarr; Marks Details</code> or add components manually.`,
         "err"
       );
       return;
     }
     verifyQueue = parsed;
     setImportStatus(
-      `<i class="fas fa-circle-check"></i> Detected <strong>${parsed.length}</strong> unique subject${parsed.length > 1 ? "s" : ""} from ${esc(sourceLabel)}. Highlighted cells need verification before importing.`,
+      `<svg class="ico ico-circle-check" aria-hidden="true"><use href="#ico-circle-check"></use></svg> Detected <strong>${parsed.length}</strong> unique subject${parsed.length > 1 ? "s" : ""} from ${esc(sourceLabel)}. Highlighted cells need verification before importing.`,
       "ok"
     );
     renderVerificationTable();
@@ -1191,10 +1191,10 @@
           const txt = await extractTextFromImage(file);
           processExtractedText(txt, file.name);
         } else {
-          setImportStatus(`<i class="fas fa-triangle-exclamation"></i> Unsupported file type. Upload a .pdf, .png, .jpg, or .webp file.`, "err");
+          setImportStatus(`<svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg> Unsupported file type. Upload a .pdf, .png, .jpg, or .webp file.`, "err");
         }
       } catch (err) {
-        setImportStatus(`<i class="fas fa-triangle-exclamation"></i> ${esc(err?.message || "Failed to read file.")} You can also paste the text from UMS directly.`, "err");
+        setImportStatus(`<svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg> ${esc(err?.message || "Failed to read file.")} You can also paste the text from UMS directly.`, "err");
       } finally {
         if (fileInput) fileInput.value = "";
       }
@@ -1215,7 +1215,7 @@
     pasteBtn?.addEventListener("click", () => {
       const txt = pasteArea?.value || "";
       if (!txt.trim()) {
-        setImportStatus(`<i class="fas fa-circle-info"></i> Paste your LPU Marks Details text first.`, "info");
+        setImportStatus(`<svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg> Paste your LPU Marks Details text first.`, "info");
         return;
       }
       processExtractedText(txt, "pasted text");
