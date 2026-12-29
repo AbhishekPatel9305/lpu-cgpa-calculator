@@ -6,7 +6,7 @@
     <title>LPU CGPA Calculator | Academic Suite</title>
     <meta
       name="description"
-      content="5-route LPU CGPA & TGPA suite with official CGPA × 10 percentage, TGPA trend chart, 75% attendance tracker, active passing rules, LPU Academic Performance Analyzer (PDF/screenshot marks import & reappear checker), and A4 PDF marksheet."
+      content="Unofficial, student-built 5-route LPU CGPA & TGPA suite using LPU's CGPA × 10 conversion formula, with TGPA trend chart, attendance tracker, cited passing rules, LPU Academic Performance Analyzer (PDF/screenshot import & reappear checker), and offline A4 PDF marksheet."
     />
     <meta name="theme-color" content="#0b0d11" id="meta-theme-color" />
     <meta name="robots" content="index, follow" />
@@ -16,15 +16,15 @@
 
     <!-- Open Graph / WhatsApp / LinkedIn Preview -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="LPU CGPA Calculator | Official ×10 Academic Suite" />
-    <meta property="og:description" content="Fast TGPA & CGPA tracker with UMS import, 75% attendance guard, LPU Academic Performance Analyzer (PDF/image import & reappear checker), and A4 PDF marksheet." />
+    <meta property="og:title" content="LPU CGPA Calculator | Unofficial Student Academic Suite" />
+    <meta property="og:description" content="Unofficial, student-built TGPA & CGPA tracker with UMS import, attendance guard, Marks Analyzer (PDF/image import & reappear checker), and offline A4 PDF marksheet." />
     <meta property="og:url" content="https://lpu-cgpa-calculator-nu.vercel.app/" />
     <meta property="og:image" content="https://lpu-cgpa-calculator-nu.vercel.app/og-card.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="LPU CGPA Calculator | Official ×10 Academic Suite" />
-    <meta name="twitter:description" content="TGPA & CGPA tracker, 75% attendance guard, Marks Analyzer (PDF/image import) & PDF marksheet." />
+    <meta name="twitter:title" content="LPU CGPA Calculator | Unofficial Student Academic Suite" />
+    <meta name="twitter:description" content="Unofficial student-built TGPA & CGPA tracker, attendance guard, Marks Analyzer & offline PDF marksheet." />
     <meta name="twitter:image" content="https://lpu-cgpa-calculator-nu.vercel.app/og-card.png" />
 
     <script type="application/ld+json">
@@ -35,7 +35,7 @@
         "url": "https://lpu-cgpa-calculator-nu.vercel.app/",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Web",
-        "description": "Free client-side LPU CGPA and TGPA suite using the official CGPA × 10 formula, with UMS paste import, 75% attendance guard, active passing rules, LPU Academic Performance Analyzer (PDF/screenshot import, verdict & grade estimate, reappear checker), and A4 PDF marksheet export.",
+        "description": "Free unofficial, student-built client-side LPU CGPA and TGPA suite using LPU's CGPA × 10 conversion formula, with UMS paste import, attendance guard, cited passing rules, LPU Academic Performance Analyzer, and offline A4 PDF marksheet export.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
       }
     </script>
@@ -146,9 +146,9 @@
       <section class="page-view" id="view-calculator" data-view="calculator" aria-label="CGPA Calculator">
         <div class="compact-hero">
           <div>
-            <span class="hero-kicker">Official LPU Grading Scale</span>
+            <span class="hero-kicker">Unofficial &middot; Student-Built for LPU</span>
             <h1>LPU <span class="hero-accent">CGPA</span> Calculator</h1>
-            <p class="hero-sub">Accurate TGPA, CGPA, and percentage calculation on the 10-point scale.</p>
+            <p class="hero-sub">TGPA, CGPA, and percentage calculation on LPU&rsquo;s 10-point scale. Not affiliated with LPU.</p>
           </div>
           <div class="hero-actions no-print">
             <button type="button" id="hero-demo-btn" class="btn btn-primary btn-sm">
@@ -233,9 +233,9 @@
             <div class="disclaimer-box">
               <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
               <p>
-                Calculations follow the standard LPU grade table and official
-                <strong>CGPA &times; 10</strong> percentage formula. Final results may vary due to
-                relative grading. Entries are saved locally in your browser.
+                Unofficial student-built tool. Calculations follow LPU&rsquo;s published grade table and
+                <strong>CGPA &times; 10</strong> conversion formula. Final results may vary due to
+                relative grading. Entries stay strictly in your browser.
               </p>
             </div>
           </div>
@@ -462,7 +462,7 @@
       <section class="page-view hidden" id="view-guidelines" data-view="guidelines" aria-label="Passing Rules">
         <div class="page-header">
           <div>
-            <span class="section-kicker">Official Policy Reference</span>
+            <span class="section-kicker">Exam Policy Reference</span>
             <h1>Passing Criteria &amp; Exam Rules</h1>
             <p>
               A concise summary of course completion standards, reappear attempts, and exam
@@ -577,8 +577,9 @@
           </div>
         </div>
         <p class="criteria-note" style="margin-top: 8px">
-          Reference circular: <code>LPU/DOE/IC/220412/002</code> and official transcript notes.
-          Always verify course-specific instructions on UMS.
+          Sources: Circular <code>LPU/DOE/IC/220412/002</code>, transcript notes, and
+          <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener noreferrer">LPU Grading System Guide</a>.
+          <strong>Last verified: December 29, 2026</strong>. Always verify course-specific instructions on UMS.
         </p>
       </section>
 
@@ -768,9 +769,9 @@
               </table>
             </div>
             <p class="criteria-note">
-              Official LPU grading scale (Ref. <code>LPU/DOE/IC/220412/002</code>).
+              Published LPU grading scale (Ref. <code>LPU/DOE/IC/220412/002</code>).
               <strong>R</strong>, <strong>S</strong>, and <strong>U</strong> are excluded from CGPA.
-              Percentage conversion: <strong>CGPA &times; 10</strong>.
+              Percentage conversion: <strong>CGPA &times; 10</strong>. <strong>Last verified: December 29, 2026</strong>.
             </p>
           </div>
 
@@ -802,7 +803,7 @@
                 rel="noopener noreferrer"
                 class="btn btn-sm"
               >
-                <svg class="ico ico-book" aria-hidden="true"><use href="#ico-book"></use></svg> Official LPU Grading System Guide
+                <svg class="ico ico-book" aria-hidden="true"><use href="#ico-book"></use></svg> LPU Grading System Guide
               </a>
             </div>
           </div>
@@ -813,7 +814,7 @@
           <h2>Frequently Asked Questions</h2>
           <div class="faq-grid">
             <div class="faq-card">
-              <strong>Official LPU Divisions (Transcript Rule)</strong>
+              <strong>LPU Divisions (Transcript Note)</strong>
               <p><strong>First with Distinction:</strong> 9.0+ CGPA (all courses passed on 1st attempt). <strong>First Division:</strong> 7.0 to &lt; 9.0 CGPA.</p>
             </div>
             <div class="faq-card">
@@ -826,7 +827,7 @@
             </div>
             <div class="faq-card">
               <strong>How does LPU convert CGPA to percentage?</strong>
-              <p>LPU officially specifies <code>Percentage = CGPA × 10</code>. All calculations stay strictly in your browser&rsquo;s local storage.</p>
+              <p>LPU&rsquo;s published transcript note specifies <code>Percentage = CGPA × 10</code>. All calculations stay strictly in your browser&rsquo;s local storage.</p>
             </div>
           </div>
         </div>
@@ -839,11 +840,23 @@
             <button type="button" id="replay-tour-btn" class="footer-tour-btn">
               <svg class="ico ico-compass" aria-hidden="true"><use href="#ico-compass"></use></svg> Tour Guide
             </button>
+            <button type="button" id="about-btn" class="footer-link-btn">
+              <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg> About
+            </button>
+            <button type="button" id="privacy-btn" class="footer-link-btn">
+              <svg class="ico ico-shield-halved" aria-hidden="true"><use href="#ico-shield-halved"></use></svg> Privacy
+            </button>
+            <a
+              href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator/issues/new"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg> Report a bug</a
+            >
             <a
               href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/"
               target="_blank"
               rel="noopener noreferrer"
-              ><svg class="ico ico-book" aria-hidden="true"><use href="#ico-book"></use></svg> Grading System Info</a
+              ><svg class="ico ico-book" aria-hidden="true"><use href="#ico-book"></use></svg> Grading Guide</a
             >
             <a
               href="https://github.com/AbhishekPatel9305"
@@ -864,7 +877,7 @@
               ><svg class="ico ico-instagram" aria-hidden="true"><use href="#ico-instagram"></use></svg> Instagram</a
             >
           </div>
-          <p class="copyright">Built for Lovely Professional University students &middot; All data stays in your browser.</p>
+          <p class="copyright">Unofficial, student-built tool for LPU students (not affiliated with LPU) &middot; All data stays in your browser.</p>
         </div>
       </footer>
     </main>
@@ -922,6 +935,26 @@
             <button type="button" id="confirm-cancel-btn" class="btn btn-sm btn-ghost">Cancel</button>
             <button type="button" id="confirm-ok-btn" class="btn btn-sm btn-danger">Reset All</button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- About / Privacy Trust Modal -->
+    <div class="cmd-backdrop hidden no-print" id="trust-backdrop" role="dialog" aria-modal="true" aria-labelledby="trust-title">
+      <div class="cmd-dialog" style="max-width: 480px">
+        <div class="cmd-input-wrap" style="justify-content: space-between">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.9rem">
+            <svg class="ico ico-shield-halved" style="color:var(--accent)" aria-hidden="true"><use href="#ico-shield-halved"></use></svg>
+            <span id="trust-title">About</span>
+          </div>
+          <button type="button" id="trust-close-btn" class="btn-icon" aria-label="Close dialog">
+            <svg class="ico ico-times" aria-hidden="true"><use href="#ico-times"></use></svg>
+          </button>
+        </div>
+        <div id="trust-body" style="padding: 14px 16px; display: grid; gap: 10px; font-size: 0.82rem; line-height: 1.55; color: var(--ink-secondary)"></div>
+        <div style="padding: 0 16px 14px; display: flex; justify-content: flex-end; gap: 8px">
+          <a href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator/issues/new" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Report a bug</a>
+          <button type="button" id="trust-ok-btn" class="btn btn-sm btn-primary">Close</button>
         </div>
       </div>
     </div>

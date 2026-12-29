@@ -160,7 +160,7 @@ test("buildFormattedSummary produces clean subject-wise transcript", () => {
   assert.ok(txt.includes("A+ (9)"));
   assert.ok(txt.includes("F (Fail/Backlog)"));
   assert.ok(txt.includes("I (Incomplete)"));
-  assert.ok(txt.includes("Official % (×10)"));
+  assert.ok(txt.includes("Percentage (×10)"));
   assert.ok(txt.includes("Backlogs (F)       : 1"));
 });
 

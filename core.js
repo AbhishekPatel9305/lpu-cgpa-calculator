@@ -79,11 +79,11 @@
     if (!hasData) return { label: "No data yet", tier: "idle", insight: "Enter course credits and marks or grades to generate your academic summary." };
     if (cgpa >= 9.0) {
       if (hasZeroGrade) {
-        return { label: "First Division", tier: "good", insight: "CGPA is 9.0+, but official First with Distinction requires passing all courses on the 1st attempt." };
+        return { label: "First Division", tier: "good", insight: "CGPA is 9.0+, but First with Distinction requires passing all courses on the 1st attempt." };
       }
-      return { label: "First w/ Distinction", tier: "great", insight: "Meets official LPU First with Distinction (≥ 9.0 CGPA, 1st attempt pass in all courses)." };
+      return { label: "First w/ Distinction", tier: "great", insight: "Meets LPU's cited First with Distinction note (≥ 9.0 CGPA, 1st attempt pass in all courses)." };
     }
-    if (cgpa >= 7.0) return { label: "First Division", tier: "good", insight: `Official First Division (7.0–8.99). Within +${(9.0 - cgpa).toFixed(2)} CGPA of Distinction (9.00, 1st attempt).` };
+    if (cgpa >= 7.0) return { label: "First Division", tier: "good", insight: `First Division (7.0–8.99). Within +${(9.0 - cgpa).toFixed(2)} CGPA of Distinction (9.00, 1st attempt).` };
     if (cgpa >= 5.0) return { label: "Pass (Regular)", tier: "mid", insight: `Meets Regular degree minimum (≥ 5.0). Within +${(7.0 - cgpa).toFixed(2)} CGPA of First Division (7.00).` };
     if (cgpa >= 4.0) return { label: "Distance Min (4.0+)", tier: "mid", insight: `Meets Distance minimum (≥ 4.0), but Regular programmes require ≥ 5.0 CGPA (+${(5.0 - cgpa).toFixed(2)}).` };
     return { label: "Below Minimum", tier: "low", insight: "Below minimum CGPA requirement (5.0 Regular / 4.0 Distance). Clear E/F/G/M courses first." };
@@ -503,7 +503,7 @@
     const lines = [];
     const rule = "────────────────────────────────────────────";
     lines.push("LPU CGPA CALCULATOR  ·  ACADEMIC SUMMARY");
-    lines.push(dateLabel ? `Report Date: ${dateLabel}` : "Official 10-Point Scale (CGPA × 10)");
+    lines.push(dateLabel ? `Report Date: ${dateLabel}` : "10-Point Scale (CGPA × 10)");
     lines.push(rule);
     lines.push("");
 
@@ -581,7 +581,7 @@
 
     lines.push(rule);
     lines.push(`Overall CGPA       : ${overall.hasData ? overall.cgpa.toFixed(2) : "--"} / 10.00`);
-    lines.push(`Official % (×10)   : ${overall.hasData ? overall.percentage.toFixed(1) + "%" : "--"}`);
+    lines.push(`Percentage (×10)   : ${overall.hasData ? overall.percentage.toFixed(1) + "%" : "--"}`);
     lines.push(`Total Credits      : ${overall.hasData ? overall.totalCredits : 0}`);
     lines.push(`Academic Standing  : ${overall.standing.label}`);
     if (overall.totalBacklogs > 0) lines.push(`Backlogs (F)       : ${overall.totalBacklogs}`);

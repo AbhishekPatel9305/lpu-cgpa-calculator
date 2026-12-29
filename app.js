@@ -970,7 +970,7 @@ document.addEventListener("DOMContentLoaded", () => {
         : "";
 
     const profileLine = [studentProfile.name, studentProfile.reg ? `Reg. ${studentProfile.reg}` : ""].filter(Boolean).join(" · ");
-    const subMeta = profileLine ? `${escapeHtml(profileLine)} · Official Conversion (CGPA × 10)` : "Unofficial Grade & CGPA Summary · Official Conversion (CGPA × 10)";
+    const subMeta = profileLine ? `${escapeHtml(profileLine)} · Unofficial Student Summary (CGPA × 10)` : "Unofficial Student-Built Summary · CGPA × 10 Conversion";
     document.getElementById("print-sheet").innerHTML = `
       <div class="ps-header">
         <div class="ps-brand">
@@ -989,7 +989,7 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
       <div class="ps-kpi-grid">
         <div class="ps-kpi"><small>Overall CGPA</small><strong>${cgpaTxt} / 10</strong></div>
-        <div class="ps-kpi"><small>Official % (&times;10)</small><strong>${pctTxt}</strong></div>
+        <div class="ps-kpi"><small>Percentage (&times;10)</small><strong>${pctTxt}</strong></div>
         <div class="ps-kpi"><small>Total Credits</small><strong>${crTxt}</strong></div>
         <div class="ps-kpi"><small>Standing</small><strong>${escapeHtml(overall.standing.label)}</strong></div>
       </div>
@@ -1082,7 +1082,7 @@ document.addEventListener("DOMContentLoaded", () => {
     doc.setFontSize(8.2);
     doc.setTextColor(205, 210, 218);
     const pdfProfile = [studentProfile.name, studentProfile.reg ? `Reg. ${studentProfile.reg}` : ""].filter(Boolean).join(" · ");
-    doc.text(pdfProfile || "Academic Performance Report  ·  Official Formula: CGPA × 10", margin + 16, 19.2);
+    doc.text(pdfProfile || "Unofficial Student Summary  ·  Formula: CGPA × 10", margin + 16, 19.2);
     doc.setFont("courier", "normal");
     doc.text(`Date: ${dateLabel}`, W - margin, 12.8, { align: "right" });
     doc.text("lpu-cgpa-calculator-nu.vercel.app", W - margin, 19.2, { align: "right" });
@@ -1093,7 +1093,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const boxW = (W - margin * 2 - gap * 3) / 4;
     const kpis = [
       ["OVERALL CGPA", overall.hasData ? `${overall.cgpa.toFixed(2)} / 10` : "--"],
-      ["OFFICIAL % (x10)", overall.hasData ? `${overall.percentage.toFixed(1)}%` : "--"],
+      ["PERCENTAGE (x10)", overall.hasData ? `${overall.percentage.toFixed(1)}%` : "--"],
       ["TOTAL CREDITS", overall.hasData ? String(overall.totalCredits) : "0"],
       ["STANDING", overall.standing.label],
     ];
@@ -1628,6 +1628,35 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // About & Privacy modal
+  const trustBackdrop = document.getElementById("trust-backdrop");
+  const trustTitle = document.getElementById("trust-title");
+  const trustBody = document.getElementById("trust-body");
+  function openTrustModal(kind) {
+    if (!trustBackdrop || !trustTitle || !trustBody) return;
+    if (kind === "privacy") {
+      trustTitle.textContent = "Privacy & Local Storage";
+      trustBody.innerHTML = `<p><strong>100% browser-local:</strong> Your terms, marks, attendance logs, student name, registration number, and Analyzer entries are saved only in your browser&rsquo;s <code>localStorage</code>.</p>
+        <p><strong>Zero uploads, zero login:</strong> This site has no backend, no database, and no analytics trackers. UMS paste text, PDF uploads, and screenshot OCR are processed entirely on your device.</p>
+        <p><strong>Offline libraries:</strong> Icons are inline SVG and PDF export (<code>jsPDF</code>) is bundled locally for offline use.</p>`;
+    } else {
+      trustTitle.textContent = "About This Tool";
+      trustBody.innerHTML = `<p><strong>Unofficial &amp; student-built:</strong> LPU CGPA Calculator is an independent, free academic utility maintained for Lovely Professional University students. It is not affiliated with or endorsed by LPU.</p>
+        <p><strong>Rule sources:</strong> Grading scale and passing rules reference circular <code>LPU/DOE/IC/220412/002</code>, transcript notes, and <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener noreferrer">LPU&rsquo;s Grading System Guide</a> (<strong>Last verified: December 29, 2026</strong>).</p>
+        <p><strong>Always verify on UMS:</strong> Actual grades may differ due to relative grading or updated circulars.</p>`;
+    }
+    trustBackdrop.classList.remove("hidden");
+    document.getElementById("trust-ok-btn")?.focus();
+  }
+  function closeTrustModal() {
+    trustBackdrop?.classList.add("hidden");
+  }
+  document.getElementById("about-btn")?.addEventListener("click", () => openTrustModal("about"));
+  document.getElementById("privacy-btn")?.addEventListener("click", () => openTrustModal("privacy"));
+  document.getElementById("trust-close-btn")?.addEventListener("click", closeTrustModal);
+  document.getElementById("trust-ok-btn")?.addEventListener("click", closeTrustModal);
+  trustBackdrop?.addEventListener("click", (e) => { if (e.target === trustBackdrop) closeTrustModal(); });
+
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
@@ -1639,6 +1668,7 @@ document.addEventListener("DOMContentLoaded", () => {
       showToast("All entries are saved locally in your browser.");
     } else if (e.key === "Escape") {
       if (confirmBackdrop && !confirmBackdrop.classList.contains("hidden")) closeConfirm(false);
+      if (trustBackdrop && !trustBackdrop.classList.contains("hidden")) closeTrustModal();
       if (!cmdBackdrop.classList.contains("hidden")) closeCmd();
       if (!umsBackdrop.classList.contains("hidden")) closeUmsModal();
       if (!infoBackdrop.classList.contains("hidden")) closeInfoModal();

@@ -1279,6 +1279,20 @@ tbody td:nth-child(3) { font-family: "JetBrains Mono", monospace; font-weight: 7
   padding: 0;
 }
 .footer-tour-btn:hover { text-decoration: underline; }
+.footer-link-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+}
+.footer-link-btn:hover { color: var(--accent); }
 
 /* ================= FIRST-VISIT INTERACTIVE TOUR GUIDE ================= */
 .tour-backdrop {
