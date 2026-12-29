@@ -1,0 +1,44 @@
+name: CI Tests & Audit
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Syntax, Unit Tests & Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax check all JavaScript files
+        run: |
+          for f in core.js analyzer.js app.js analyzer-ui.js tour.js sw.js modules/*.js; do
+            node --check "$f"
+          done
+
+      - name: Run core engine tests
+        run: node tests/core.test.mjs
+
+      - name: Run analyzer engine tests
+        run: node tests/analyzer.test.mjs
+
+      - name: Run service worker cache tests
+        run: node tests/sw.test.mjs
+
+      - name: Run inline icon & offline asset tests
+        run: node tests/icons.test.mjs
+
+      - name: Run structural & punctuation audit
+        run: node audit.mjs
