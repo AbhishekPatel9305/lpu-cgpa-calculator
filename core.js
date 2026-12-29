@@ -11,16 +11,18 @@
   "use strict";
 
   const GRADE_META = [
-    { grade: "O", points: 10, range: "90 - 100", cls: "gp-hi", color: "#10b981", desc: "Outstanding" },
-    { grade: "A+", points: 9, range: "80 - 89", cls: "gp-hi", color: "#059669", desc: "Excellent" },
-    { grade: "A", points: 8, range: "70 - 79", cls: "gp-mid", color: "#3b82f6", desc: "Very Good" },
+    { grade: "O", points: 10, range: "90 - 100", cls: "gp-hi", color: "#0b7a57", desc: "Outstanding" },
+    { grade: "A+", points: 9, range: "80 - 89", cls: "gp-hi", color: "#2eb88a", desc: "Excellent" },
+    { grade: "A", points: 8, range: "70 - 79", cls: "gp-mid", color: "#2563eb", desc: "Very Good" },
     { grade: "B+", points: 7, range: "60 - 69", cls: "gp-mid", color: "#60a5fa", desc: "Good" },
-    { grade: "B", points: 6, range: "50 - 59", cls: "gp-low", color: "#ff6a1a", desc: "Above Average" },
-    { grade: "C", points: 5, range: "45 - 49", cls: "gp-low", color: "#fb923c", desc: "Average" },
-    { grade: "D", points: 4, range: "40 - 44", cls: "gp-low", color: "#f59e0b", desc: "Pass" },
-    { grade: "E", points: 0, range: "Below 40", cls: "gp-fail", color: "#f43f5e", desc: "Reappear" },
-    { grade: "F", points: 0, range: "—", cls: "gp-backlog", color: "#e11d48", desc: "Backlog" },
-    { grade: "I", points: 0, range: "—", cls: "gp-inc", color: "#8b5cf6", desc: "Incomplete" },
+    { grade: "B", points: 6, range: "50 - 59", cls: "gp-low", color: "#e86a2a", desc: "Above Average" },
+    { grade: "C", points: 5, range: "45 - 49", cls: "gp-low", color: "#f59e0b", desc: "Average" },
+    { grade: "D", points: 4, range: "40 - 44", cls: "gp-low", color: "#fbbf24", desc: "Marginal (Pass)" },
+    { grade: "E", points: 0, range: "Below 40", cls: "gp-fail", color: "#e11d48", desc: "Reappear" },
+    { grade: "F", points: 0, range: "—", cls: "gp-backlog", color: "#be123c", desc: "Fail / Backlog" },
+    { grade: "G", points: 0, range: "—", cls: "gp-backlog", color: "#9f1239", desc: "Backlog (5 chances used)" },
+    { grade: "M", points: 0, range: "—", cls: "gp-inc", color: "#64748b", desc: "Mapped (Unstudied)" },
+    { grade: "I", points: 0, range: "—", cls: "gp-inc", color: "#7c3aed", desc: "Incomplete" },
   ];
 
   const POINTS_TO_GRADE = {
@@ -34,16 +36,21 @@
     0: "E",
   };
 
-  // Supports both numeric string ("0", "10") and distinct zero-point letters ("E", "F", "I")
+  // Supports numeric strings ("0".."10") and official special letters (E, F, G, M, I, R, S, U)
   function parseGradeSelection(rawVal) {
     const val = String(rawVal ?? "").trim().toUpperCase();
-    if (val === "F") return { points: 0, letter: "F", flag: "BACKLOG (F)", isZero: true };
-    if (val === "I") return { points: 0, letter: "I", flag: "INCOMPLETE (I)", isZero: true };
-    if (val === "E" || val === "0") return { points: 0, letter: "E", flag: "REAPPEAR (E)", isZero: true };
+    if (val === "F") return { points: 0, letter: "F", flag: "FAIL / BACKLOG (F)", isZero: true, excluded: false };
+    if (val === "G") return { points: 0, letter: "G", flag: "BACKLOG (G · MAX A)", isZero: true, excluded: false };
+    if (val === "M") return { points: 0, letter: "M", flag: "MAPPED (M · BACKLOG)", isZero: true, excluded: false };
+    if (val === "I") return { points: 0, letter: "I", flag: "INCOMPLETE (I)", isZero: true, excluded: false };
+    if (val === "R") return { points: null, letter: "R", flag: "RESUBMISSION (R)", isZero: false, excluded: true };
+    if (val === "S") return { points: null, letter: "S", flag: "SATISFACTORY (0-CR)", isZero: false, excluded: true };
+    if (val === "U") return { points: null, letter: "U", flag: "UNSATISFACTORY (0-CR)", isZero: false, excluded: true };
+    if (val === "E" || val === "0") return { points: 0, letter: "E", flag: "REAPPEAR (E)", isZero: true, excluded: false };
     const n = Number(val);
     if (!Number.isFinite(n) || n < 0 || n > 10) return null;
     const letter = POINTS_TO_GRADE[n] || "E";
-    return { points: n, letter, flag: n === 0 ? "REAPPEAR (E)" : "", isZero: n === 0 };
+    return { points: n, letter, flag: n === 0 ? "REAPPEAR (E)" : "", isZero: n === 0, excluded: false };
   }
 
   function getPointsFromMarks(marks) {
@@ -81,13 +88,19 @@
     return cgpa * 10;
   }
 
-  function getStanding(cgpa, hasData) {
+  // Official LPU Division Rules (Transcript Point 5 & 6)
+  function getStanding(cgpa, hasData, hasZeroGrade = false) {
     if (!hasData) return { label: "No data yet", tier: "idle", insight: "Enter course credits and marks or grades to generate your academic summary." };
-    if (cgpa >= 8.5) return { label: "Distinction", tier: "great", insight: `Distinction standing maintained. Target ${Math.max(8.5, cgpa).toFixed(2)}+ in upcoming terms to sustain this tier.` };
-    if (cgpa >= 7.0) return { label: "First Class", tier: "good", insight: `Within +${(8.5 - cgpa).toFixed(2)} CGPA of Distinction (8.50).` };
-    if (cgpa >= 5.0) return { label: "Good Standing", tier: "mid", insight: `Within +${(7.0 - cgpa).toFixed(2)} CGPA of First Class (7.00).` };
-    if (cgpa >= 4.0) return { label: "Pass Standing", tier: "mid", insight: "Prioritize high-credit core courses to raise your cumulative average." };
-    return { label: "Academic Alert", tier: "low", insight: "Clearing pending Reappear (E) or Backlog (F) courses delivers the largest CGPA improvement." };
+    if (cgpa >= 9.0) {
+      if (hasZeroGrade) {
+        return { label: "First Division", tier: "good", insight: "CGPA is 9.0+, but official First with Distinction requires passing all courses on the 1st attempt." };
+      }
+      return { label: "First w/ Distinction", tier: "great", insight: "Meets official LPU First with Distinction (≥ 9.0 CGPA, 1st attempt pass in all courses)." };
+    }
+    if (cgpa >= 7.0) return { label: "First Division", tier: "good", insight: `Official First Division (7.0–8.99). Within +${(9.0 - cgpa).toFixed(2)} CGPA of Distinction (9.00, 1st attempt).` };
+    if (cgpa >= 5.0) return { label: "Pass (Regular)", tier: "mid", insight: `Meets Regular degree minimum (≥ 5.0). Within +${(7.0 - cgpa).toFixed(2)} CGPA of First Division (7.00).` };
+    if (cgpa >= 4.0) return { label: "Distance Min (4.0+)", tier: "mid", insight: `Meets Distance minimum (≥ 4.0), but Regular programmes require ≥ 5.0 CGPA (+${(5.0 - cgpa).toFixed(2)}).` };
+    return { label: "Below Minimum", tier: "low", insight: "Below minimum CGPA requirement (5.0 Regular / 4.0 Distance). Clear E/F/G/M courses first." };
   }
 
   function computeTermMetrics(term) {
@@ -126,6 +139,11 @@
     const dist = {};
 
     for (const s of subjects) {
+      const type = s.type === "grade" ? "grade" : "marks";
+      const parsedGrade = type === "grade" ? parseGradeSelection(s.grade) : null;
+      // Zero-credit S/U/R courses never count toward CGPA and may legitimately carry 0 credits
+      if (parsedGrade && parsedGrade.excluded) continue;
+
       const rawC = s.credits === undefined || s.credits === null ? "" : String(s.credits).trim();
       const cVal = rawC === "" ? null : Number(rawC);
       const cInvalid = rawC !== "" && (!Number.isFinite(cVal) || cVal < 0.5 || cVal > 10);
@@ -134,7 +152,6 @@
         continue;
       }
 
-      const type = s.type === "grade" ? "grade" : "marks";
       let pts = null;
       let projPts = null;
       let letter = null;
@@ -153,14 +170,11 @@
           letter = getGradeLabel(pts);
           isZero = mVal < 40;
         }
-      } else {
-        const parsed = parseGradeSelection(s.grade);
-        if (parsed) {
-          pts = parsed.points;
-          projPts = parsed.points;
-          letter = parsed.letter;
-          isZero = parsed.isZero;
-        }
+      } else if (parsedGrade && !parsedGrade.excluded) {
+        pts = parsedGrade.points;
+        projPts = parsedGrade.points;
+        letter = parsedGrade.letter;
+        isZero = parsedGrade.isZero;
       }
 
       if (cVal !== null && pts !== null) {
@@ -168,7 +182,7 @@
         points += pts * cVal;
         projectedPoints += projPts * cVal;
         if (isZero) {
-          if (letter === "F") backlogCount += 1;
+          if (letter === "F" || letter === "G" || letter === "M") backlogCount += 1;
           else failCount += 1;
         }
         dist[letter] = (dist[letter] || 0) + cVal;
@@ -237,11 +251,11 @@
     const lastValid = [...termResults].reverse().find((r) => r.valid);
     const tgpa = lastValid ? lastValid.tgpa : null;
     const percentage = hasData ? cgpaToPercentage(cgpa) : 0;
-    const standing = getStanding(cgpa, hasData);
+    const standing = getStanding(cgpa, hasData, totalBacklogs + totalFails > 0);
 
     let insight = standing.insight;
     if (totalBacklogs > 0) {
-      insight = `${totalBacklogs} Backlog (F) course${totalBacklogs > 1 ? "s" : ""}${totalFails > 0 ? ` and ${totalFails} Reappear/Incomplete` : ""} recorded. Clearing high-credit pending courses yields the highest CGPA gain.`;
+      insight = `${totalBacklogs} Backlog (F/G/M) course${totalBacklogs > 1 ? "s" : ""}${totalFails > 0 ? ` and ${totalFails} Reappear/Incomplete` : ""} recorded. Clearing high-credit pending courses yields the highest CGPA gain.`;
     } else if (totalFails > 0) {
       insight = `${totalFails} Reappear/Incomplete (E/I) course${totalFails > 1 ? "s" : ""} recorded. Completing them will raise your cumulative average.`;
     } else if (topOpportunity && hasData && cgpa < 9.5) {
@@ -336,9 +350,49 @@
     ];
   }
 
+  // Official Reappear Weightage Requirement (combined MTE + ETE weightage; CA + Att carry forward)
+  function computeReappearRequirement(mteWeight, eteWeight, caWeighted, attWeighted) {
+    const mte = Number(mteWeight);
+    const ete = Number(eteWeight);
+    const ca = Number(caWeighted);
+    const att = Number(attWeighted);
+    if (
+      !Number.isFinite(mte) || mte < 0 ||
+      !Number.isFinite(ete) || ete <= 0 ||
+      !Number.isFinite(ca) || ca < 0 ||
+      !Number.isFinite(att) || att < 0
+    ) {
+      return { valid: false, message: "Enter valid non-negative weightages (ETE weight must be > 0)." };
+    }
+    const combinedWeight = mte + ete;
+    const totalWeight = combinedWeight + ca + att;
+    if (combinedWeight <= 0 || totalWeight > 100.01) {
+      return { valid: false, message: `Total weightage (${totalWeight.toFixed(1)}) cannot exceed 100.` };
+    }
+    const minExam30 = combinedWeight * 0.30; // 30% of combined (MTE + ETE)
+    const minForOverall40 = Math.max(0, 40 - (ca + att)); // Overall weightage >= 40
+    const requiredWeighted = Math.max(minExam30, minForOverall40);
+    const requiredPct = (requiredWeighted / combinedWeight) * 100;
+    const maxPossibleOverall = ca + att + combinedWeight;
+    const achievable = requiredWeighted <= combinedWeight + 1e-9;
+
+    return {
+      valid: true,
+      combinedWeight,
+      internalTotal: ca + att,
+      minExam30,
+      minForOverall40,
+      requiredWeighted,
+      requiredPct,
+      maxPossibleOverall,
+      achievable,
+      boundBy: minForOverall40 > minExam30 ? "overall-40" : "exam-30",
+    };
+  }
+
   // Client-side UMS / spreadsheet paste parser — supports tabs, commas, pipes, or multi-space columns
   function parseUmsPaste(rawText) {
-    const validGrades = new Set(["O", "A+", "A", "B+", "B", "C", "D", "E", "F", "I"]);
+    const validGrades = new Set(["O", "A+", "A", "B+", "B", "C", "D", "E", "F", "G", "M", "I", "R", "S", "U"]);
     const gradeToValue = {
       O: "10",
       "A+": "9",
@@ -349,7 +403,12 @@
       D: "4",
       E: "E",
       F: "F",
+      G: "G",
+      M: "M",
       I: "I",
+      R: "R",
+      S: "S",
+      U: "U",
     };
     const lines = String(rawText || "").split(/\r?\n/);
     const parsed = [];
@@ -526,16 +585,26 @@
         } else {
           const parsed = parseGradeSelection(s.grade);
           if (parsed) {
-            scoreStr = "Grade";
+            scoreStr = parsed.excluded ? "Non-CGPA" : "Grade";
             gradeStr =
               parsed.letter === "F"
-                ? "F (Backlog)"
-                : parsed.letter === "I"
-                  ? "I (Incomplete)"
-                  : parsed.letter === "E"
-                    ? "E (Reappear)"
-                    : parsed.letter;
-            ptsStr = String(parsed.points);
+                ? "F (Fail/Backlog)"
+                : parsed.letter === "G"
+                  ? "G (Backlog)"
+                  : parsed.letter === "M"
+                    ? "M (Mapped)"
+                    : parsed.letter === "I"
+                      ? "I (Incomplete)"
+                      : parsed.letter === "R"
+                        ? "R (Resubmission)"
+                        : parsed.letter === "S"
+                          ? "S (Satisfactory)"
+                          : parsed.letter === "U"
+                            ? "U (Unsatisfactory)"
+                            : parsed.letter === "E"
+                              ? "E (Reappear)"
+                              : parsed.letter;
+            ptsStr = parsed.excluded ? "—" : String(parsed.points);
           } else if (crRaw === "") {
             return;
           }
@@ -579,6 +648,7 @@
     computeOverall,
     computeAttendance,
     getPlacementReference,
+    computeReappearRequirement,
     parseUmsPaste,
     checkPassingCriteria,
     buildFormattedSummary,

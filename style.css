@@ -669,6 +669,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .tool-grid-asym { display: grid; grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.28fr); gap: 14px; }
 .tool-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 .tool-form-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tool-form-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 .tool-output { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--surface-subtle); border: 1px solid var(--line); font-size: 0.84rem; line-height: 1.5; }
 .tool-output strong { color: var(--accent); }
@@ -737,6 +738,17 @@ tbody td:nth-child(3) { font-family: "JetBrains Mono", monospace; font-weight: 7
 .faq-card { padding: 12px 14px; border-radius: 8px; background: var(--surface-header); border: 1px solid var(--line); }
 .faq-card > strong { display: block; font-size: 0.83rem; margin-bottom: 3px; }
 .faq-card p { font-size: 0.77rem; color: var(--ink-secondary); line-height: 1.5; }
+
+/* Policy Update Grid & Support Strip */
+.policy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.policy-card { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line-strong); border-left: 3px solid var(--accent); box-shadow: var(--shadow-xs); }
+.policy-card .p-tag { display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 4px; }
+.policy-card strong { display: block; font-size: 0.85rem; margin-bottom: 3px; color: var(--ink); }
+.policy-card p { font-size: 0.77rem; color: var(--ink-secondary); line-height: 1.48; }
+.policy-card small { display: block; margin-top: 5px; font-size: 0.7rem; color: var(--ink-muted); }
+.gp-map { background: var(--surface-subtle); color: var(--ink-secondary); border: 1px solid var(--line); }
+.gp-su { background: var(--emerald-soft); color: var(--emerald); }
+@media (max-width: 780px) { .policy-grid { grid-template-columns: 1fr; } }
 
 .slider-big { font-family: "JetBrains Mono", monospace; font-size: 1.9rem; font-weight: 700; color: var(--accent); line-height: 1; }
 .att-bar-track { margin-top: 10px; height: 7px; border-radius: 999px; background: var(--track); overflow: hidden; }
@@ -832,7 +844,7 @@ tbody td:nth-child(3) { font-family: "JetBrains Mono", monospace; font-weight: 7
   .fail-indicator-container { grid-area: status; }
   /* 16px prevents iOS Safari auto-zoom when tapping fields */
   input[type="text"], input[type="number"], select, .ums-textarea { font-size: 16px; height: 40px; }
-  .tool-form, .tool-form-3, .quick-body, .faq-grid { grid-template-columns: 1fr; }
+  .tool-form, .tool-form-3, .tool-form-4, .quick-body, .faq-grid { grid-template-columns: 1fr; }
   .skip-grid { grid-template-columns: repeat(3, 1fr); }
   .course-row { grid-template-columns: 1fr auto; }
   .course-btns { grid-column: 1 / -1; justify-content: flex-end; }

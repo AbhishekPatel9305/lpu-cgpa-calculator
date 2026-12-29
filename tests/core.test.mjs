@@ -28,29 +28,65 @@ test("4-credit relative-curve projection boundaries", () => {
   assert.equal(core.getProjectedPoints(88, 3, 9), 9);
 });
 
-test("E = Reappear, F = Backlog, I = Incomplete preserved distinctly", () => {
-  assert.deepEqual(core.parseGradeSelection("E"), { points: 0, letter: "E", flag: "REAPPEAR (E)", isZero: true });
-  assert.deepEqual(core.parseGradeSelection("0"), { points: 0, letter: "E", flag: "REAPPEAR (E)", isZero: true });
-  assert.deepEqual(core.parseGradeSelection("F"), { points: 0, letter: "F", flag: "BACKLOG (F)", isZero: true });
-  assert.deepEqual(core.parseGradeSelection("I"), { points: 0, letter: "I", flag: "INCOMPLETE (I)", isZero: true });
+test("Official special grades E, F, G, M, I, R, S, U handled accurately", () => {
+  assert.deepEqual(core.parseGradeSelection("E"), { points: 0, letter: "E", flag: "REAPPEAR (E)", isZero: true, excluded: false });
+  assert.deepEqual(core.parseGradeSelection("0"), { points: 0, letter: "E", flag: "REAPPEAR (E)", isZero: true, excluded: false });
+  assert.deepEqual(core.parseGradeSelection("F"), { points: 0, letter: "F", flag: "FAIL / BACKLOG (F)", isZero: true, excluded: false });
+  assert.deepEqual(core.parseGradeSelection("G"), { points: 0, letter: "G", flag: "BACKLOG (G · MAX A)", isZero: true, excluded: false });
+  assert.deepEqual(core.parseGradeSelection("M"), { points: 0, letter: "M", flag: "MAPPED (M · BACKLOG)", isZero: true, excluded: false });
+  assert.deepEqual(core.parseGradeSelection("I"), { points: 0, letter: "I", flag: "INCOMPLETE (I)", isZero: true, excluded: false });
+  assert.equal(core.parseGradeSelection("S").excluded, true);
+  assert.equal(core.parseGradeSelection("R").excluded, true);
 
   const overall = core.computeOverall([
     {
       subjects: [
         { name: "CSE111", credits: "4", type: "grade", grade: "F" },
+        { name: "CHE110", credits: "3", type: "grade", grade: "G" },
         { name: "MTH166", credits: "3", type: "grade", grade: "E" },
         { name: "PHY110", credits: "2", type: "grade", grade: "I" },
         { name: "CSE202", credits: "4", type: "marks", marks: "92" },
+        { name: "EVS101", credits: "0", type: "grade", grade: "S" },
       ],
     },
   ]);
-  assert.equal(overall.totalBacklogs, 1);
-  assert.equal(overall.totalFails, 2); // E + I
+  assert.equal(overall.totalBacklogs, 2); // F + G
+  assert.equal(overall.totalFails, 2);    // E + I
+  assert.equal(overall.totalCredits, 16); // S excluded
   assert.equal(overall.gradeCredits.F, 4);
+  assert.equal(overall.gradeCredits.G, 3);
   assert.equal(overall.gradeCredits.E, 3);
   assert.equal(overall.gradeCredits.I, 2);
   assert.equal(overall.gradeCredits.O, 4);
-  assert.ok(overall.insight.includes("Backlog (F)"));
+  assert.ok(overall.insight.includes("Backlog"));
+});
+
+test("Official LPU divisions: 9.0+ 1st attempt Distinction, 7.0 First, 5.0 Regular, 4.0 Distance", () => {
+  assert.equal(core.getStanding(9.2, true, false).label, "First w/ Distinction");
+  assert.equal(core.getStanding(9.2, true, true).label, "First Division");
+  assert.equal(core.getStanding(7.5, true, false).label, "First Division");
+  assert.equal(core.getStanding(5.2, true, false).label, "Pass (Regular)");
+  assert.equal(core.getStanding(4.3, true, false).label, "Distance Min (4.0+)");
+  assert.equal(core.getStanding(3.5, true, false).label, "Below Minimum");
+});
+
+test("Reappear weightage calculator (CHE110: MTE 20 + ETE 40 = 60)", () => {
+  // With CA=18 + Att=5 = 23 -> overall 40 needs 17, 30% of 60 = 18 -> governed by 30% exam check (18/60 = 30%)
+  const r1 = core.computeReappearRequirement(20, 40, 18, 5);
+  assert.equal(r1.valid, true);
+  assert.equal(r1.combinedWeight, 60);
+  assert.equal(r1.requiredWeighted, 18);
+  assert.equal(r1.boundBy, "exam-30");
+  assert.equal(r1.achievable, true);
+
+  // With CA=10 + Att=2 = 12 -> overall 40 needs 28 (> 18) -> governed by overall 40
+  const r2 = core.computeReappearRequirement(20, 40, 10, 2);
+  assert.equal(r2.requiredWeighted, 28);
+  assert.equal(r2.boundBy, "overall-40");
+
+  // Unachievable (impossible to reach 40 with 0 CA + 0 Att and weight 35)
+  const r3 = core.computeReappearRequirement(10, 25, 0, 0);
+  assert.equal(r3.achievable, false);
 });
 
 test("Official LPU percentage conversion uses x10", () => {
@@ -125,7 +161,7 @@ test("buildFormattedSummary produces clean subject-wise transcript", () => {
   assert.ok(txt.includes("CSE306"));
   assert.ok(txt.includes("84/100"));
   assert.ok(txt.includes("A+ (9)"));
-  assert.ok(txt.includes("F (Backlog)"));
+  assert.ok(txt.includes("F (Fail/Backlog)"));
   assert.ok(txt.includes("I (Incomplete)"));
   assert.ok(txt.includes("Official % (×10)"));
   assert.ok(txt.includes("Backlogs (F)       : 1"));

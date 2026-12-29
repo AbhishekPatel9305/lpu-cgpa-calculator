@@ -201,6 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
       renderCourseTracker();
     } else if (target === "guidelines") {
       updatePassChecker();
+      updateReappearCalc();
     } else if (target === "grades") {
       updateGradeExplorer();
     }
@@ -222,8 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function normalizeGradeValue(raw) {
     const v = String(raw ?? "10").trim().toUpperCase();
     if (v === "0" || v === "E") return "E";
-    if (v === "F") return "F";
-    if (v === "I") return "I";
+    if (["F", "G", "M", "I", "R", "S", "U"].includes(v)) return v;
     const allowed = ["10", "9", "8", "7", "6", "5", "4"];
     return allowed.includes(v) ? v : "10";
   }
@@ -517,7 +517,10 @@ document.addEventListener("DOMContentLoaded", () => {
               const parsed = core.parseGradeSelection(row.querySelector(".grade-select").value);
               if (parsed?.isZero) {
                 flagText = parsed.flag;
-                isIncomplete = parsed.letter === "I";
+                isIncomplete = parsed.letter === "I" || parsed.letter === "M";
+              } else if (parsed?.excluded) {
+                flagText = parsed.flag;
+                isIncomplete = true;
               }
             }
           }
@@ -596,10 +599,10 @@ document.addEventListener("DOMContentLoaded", () => {
         .join("");
     }
 
-    if (has && overall.cgpa >= 8.5 && !celebratedDistinction) {
+    if (has && overall.cgpa >= 9.0 && overall.totalBacklogs + overall.totalFails === 0 && !celebratedDistinction) {
       celebratedDistinction = true;
       burstDistinctionConfetti();
-    } else if (!has || overall.cgpa < 8.5) {
+    } else if (!has || overall.cgpa < 9.0) {
       celebratedDistinction = false;
     }
 
@@ -828,16 +831,26 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         const parsed = core.parseGradeSelection(s.grade);
         if (parsed) {
-          score = "Grade Entry";
+          score = parsed.excluded ? "Non-CGPA" : "Grade Entry";
           grade =
             parsed.letter === "F"
-              ? "F (Backlog)"
-              : parsed.letter === "I"
-                ? "I (Incomplete)"
-                : parsed.letter === "E"
-                  ? "E (Reappear)"
-                  : parsed.letter;
-          pts = String(parsed.points);
+              ? "F (Fail / Backlog)"
+              : parsed.letter === "G"
+                ? "G (Backlog)"
+                : parsed.letter === "M"
+                  ? "M (Mapped)"
+                  : parsed.letter === "I"
+                    ? "I (Incomplete)"
+                    : parsed.letter === "R"
+                      ? "R (Resubmission)"
+                      : parsed.letter === "S"
+                        ? "S (Satisfactory)"
+                        : parsed.letter === "U"
+                          ? "U (Unsatisfactory)"
+                          : parsed.letter === "E"
+                            ? "E (Reappear)"
+                            : parsed.letter;
+          pts = parsed.excluded ? "—" : String(parsed.points);
           isAlert = parsed.isZero;
         } else if (crRaw === "") {
           return;
@@ -1360,6 +1373,42 @@ document.addEventListener("DOMContentLoaded", () => {
     el.addEventListener("input", updatePassChecker);
     el.addEventListener("change", updatePassChecker);
   });
+
+  // Reappear Weightage Calculator (Official combined MTE + ETE rule)
+  const rpMteW = document.getElementById("rp-mte-w");
+  const rpEteW = document.getElementById("rp-ete-w");
+  const rpCa = document.getElementById("rp-ca");
+  const rpAtt = document.getElementById("rp-att");
+  const rpOut = document.getElementById("rp-output");
+
+  function updateReappearCalc() {
+    if (!rpOut) return;
+    if (
+      rpMteW.value.trim() === "" ||
+      rpEteW.value.trim() === "" ||
+      rpCa.value.trim() === "" ||
+      rpAtt.value.trim() === ""
+    ) {
+      rpOut.className = "tool-output";
+      rpOut.textContent = "Enter your course MTE & ETE weightages plus carried-forward CA & Attendance marks.";
+      return;
+    }
+    const r = core.computeReappearRequirement(rpMteW.value, rpEteW.value, rpCa.value, rpAtt.value);
+    if (!r.valid) {
+      rpOut.className = "tool-output bad";
+      rpOut.textContent = r.message;
+      return;
+    }
+    if (!r.achievable) {
+      rpOut.className = "tool-output bad";
+      rpOut.innerHTML = `Even scoring full <strong>${r.combinedWeight} / ${r.combinedWeight}</strong> gives only <strong>${r.maxPossibleOverall.toFixed(1)} overall</strong> (below 40). Consider voluntary <strong>E &rarr; F conversion</strong> to repeat internals.`;
+      return;
+    }
+    rpOut.className = "tool-output ok";
+    const reason = r.boundBy === "overall-40" ? "governed by Overall ≥ 40" : "governed by Exam ≥ 30%";
+    rpOut.innerHTML = `Reappear exam weightage: <strong>${r.combinedWeight}</strong> (MTE + ETE).<br/>Minimum required: <strong>${r.requiredWeighted.toFixed(1)} / ${r.combinedWeight}</strong> (<strong>${r.requiredPct.toFixed(1)}%</strong>) &mdash; ${reason}.<br/><span class="hint-sm">30% exam check = ${r.minExam30.toFixed(1)} &middot; Overall 40 check (with ${r.internalTotal.toFixed(1)} CA+Att) = ${r.minForOverall40.toFixed(1)}</span>`;
+  }
+  [rpMteW, rpEteW, rpCa, rpAtt].forEach((el) => el?.addEventListener("input", updateReappearCalc));
 
   // ================= PAGE 4: GRADE TABLE EXPLORER =================
   const expSlider = document.getElementById("explorer-slider");
