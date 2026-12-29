@@ -626,7 +626,14 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .meter-wrap { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
 .meter-track { height: 5px; border-radius: 999px; background: var(--track); overflow: hidden; }
 .meter-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--accent); transition: width 460ms cubic-bezier(0.22, 1, 0.36, 1); }
-.meter-scale { display: flex; justify-content: space-between; margin-top: 4px; font-family: "JetBrains Mono", monospace; font-size: 0.6rem; color: var(--ink-muted); }
+.meter-scale { position: relative; height: 13px; margin-top: 5px; font-family: "JetBrains Mono", monospace; font-size: 0.6rem; color: var(--ink-muted); }
+.meter-scale span { position: absolute; top: 0; transform: translateX(-50%); }
+.meter-scale span:nth-child(1) { left: 0%; transform: none; }
+.meter-scale span:nth-child(2) { left: 40%; }
+.meter-scale span:nth-child(3) { left: 50%; }
+.meter-scale span:nth-child(4) { left: 70%; }
+.meter-scale span:nth-child(5) { left: 90%; }
+.meter-scale span:nth-child(6) { left: 100%; transform: translateX(-100%); }
 
 .insight-line { margin-top: 9px; display: flex; align-items: flex-start; gap: 7px; padding: 7px 9px; border-radius: 6px; background: var(--surface-header); border: 1px solid var(--line); font-size: 0.72rem; line-height: 1.42; color: var(--ink-secondary); }
 .insight-line i { color: var(--accent); margin-top: 2px; flex-shrink: 0; }
@@ -743,7 +750,7 @@ tbody td:nth-child(3) { font-family: "JetBrains Mono", monospace; font-weight: 7
 .policy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
 .policy-card { padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line-strong); border-left: 3px solid var(--accent); box-shadow: var(--shadow-xs); }
 .policy-card .p-tag { display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 4px; }
-.policy-card strong { display: block; font-size: 0.85rem; margin-bottom: 3px; color: var(--ink); }
+.policy-card > strong { display: block; font-size: 0.85rem; margin-bottom: 3px; color: var(--ink); }
 .policy-card p { font-size: 0.77rem; color: var(--ink-secondary); line-height: 1.48; }
 .policy-card small { display: block; margin-top: 5px; font-size: 0.7rem; color: var(--ink-muted); }
 .gp-map { background: var(--surface-subtle); color: var(--ink-secondary); border: 1px solid var(--line); }
