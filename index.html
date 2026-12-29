@@ -221,7 +221,7 @@
                 </button>
               </div>
               <div class="controls-group controls-actions">
-                <button type="button" id="open-info-btn" class="btn btn-sm btn-ghost" title="Optional Name / Reg. No. for PDF & Print" aria-label="Report details">
+                <button type="button" id="open-info-btn" class="btn btn-sm btn-ghost" title="Add optional Name & Reg. No. for PDF and Print" aria-label="Report details">
                   <svg class="ico ico-id-card" aria-hidden="true"><use href="#ico-id-card"></use></svg><span>Details</span>
                 </button>
                 <button type="button" id="copy-summary-btn" class="btn btn-sm" title="Copy formatted subject-wise summary" aria-label="Copy summary">
@@ -233,37 +233,15 @@
                 <button type="button" id="print-btn" class="btn btn-sm" title="Print formatted A4 report" aria-label="Print report">
                   <svg class="ico ico-print" aria-hidden="true"><use href="#ico-print"></use></svg><span>Print</span>
                 </button>
-                <button type="button" id="reset-btn" class="btn btn-danger btn-sm" title="Clear all terms" aria-label="Reset calculator">
+                <button type="button" id="reset-btn" class="btn btn-danger btn-sm" title="Clear all terms" aria-label="Clear all terms">
                   <svg class="ico ico-trash-alt" aria-hidden="true"><use href="#ico-trash-alt"></use></svg>
                 </button>
               </div>
             </div>
             <p class="calc-guide-tip no-print">
               <svg class="ico ico-lightbulb" aria-hidden="true"><use href="#ico-lightbulb"></use></svg>
-              Start by entering subjects below, click <strong>Previous Term</strong> for older TGPA, or <strong>Paste UMS</strong> to import in bulk.
+              Add subjects below, click <strong>Previous Term</strong> to enter an older TGPA, or click <strong>Paste UMS</strong> to import multiple rows at once.
             </p>
-
-            <!-- Compact Utility Strip: What-If Mode + Validated JSON Backup/Restore -->
-            <div class="calc-utility-strip no-print" role="group" aria-label="What-If mode and backup tools">
-              <button type="button" id="whatif-toggle-btn" class="btn btn-xs" aria-pressed="false" title="Experiment with grades without modifying saved data">
-                <svg class="ico ico-wand-magic-sparkles" aria-hidden="true"><use href="#ico-wand-magic-sparkles"></use></svg> What-If Mode
-              </button>
-              <button type="button" id="export-json-btn" class="btn btn-xs btn-ghost" title="Download validated JSON backup of your local data">
-                <svg class="ico ico-download" aria-hidden="true"><use href="#ico-download"></use></svg> Backup JSON
-              </button>
-              <label for="import-json-input" class="btn btn-xs btn-ghost" style="cursor:pointer" title="Restore from a previously downloaded JSON backup">
-                <svg class="ico ico-file-import" aria-hidden="true"><use href="#ico-file-import"></use></svg> Restore JSON
-                <input type="file" id="import-json-input" accept=".json,application/json" class="sr-only" />
-              </label>
-            </div>
-            <div class="whatif-banner hidden no-print" id="whatif-banner" role="status" aria-live="polite">
-              <span><strong>What-If Mode</strong> &mdash; changes are temporary and your saved data is untouched.</span>
-              <div class="controls-group">
-                <button type="button" id="whatif-discard-btn" class="btn btn-xs">Discard &amp; Restore</button>
-                <button type="button" id="whatif-apply-btn" class="btn btn-xs btn-primary">Apply Changes</button>
-              </div>
-            </div>
-            <div id="backup-error" class="backup-error hidden no-print" role="alert"></div>
 
             <div class="term-jump-strip hidden no-print" id="term-jump-strip" aria-label="Jump to term"></div>
 
@@ -698,41 +676,9 @@
         <!-- TAB 2: REAPPEAR & IMPROVEMENT -->
         <div class="az-panel-view hidden" id="az-tab-reappear" role="tabpanel">
           <div id="az-reappear-root"></div>
-
-          <details class="az-quick-details" style="margin-top: 14px">
-            <summary>
-              <span><svg class="ico ico-calculator" aria-hidden="true"><use href="#ico-calculator"></use></svg> Quick Reappear Weightage Check (Without Saving a Subject)</span>
-              <svg class="ico ico-chevron-down az-chev" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
-            </summary>
-            <div class="az-quick-inner">
-              <p class="checker-intro-note" style="margin-top: 0">
-                Enter your course MTE &amp; ETE weightages plus carried-forward CA &amp; Attendance
-                marks to quickly find the minimum reappear score required.
-              </p>
-              <div class="tool-form tool-form-4">
-                <label>
-                  MTE Weight
-                  <input type="number" id="rp-mte-w" name="rp-mte-w" min="0" max="60" step="any" inputmode="decimal" placeholder="e.g. 20" />
-                </label>
-                <label>
-                  ETE Weight
-                  <input type="number" id="rp-ete-w" name="rp-ete-w" min="1" max="100" step="any" inputmode="decimal" placeholder="e.g. 40" />
-                </label>
-                <label>
-                  Carried CA (weighted)
-                  <input type="number" id="rp-ca" name="rp-ca" min="0" max="60" step="any" inputmode="decimal" placeholder="e.g. 16" />
-                </label>
-                <label>
-                  Carried Att. (weighted)
-                  <input type="number" id="rp-att" name="rp-att" min="0" max="10" step="any" inputmode="decimal" placeholder="e.g. 5" />
-                </label>
-              </div>
-              <div class="tool-output" id="rp-output"></div>
-            </div>
-          </details>
         </div>
 
-        <!-- TAB 4: IMPORT DASHBOARD (PDF / SCREENSHOT / PASTE) -->
+        <!-- TAB 3: IMPORT DASHBOARD (PDF / SCREENSHOT / PASTE) -->
         <div class="az-panel-view hidden" id="az-tab-import" role="tabpanel">
           <div class="panel">
             <div class="panel-head-row">
@@ -1327,7 +1273,7 @@
     <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
     <script defer src="core.js?v=suite-29"></script>
     <script defer src="analyzer.js?v=suite-36"></script>
-    <script type="module" src="app.js?v=suite-29"></script>
+    <script type="module" src="app.js?v=suite-30"></script>
     <script type="module" src="analyzer-ui.js?v=suite-37"></script>
     <script defer src="tour.js?v=suite-30"></script>
   </body>
