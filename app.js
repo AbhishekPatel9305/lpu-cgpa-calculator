@@ -1366,6 +1366,9 @@ document.addEventListener("DOMContentLoaded", () => {
         };
       }
     } else if (t === "theory") {
+      const mteIsZero = scThMteW.value.trim() !== "" && Number(scThMteW.value) === 0;
+      scThMtePct.disabled = mteIsZero;
+      scThMtePct.placeholder = mteIsZero ? "Not used (MTE = 0)" : "e.g. 50";
       if (scThEteW.value.trim() === "") {
         waitingHint = "Enter your ETE weightage (plus CA, Attendance, and MTE if applicable) from LPU Touch. Leave ETE Score % blank to see the minimum needed.";
       } else {
