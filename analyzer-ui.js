@@ -231,20 +231,20 @@
           .join("");
         return `<tr data-comp-id="${esc(c.id)}">
           <td data-label="Component">
-            <select class="az-comp-type" aria-label="Assessment type">${opts}</select>
+            <select name="az-comp-type-${esc(c.id)}" class="az-comp-type" aria-label="Assessment type">${opts}</select>
           </td>
           <td data-label="Marks (Obt / Max)">
             <div class="az-pair">
-              <input type="number" step="any" min="0" class="az-in" data-field="obtMarks" value="${esc(c.obtMarks)}" placeholder="Obt" aria-label="Obtained marks" />
+              <input type="number" name="az-obt-marks-${esc(c.id)}" step="any" min="0" class="az-in" data-field="obtMarks" value="${esc(c.obtMarks)}" placeholder="Obt" aria-label="Obtained marks" />
               <span class="az-slash">/</span>
-              <input type="number" step="any" min="0.5" class="az-in" data-field="maxMarks" value="${esc(c.maxMarks)}" placeholder="Max" aria-label="Max marks" />
+              <input type="number" name="az-max-marks-${esc(c.id)}" step="any" min="0.5" class="az-in" data-field="maxMarks" value="${esc(c.maxMarks)}" placeholder="Max" aria-label="Max marks" />
             </div>
           </td>
           <td data-label="Weightage (Obt / Max)">
             <div class="az-pair">
-              <input type="number" step="any" min="0" class="az-in" data-field="obtWeight" value="${esc(c.obtWeight)}" placeholder="Actual" aria-label="Obtained weightage" />
+              <input type="number" name="az-obt-wt-${esc(c.id)}" step="any" min="0" class="az-in" data-field="obtWeight" value="${esc(c.obtWeight)}" placeholder="Actual" aria-label="Obtained weightage" />
               <span class="az-slash">/</span>
-              <input type="number" step="any" min="0.5" class="az-in" data-field="maxWeight" value="${esc(c.maxWeight)}" placeholder="Max Wt" aria-label="Max weightage" />
+              <input type="number" name="az-max-wt-${esc(c.id)}" step="any" min="0.5" class="az-in" data-field="maxWeight" value="${esc(c.maxWeight)}" placeholder="Max Wt" aria-label="Max weightage" />
             </div>
           </td>
           <td data-label="Contribution" class="az-contrib-cell"></td>
@@ -301,7 +301,7 @@
 
         <div class="az-add-bar">
           <div class="az-add-group">
-            <select id="az-new-comp-type" aria-label="Select assessment component to add">${typeOptions}</select>
+            <select id="az-new-comp-type" name="az-new-comp-type" aria-label="Select assessment component to add">${typeOptions}</select>
             <button type="button" class="btn btn-sm btn-primary" id="az-add-comp-btn">
               <i class="fas fa-plus"></i> Add Component
             </button>
@@ -335,7 +335,7 @@
           <div class="tool-form" style="margin-top: 8px; grid-template-columns: 1fr">
             <label>
               Custom Target Score (0&ndash;100)
-              <input type="number" id="az-target-input" min="0" max="100" step="any" value="${esc(state.targetScore)}" />
+              <input type="number" id="az-target-input" name="az-target-input" min="0" max="100" step="any" value="${esc(state.targetScore)}" />
             </label>
           </div>
           <div id="az-target-output" class="tool-output" style="margin-top: 10px"></div>
@@ -619,8 +619,8 @@
             <span class="mono">Max ${fmt(maxM)} raw &middot; Wt ${c.maxWeight ? fmt(c.maxWeight) : "--"}</span>
           </div>
           <div class="az-sim-ctrl">
-            <input type="range" min="0" max="${maxM}" step="1" value="${numVal}" class="az-sim-range" aria-label="Simulate ${esc(c.label)}" />
-            <input type="number" min="0" max="${maxM}" step="any" value="${esc(val)}" placeholder="Obt" class="az-sim-num" aria-label="Simulated raw marks" />
+            <input type="range" name="az-sim-range-${esc(c.id)}" min="0" max="${maxM}" step="1" value="${numVal}" class="az-sim-range" aria-label="Simulate ${esc(c.label)}" />
+            <input type="number" name="az-sim-num-${esc(c.id)}" min="0" max="${maxM}" step="any" value="${esc(val)}" placeholder="Obt" class="az-sim-num" aria-label="Simulated raw marks" />
           </div>
         </div>`;
       })
@@ -755,14 +755,14 @@
         return `<tr data-rp-id="${esc(r.id)}">
           <td>
             <label class="az-check-label">
-              <input type="checkbox" class="az-rp-toggle" ${isReplaced ? "checked" : ""} ${canToggle ? "" : "disabled"} />
+              <input type="checkbox" name="az-rp-toggle-${esc(r.id)}" class="az-rp-toggle" ${isReplaced ? "checked" : ""} ${canToggle ? "" : "disabled"} />
               <span><strong>${esc(r.label)}</strong></span>
             </label>
           </td>
           <td class="mono">${r.effectiveWeight !== null ? `${fmt(r.effectiveWeight)} / ${fmt(r.maxWeight)}` : `-- / ${fmt(r.maxWeight)}`}</td>
           <td>${isReplaced ? `<span class="az-src-pill est">Replaced</span>` : `<span class="az-src-pill ok">Retained</span>`}</td>
           <td>
-            ${isReplaced ? `<input type="number" step="any" min="0" max="${r.maxMarks || 100}" class="az-rp-hyp" value="${esc(ovVal)}" placeholder="Hyp. / ${fmt(r.maxMarks || 100)}" aria-label="Hypothetical raw marks" />` : `<span class="hint-sm">Carried forward</span>`}
+            ${isReplaced ? `<input type="number" name="az-rp-hyp-${esc(r.id)}" step="any" min="0" max="${r.maxMarks || 100}" class="az-rp-hyp" value="${esc(ovVal)}" placeholder="Hyp. / ${fmt(r.maxMarks || 100)}" aria-label="Hypothetical raw marks" />` : `<span class="hint-sm">Carried forward</span>`}
           </td>
         </tr>`;
       })
@@ -1026,16 +1026,16 @@
               <td>${esc(c.label)}</td>
               <td>
                 <div class="az-pair">
-                  <input type="text" class="az-v-in ${missM ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="obtMarks" value="${esc(c.obtMarks)}" placeholder="?" />
+                  <input type="text" name="az-v-om-${sIdx}-${cIdx}" class="az-v-in ${missM ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="obtMarks" value="${esc(c.obtMarks)}" placeholder="?" aria-label="Verified obtained marks" />
                   <span class="az-slash">/</span>
-                  <input type="text" class="az-v-in ${missM ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="maxMarks" value="${esc(c.maxMarks)}" placeholder="?" />
+                  <input type="text" name="az-v-mm-${sIdx}-${cIdx}" class="az-v-in ${missM ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="maxMarks" value="${esc(c.maxMarks)}" placeholder="?" aria-label="Verified max marks" />
                 </div>
               </td>
               <td>
                 <div class="az-pair">
-                  <input type="text" class="az-v-in ${missW ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="obtWeight" value="${esc(c.obtWeight)}" placeholder="?" />
+                  <input type="text" name="az-v-ow-${sIdx}-${cIdx}" class="az-v-in ${missW ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="obtWeight" value="${esc(c.obtWeight)}" placeholder="?" aria-label="Verified obtained weightage" />
                   <span class="az-slash">/</span>
-                  <input type="text" class="az-v-in ${missW ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="maxWeight" value="${esc(c.maxWeight)}" placeholder="?" />
+                  <input type="text" name="az-v-mw-${sIdx}-${cIdx}" class="az-v-in ${missW ? "az-uncertain" : ""}" data-s="${sIdx}" data-c="${cIdx}" data-f="maxWeight" value="${esc(c.maxWeight)}" placeholder="?" aria-label="Verified max weightage" />
                 </div>
               </td>
             </tr>`;
@@ -1044,7 +1044,7 @@
         return `<div class="az-verify-card">
           <div class="az-verify-head">
             <label class="az-check-label">
-              <input type="checkbox" class="az-v-pick" data-s="${sIdx}" checked />
+              <input type="checkbox" name="az-v-pick-${sIdx}" class="az-v-pick" data-s="${sIdx}" checked />
               <strong>${esc(s.code)}</strong> &mdash; <span>${esc(s.name)}</span>
             </label>
             <div class="az-verify-badges">
