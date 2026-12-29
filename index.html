@@ -53,7 +53,7 @@
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="style.min.css?v=suite-32" />
+    <link rel="stylesheet" href="style.min.css?v=suite-33" />
     <link
       rel="preload"
       as="style"
@@ -168,7 +168,7 @@
             <p class="hero-sub">TGPA, CGPA, and percentage calculation on LPU&rsquo;s 10-point scale. Not affiliated with LPU.</p>
           </div>
           <div class="hero-actions no-print">
-            <button type="button" id="hero-demo-btn" class="btn btn-primary btn-sm">
+            <button type="button" id="hero-demo-btn" class="btn btn-sm">
               <svg class="ico ico-play" aria-hidden="true"><use href="#ico-play"></use></svg> Load Sample
             </button>
             <span class="header-credit">
@@ -198,7 +198,7 @@
             <div class="controls no-print">
               <div class="controls-group controls-primary">
                 <button type="button" id="add-semester-btn" class="btn btn-primary btn-sm" title="Add a term with subject-wise marks or grades">
-                  <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg><span>Add<span class="lbl-ext"> Term</span></span>
+                  <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg><span><span class="lbl-ext">Add </span>Term</span>
                 </button>
                 <button
                   type="button"
@@ -216,26 +216,35 @@
                 >
                   <svg class="ico ico-paste" aria-hidden="true"><use href="#ico-paste"></use></svg><span><span class="lbl-ext">Paste </span>UMS</span>
                 </button>
-                <button type="button" id="collapse-all-btn" class="btn btn-sm" title="Collapse or expand all term cards">
-                  <svg class="ico ico-compress-alt" aria-hidden="true"><use href="#ico-compress-alt"></use></svg><span id="collapse-all-label">Collapse</span>
-                </button>
               </div>
               <div class="controls-group controls-actions">
-                <button type="button" id="open-info-btn" class="btn btn-sm btn-ghost" title="Add optional Name & Reg. No. for PDF and Print" aria-label="Report details">
-                  <svg class="ico ico-id-card" aria-hidden="true"><use href="#ico-id-card"></use></svg><span>Details</span>
-                </button>
                 <button type="button" id="copy-summary-btn" class="btn btn-sm" title="Copy formatted subject-wise summary" aria-label="Copy summary">
                   <svg class="ico ico-copy" aria-hidden="true"><use href="#ico-copy"></use></svg><span>Copy</span>
                 </button>
-                <button type="button" id="export-pdf-btn" class="btn btn-sm btn-primary" title="Download formatted A4 PDF report" aria-label="Export PDF">
+                <button type="button" id="export-pdf-btn" class="btn btn-sm" title="Download formatted A4 PDF report" aria-label="Export PDF">
                   <svg class="ico ico-file-pdf" aria-hidden="true"><use href="#ico-file-pdf"></use></svg><span>PDF</span>
                 </button>
-                <button type="button" id="print-btn" class="btn btn-sm" title="Print formatted A4 report" aria-label="Print report">
-                  <svg class="ico ico-print" aria-hidden="true"><use href="#ico-print"></use></svg><span>Print</span>
-                </button>
-                <button type="button" id="reset-btn" class="btn btn-danger btn-sm" title="Clear all terms" aria-label="Clear all terms">
-                  <svg class="ico ico-trash-alt" aria-hidden="true"><use href="#ico-trash-alt"></use></svg>
-                </button>
+                <details class="calc-more-menu" id="calc-more-menu">
+                  <summary class="btn btn-sm" aria-label="More calculator actions">
+                    <span>More</span>
+                    <svg class="ico ico-chevron-down" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
+                  </summary>
+                  <div class="calc-more-popover" role="menu">
+                    <button type="button" id="open-info-btn" class="calc-more-item" role="menuitem" title="Add optional Name & Reg. No. for PDF and Print">
+                      <svg class="ico ico-id-card" aria-hidden="true"><use href="#ico-id-card"></use></svg><span>Report Details</span>
+                    </button>
+                    <button type="button" id="print-btn" class="calc-more-item" role="menuitem" title="Print formatted A4 report">
+                      <svg class="ico ico-print" aria-hidden="true"><use href="#ico-print"></use></svg><span>Print Report</span>
+                    </button>
+                    <button type="button" id="collapse-all-btn" class="calc-more-item" role="menuitem" title="Collapse or expand all term cards">
+                      <svg class="ico ico-compress-alt" aria-hidden="true"><use href="#ico-compress-alt"></use></svg><span id="collapse-all-label">Collapse All</span>
+                    </button>
+                    <div class="calc-more-sep" role="separator"></div>
+                    <button type="button" id="reset-btn" class="calc-more-item danger" role="menuitem" title="Clear all terms">
+                      <svg class="ico ico-trash-alt" aria-hidden="true"><use href="#ico-trash-alt"></use></svg><span>Clear All Terms</span>
+                    </button>
+                  </div>
+                </details>
               </div>
             </div>
             <p class="calc-guide-tip no-print">
@@ -1273,7 +1282,7 @@
     <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
     <script defer src="core.js?v=suite-29"></script>
     <script defer src="analyzer.js?v=suite-36"></script>
-    <script type="module" src="app.js?v=suite-30"></script>
+    <script type="module" src="app.js?v=suite-31"></script>
     <script type="module" src="analyzer-ui.js?v=suite-38"></script>
     <script defer src="tour.js?v=suite-30"></script>
   </body>
