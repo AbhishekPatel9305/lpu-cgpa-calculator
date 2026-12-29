@@ -32,14 +32,14 @@
     },
     {
       title: "Live CGPA, LPU % & Trend",
-      body: "Your CGPA dial, official LPU percentage (CGPA × 10), grade mix, and TGPA trend update live as you type. Everything saves locally.",
+      body: "Your CGPA dial, LPU percentage (CGPA × 10), grade mix, and TGPA trend update live as you type. Everything saves locally.",
       target: () => document.getElementById("summary-card"),
       route: "calculator",
       icon: "chart-line",
     },
     {
       title: "Copy, PDF & Print Marksheet",
-      body: "Add optional Name / Reg No. via Details, copy a clean subject-wise summary, or export an A4 PDF report for your records.",
+      body: "Add optional Name / Reg. No. via Details, copy a clean subject-wise summary, or export an A4 PDF report for your records.",
       target: () => document.querySelector(".controls-actions"),
       route: "calculator",
       icon: "file-pdf",
