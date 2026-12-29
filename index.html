@@ -226,9 +226,55 @@
               Start by entering subjects below, click <strong>Previous Term</strong> for older TGPA, or <strong>Paste UMS</strong> to import in bulk.
             </p>
 
+            <!-- Compact Utility Strip: What-If Mode + Validated JSON Backup/Restore -->
+            <div class="calc-utility-strip no-print" role="group" aria-label="What-If mode and backup tools">
+              <button type="button" id="whatif-toggle-btn" class="btn btn-xs" aria-pressed="false" title="Experiment with grades without modifying saved data">
+                <svg class="ico ico-wand-magic-sparkles" aria-hidden="true"><use href="#ico-wand-magic-sparkles"></use></svg> What-If Mode
+              </button>
+              <button type="button" id="export-json-btn" class="btn btn-xs btn-ghost" title="Download validated JSON backup of your local data">
+                <svg class="ico ico-download" aria-hidden="true"><use href="#ico-download"></use></svg> Backup JSON
+              </button>
+              <label for="import-json-input" class="btn btn-xs btn-ghost" style="cursor:pointer" title="Restore from a previously downloaded JSON backup">
+                <svg class="ico ico-file-import" aria-hidden="true"><use href="#ico-file-import"></use></svg> Restore JSON
+                <input type="file" id="import-json-input" accept=".json,application/json" class="sr-only" />
+              </label>
+            </div>
+            <div class="whatif-banner hidden no-print" id="whatif-banner" role="status" aria-live="polite">
+              <span><strong>What-If Mode</strong> &mdash; changes are temporary and your saved data is untouched.</span>
+              <div class="controls-group">
+                <button type="button" id="whatif-discard-btn" class="btn btn-xs">Discard &amp; Restore</button>
+                <button type="button" id="whatif-apply-btn" class="btn btn-xs btn-primary">Apply Changes</button>
+              </div>
+            </div>
+            <div id="backup-error" class="backup-error hidden no-print" role="alert"></div>
+
             <div class="term-jump-strip hidden no-print" id="term-jump-strip" aria-label="Jump to term"></div>
 
             <div id="semesters-container"></div>
+
+            <!-- Target CGPA Planner (required TGPA for remaining credits) -->
+            <details class="az-quick-details target-planner-card no-print" style="margin-top: 12px">
+              <summary>
+                <span><svg class="ico ico-bullseye" aria-hidden="true"><use href="#ico-bullseye"></use></svg> Target CGPA Planner</span>
+                <svg class="ico ico-chevron-down az-chev" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
+              </summary>
+              <div class="az-quick-inner">
+                <p class="criteria-intro" style="margin-top: 0">
+                  Uses your live CGPA &amp; credits above to find the average TGPA needed across your remaining credits.
+                </p>
+                <div class="tool-form">
+                  <label>
+                    Target CGPA (0&ndash;10)
+                    <input type="number" id="target-cgpa-input" min="0" max="10" step="0.01" inputmode="decimal" placeholder="e.g. 8.00" />
+                  </label>
+                  <label>
+                    Remaining Credits (&gt; 0)
+                    <input type="number" id="target-rem-credits" min="0.5" max="200" step="0.5" inputmode="decimal" placeholder="e.g. 40" />
+                  </label>
+                </div>
+                <div class="tool-output" id="target-cgpa-output" aria-live="polite"></div>
+              </div>
+            </details>
 
             <div class="disclaimer-box">
               <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
@@ -807,6 +853,50 @@
               </a>
             </div>
           </div>
+        </div>
+
+        <div class="panel" style="margin-top: 14px">
+          <span class="section-kicker">Estimate &middot; Standard Scale</span>
+          <h2><svg class="ico ico-bullseye" aria-hidden="true"><use href="#ico-bullseye"></use></svg> ETE Marks Needed for a Target Grade</h2>
+          <p class="criteria-intro">
+            Enter your internal weighted scores and exam weightages to estimate the ETE % needed for a target grade.
+            <strong>Estimate only</strong> &mdash; actual grades may vary due to relative grading.
+          </p>
+          <div class="tool-form tool-form-3">
+            <label>
+              Target Grade
+              <select id="ete-target-grade">
+                <option value="10">O (90+)</option>
+                <option value="9">A+ (80+)</option>
+                <option value="8" selected>A (70+)</option>
+                <option value="7">B+ (60+)</option>
+                <option value="6">B (50+)</option>
+                <option value="5">C (45+)</option>
+                <option value="4">D (40+ Pass)</option>
+              </select>
+            </label>
+            <label>
+              CA (weighted)
+              <input type="number" id="ete-ca-w" min="0" max="60" step="any" inputmode="decimal" placeholder="e.g. 18" />
+            </label>
+            <label>
+              Attendance (weighted)
+              <input type="number" id="ete-att-w" min="0" max="20" step="any" inputmode="decimal" placeholder="e.g. 5" />
+            </label>
+            <label>
+              MTE Weight (0 if none)
+              <input type="number" id="ete-mte-w" min="0" max="60" step="any" inputmode="decimal" placeholder="e.g. 20" />
+            </label>
+            <label>
+              MTE Score (%)
+              <input type="number" id="ete-mte-pct" min="0" max="100" step="any" inputmode="decimal" placeholder="e.g. 60" />
+            </label>
+            <label>
+              ETE Weight
+              <input type="number" id="ete-ete-w" min="1" max="100" step="any" inputmode="decimal" placeholder="e.g. 50" />
+            </label>
+          </div>
+          <div class="tool-output" id="ete-target-output" aria-live="polite"></div>
         </div>
 
         <div class="panel" style="margin-top: 14px">

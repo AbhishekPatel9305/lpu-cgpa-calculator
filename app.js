@@ -48,6 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let latestOverall = core.computeOverall([]);
   let courses = loadCourses();
   let studentProfile = loadProfile();
+  let whatIfSnapshot = null; // Non-null while non-destructive What-If grade mode is active
 
   function loadProfile() {
     try {
@@ -287,6 +288,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function saveData() {
+    if (whatIfSnapshot !== null) {
+      const lbl = document.getElementById("last-saved-label");
+      if (lbl) lbl.textContent = "What-If (unsaved)";
+      return;
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeData()));
       const lbl = document.getElementById("last-saved-label");
@@ -637,6 +643,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderTrendChart(overall.termResults);
     renderGradeDistribution(overall.gradeCredits);
+    updateTargetCgpaUI();
   }
 
   function renderTrendChart(termResults) {
@@ -1706,6 +1713,192 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // ================= PHASE 4: WHAT-IF, BACKUP/RESTORE, TARGET CGPA & ETE ESTIMATOR =================
+  function setWhatIfActive(active) {
+    const toggleBtn = document.getElementById("whatif-toggle-btn");
+    const banner = document.getElementById("whatif-banner");
+    const lbl = document.getElementById("last-saved-label");
+    if (toggleBtn) toggleBtn.setAttribute("aria-pressed", String(active));
+    banner?.classList.toggle("hidden", !active);
+    if (!active && lbl) lbl.textContent = "Saved locally";
+    if (active && lbl) lbl.textContent = "What-If (unsaved)";
+  }
+
+  document.getElementById("whatif-toggle-btn")?.addEventListener("click", () => {
+    if (whatIfSnapshot === null) {
+      whatIfSnapshot = JSON.parse(JSON.stringify(serializeData()));
+      setWhatIfActive(true);
+      showToast("What-If Mode enabled — saved data will not change.");
+    } else {
+      const snap = whatIfSnapshot;
+      whatIfSnapshot = null;
+      restoreFromData(snap);
+      setWhatIfActive(false);
+      showToast("What-If discarded. Saved data restored.");
+    }
+  });
+  document.getElementById("whatif-discard-btn")?.addEventListener("click", () => {
+    if (whatIfSnapshot === null) return;
+    const snap = whatIfSnapshot;
+    whatIfSnapshot = null;
+    restoreFromData(snap);
+    setWhatIfActive(false);
+    showToast("What-If changes discarded.");
+  });
+  document.getElementById("whatif-apply-btn")?.addEventListener("click", () => {
+    if (whatIfSnapshot === null) return;
+    whatIfSnapshot = null;
+    saveData();
+    setWhatIfActive(false);
+    showToast("What-If grades applied and saved locally.");
+  });
+
+  // JSON Backup & Restore with strict validation
+  document.getElementById("export-json-btn")?.addEventListener("click", () => {
+    let analyzerState = null;
+    try { analyzerState = JSON.parse(localStorage.getItem("lpu-analyzer-v1") || "null"); } catch {}
+    const payload = {
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      terms: serializeData(),
+      attendanceCourses: courses,
+      analyzerState,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `lpu-cgpa-backup-${stamp}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Backup JSON downloaded.");
+  });
+
+  document.getElementById("import-json-input")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    const errBox = document.getElementById("backup-error");
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      let parsed;
+      try {
+        parsed = JSON.parse(String(reader.result || ""));
+      } catch {
+        if (errBox) {
+          errBox.textContent = "Invalid JSON file. Please select a valid backup exported from this app.";
+          errBox.classList.remove("hidden");
+        }
+        return;
+      }
+      const check = core.validateBackupPayload(parsed);
+      if (!check.valid) {
+        if (errBox) {
+          errBox.textContent = `Backup rejected: ${check.errors.slice(0, 3).join(" · ")}`;
+          errBox.classList.remove("hidden");
+        }
+        return;
+      }
+      errBox?.classList.add("hidden");
+      const prevTerms = JSON.parse(JSON.stringify(serializeData()));
+      const prevCourses = JSON.parse(JSON.stringify(courses));
+      whatIfSnapshot = null;
+      setWhatIfActive(false);
+      restoreFromData(check.normalized.terms);
+      if (check.normalized.attendanceCourses) {
+        courses = check.normalized.attendanceCourses;
+        saveCourses();
+        renderCourseTracker();
+      }
+      if (check.normalized.analyzerState) {
+        try { localStorage.setItem("lpu-analyzer-v1", JSON.stringify(check.normalized.analyzerState)); } catch {}
+        if (typeof window.refreshLPUAnalyzer === "function") window.refreshLPUAnalyzer();
+      }
+      saveData();
+      showToast(`Restored ${check.normalized.terms.length} term(s) from backup.`, () => {
+        restoreFromData(prevTerms);
+        courses = prevCourses;
+        saveCourses();
+        saveData();
+      });
+    };
+    reader.readAsText(file);
+  });
+
+  function updateTargetCgpaUI() {
+    const out = document.getElementById("target-cgpa-output");
+    const tIn = document.getElementById("target-cgpa-input");
+    const rIn = document.getElementById("target-rem-credits");
+    if (!out || !tIn || !rIn) return;
+    if (tIn.value.trim() === "" || rIn.value.trim() === "") {
+      out.innerHTML = `<span class="hint-sm">Enter your target CGPA and remaining credits to calculate the required TGPA.</span>`;
+      return;
+    }
+    const res = core.computeTargetCgpa(latestOverall.totalPoints, latestOverall.totalCredits, tIn.value, rIn.value);
+    if (!res.valid) {
+      out.innerHTML = `<span class="fail-indicator">${escapeHtml(res.message)}</span>`;
+      return;
+    }
+    if (res.impossible) {
+      out.innerHTML = `<span class="fail-indicator">Target ${res.targetCgpa.toFixed(2)} CGPA is mathematically impossible</span>
+        <span class="hint-sm">Requires <strong>${res.rawRequiredTgpa.toFixed(2)}</strong> TGPA (&gt; 10.00). Highest possible CGPA with ${res.remainingCredits} cr remaining is <strong>${res.maxPossibleCgpa.toFixed(2)}</strong>.</span>`;
+      return;
+    }
+    if (res.alreadyGuaranteed) {
+      out.innerHTML = `<span style="color:var(--emerald);font-weight:700">Target already secured</span>
+        <span class="hint-sm">Even with 0.00 in remaining credits, your CGPA stays &ge; ${res.targetCgpa.toFixed(2)} (min ${res.minPossibleCgpa.toFixed(2)}).</span>`;
+      return;
+    }
+    out.innerHTML = `<span class="hint-sm">To reach <strong>${res.targetCgpa.toFixed(2)}</strong> CGPA over <strong>${res.remainingCredits}</strong> remaining credits:</span>
+      <span class="mono" style="font-size:1.18rem;font-weight:700;color:var(--accent)">Required avg TGPA: ${res.requiredTgpa.toFixed(2)} / 10</span>
+      <span class="hint-sm">Max possible CGPA: <strong>${res.maxPossibleCgpa.toFixed(2)}</strong> &middot; ${escapeHtml(res.estimateNote)}</span>`;
+  }
+  ["target-cgpa-input", "target-rem-credits"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", updateTargetCgpaUI);
+  });
+
+  function updateEteTargetUI() {
+    const out = document.getElementById("ete-target-output");
+    if (!out) return;
+    const gEl = document.getElementById("ete-target-grade");
+    const caEl = document.getElementById("ete-ca-w");
+    const attEl = document.getElementById("ete-att-w");
+    const mteWEl = document.getElementById("ete-mte-w");
+    const mtePEl = document.getElementById("ete-mte-pct");
+    const eteWEl = document.getElementById("ete-ete-w");
+    if (!gEl || !caEl || !attEl || !mteWEl || !mtePEl || !eteWEl) return;
+    if (caEl.value.trim() === "" && eteWEl.value.trim() === "") {
+      out.innerHTML = `<span class="hint-sm">Enter your CA, Attendance, MTE, and ETE weightage to estimate the required ETE %.</span>`;
+      return;
+    }
+    const res = core.computeEteForTargetGrade(
+      gEl.value,
+      caEl.value === "" ? 0 : caEl.value,
+      attEl.value === "" ? 0 : attEl.value,
+      mteWEl.value === "" ? 0 : mteWEl.value,
+      mtePEl.value === "" ? 0 : mtePEl.value,
+      eteWEl.value === "" ? 0 : eteWEl.value
+    );
+    if (!res.valid) {
+      out.innerHTML = `<span class="fail-indicator">${escapeHtml(res.message)}</span>`;
+      return;
+    }
+    if (!res.achievable) {
+      out.innerHTML = `<span class="fail-indicator">${res.targetLetter} (${res.targetScore}+) is not reachable with current internal scores</span>
+        <span class="hint-sm">Max possible total: <strong>${res.maxPossible.toFixed(1)} / 100</strong>. ${escapeHtml(res.estimateNote)}</span>`;
+      return;
+    }
+    const bound = res.boundBy === "exam-30" ? " (governed by 30% exam passing rule)" : "";
+    out.innerHTML = `<span class="hint-sm">Estimated ETE needed for <strong>${res.targetLetter} (${res.targetScore}+)</strong>${bound}:</span>
+      <span class="mono" style="font-size:1.15rem;font-weight:700;color:var(--accent)">${res.requiredEtePct.toFixed(1)}% in ETE (${res.requiredEteWeighted.toFixed(1)} / ${Number(eteWEl.value).toFixed(1)} wt)</span>
+      <span class="hint-sm">${escapeHtml(res.estimateNote)}</span>`;
+  }
+  ["ete-target-grade", "ete-ca-w", "ete-att-w", "ete-mte-w", "ete-mte-pct", "ete-ete-w"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", updateEteTargetUI);
+    document.getElementById(id)?.addEventListener("change", updateEteTargetUI);
+  });
+
   // ================= BOOT =================
   let saved = null;
   try {
@@ -1718,6 +1911,8 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCourseTracker();
   updateReappearCalc();
   updateGradeExplorer();
+  updateTargetCgpaUI();
+  updateEteTargetUI();
   navigate(parseRoute(), false);
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(moveNavGlider).catch(() => {});

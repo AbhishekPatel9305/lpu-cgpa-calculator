@@ -1294,6 +1294,45 @@ tbody td:nth-child(3) { font-family: "JetBrains Mono", monospace; font-weight: 7
 }
 .footer-link-btn:hover { color: var(--accent); }
 
+/* Phase 4 Utility Strip, What-If Banner, Backup Error & Target Planner */
+.calc-utility-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+#whatif-toggle-btn[aria-pressed="true"] {
+  background: var(--violet-soft);
+  border-color: var(--violet-border);
+  color: var(--violet);
+}
+.whatif-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--violet-border);
+  border-left: 3px solid var(--violet);
+  background: var(--violet-soft);
+  color: var(--ink);
+  font-size: 0.78rem;
+}
+.backup-error {
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.76rem;
+}
+.target-planner-card summary .ico-bullseye { color: var(--accent); margin-right: 6px; }
+
 /* ================= FIRST-VISIT INTERACTIVE TOUR GUIDE ================= */
 .tour-backdrop {
   position: fixed;
