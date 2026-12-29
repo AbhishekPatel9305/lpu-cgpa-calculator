@@ -317,7 +317,7 @@
               <i class="fas fa-copy"></i> Copy Result
             </button>
           </div>
-          <div id="az-verdict-box"></div>
+          <div id="az-verdict-box" aria-live="polite"></div>
           <div id="az-kpi-strip" class="az-kpi-strip"></div>
           <div id="az-error-box"></div>
           <div id="az-checks-box" class="check-list" style="margin-top: 10px"></div>
@@ -456,6 +456,9 @@
         const prev = btn.innerHTML;
         btn.innerHTML = `<i class="fas fa-check"></i> Copied`;
         setTimeout(() => { btn.innerHTML = prev; }, 1600);
+      }
+      if (typeof window.showLPUToast === "function") {
+        window.showLPUToast("Subject result summary copied.");
       }
     });
 

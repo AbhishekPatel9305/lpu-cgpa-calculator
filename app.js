@@ -84,6 +84,35 @@ document.addEventListener("DOMContentLoaded", () => {
       undoCallback = null;
     }, 4500);
   }
+  window.showLPUToast = showToast;
+
+  // Custom accessible confirmation modal (replaces ugly native window.confirm)
+  const confirmBackdrop = document.getElementById("confirm-backdrop");
+  let confirmResolver = null;
+  function openConfirm(title, message, okLabel = "Confirm") {
+    if (!confirmBackdrop) return Promise.resolve(false);
+    document.getElementById("confirm-title").textContent = title;
+    document.getElementById("confirm-desc").textContent = message;
+    const okBtn = document.getElementById("confirm-ok-btn");
+    if (okBtn) okBtn.textContent = okLabel;
+    confirmBackdrop.classList.remove("hidden");
+    okBtn?.focus();
+    return new Promise((resolve) => {
+      confirmResolver = resolve;
+    });
+  }
+  function closeConfirm(result) {
+    if (confirmBackdrop) confirmBackdrop.classList.add("hidden");
+    if (confirmResolver) {
+      const r = confirmResolver;
+      confirmResolver = null;
+      r(result);
+    }
+  }
+  document.getElementById("confirm-ok-btn")?.addEventListener("click", () => closeConfirm(true));
+  document.getElementById("confirm-cancel-btn")?.addEventListener("click", () => closeConfirm(false));
+  document.getElementById("confirm-close-btn")?.addEventListener("click", () => closeConfirm(false));
+  confirmBackdrop?.addEventListener("click", (e) => { if (e.target === confirmBackdrop) closeConfirm(false); });
 
   undoBtn.addEventListener("click", () => {
     if (undoCallback) {
@@ -101,7 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const ctx = canvas.getContext("2d");
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    const colors = ["#ff6b1a", "#ff9a52", "#34d399", "#60a5fa", "#fbbf24"];
+    const colors = ["#e86a2a", "#f59e0b", "#10b981", "#3b82f6", "#64748b"];
     const pieces = Array.from({ length: 54 }, () => ({
       x: canvas.width * (0.2 + Math.random() * 0.6),
       y: canvas.height * 0.16,
@@ -187,7 +216,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     document.querySelectorAll("[data-route]").forEach((link) => {
       if (link.classList.contains("route-link") || link.closest(".mobile-nav")) {
-        link.classList.toggle("active", link.dataset.route === target);
+        const isCurrent = link.dataset.route === target;
+        link.classList.toggle("active", isCurrent);
+        if (isCurrent) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
       }
     });
     requestAnimationFrame(moveNavGlider);
@@ -753,7 +785,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ];
     restoreFromData(sample);
     saveData();
-    showToast("Sample 3-term LPU data loaded!", () => {
+    showToast("Sample 3-term LPU data loaded.", () => {
       restoreFromData(snapshot);
       saveData();
     });
@@ -783,8 +815,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (ico) ico.className = anyOpen ? "fas fa-expand-alt" : "fas fa-compress-alt";
     saveData();
   });
-  document.getElementById("reset-btn").addEventListener("click", () => {
-    if (!window.confirm("Reset all terms and subjects?")) return;
+  document.getElementById("reset-btn").addEventListener("click", async () => {
+    const ok = await openConfirm(
+      "Reset Calculator",
+      "This will clear all entered terms and subjects. You can undo right after resetting.",
+      "Reset All"
+    );
+    if (!ok) return;
     const snapshot = serializeData();
     semestersContainer.innerHTML = "";
     addSemester();
@@ -1133,14 +1170,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const fname = overall.hasData ? `LPU_Academic_Summary_${overall.cgpa.toFixed(2)}.pdf` : "LPU_Academic_Summary.pdf";
     doc.save(fname);
-    showToast(`Downloaded ${fname}`);
+    showToast(`Downloaded ${fname}.`);
   }
 
   document.getElementById("copy-summary-btn").addEventListener("click", () => {
     let text = core.buildFormattedSummary(serializeData(), latestOverall, getFormatDate());
     const pLine = [studentProfile.name, studentProfile.reg ? `Reg. ${studentProfile.reg}` : ""].filter(Boolean).join("  |  ");
     if (pLine) text = text.replace("Report Date:", `Student: ${pLine}\nReport Date:`);
-    copyWithFallback(text).then(() => showToast("Subject-wise summary copied!"));
+    copyWithFallback(text).then(() => showToast("Subject-wise summary copied."));
   });
 
   // Optional Report Details Modal
@@ -1366,7 +1403,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   [rpMteW, rpEteW, rpCa, rpAtt].forEach((el) => el?.addEventListener("input", updateReappearCalc));
 
-  // ================= PAGE 4: GRADE TABLE EXPLORER =================
+  // ================= PAGE 5: GRADE TABLE EXPLORER =================
   const expSlider = document.getElementById("explorer-slider");
   function updateGradeExplorer() {
     const m = Number(expSlider.value);
@@ -1387,6 +1424,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const themeBtn = document.getElementById("theme-toggle-btn");
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
+    const metaTheme = document.getElementById("meta-theme-color");
+    if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#0b0d11" : "#f6f5f1");
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch {}
@@ -1481,7 +1520,7 @@ document.addEventListener("DOMContentLoaded", () => {
     umsTextarea.value = "";
     updateUmsPreview();
     closeUmsModal();
-    showToast(`Imported ${count} subjects as a new term!`);
+    showToast(`Imported ${count} subject${count === 1 ? "" : "s"} as a new term.`);
   });
 
   let cmdIndex = 0;
@@ -1551,12 +1590,20 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       if (cmdBackdrop.classList.contains("hidden")) openCmd();
       else closeCmd();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      saveData();
+      showToast("All entries are saved locally in your browser.");
     } else if (e.key === "Escape") {
+      if (confirmBackdrop && !confirmBackdrop.classList.contains("hidden")) closeConfirm(false);
       if (!cmdBackdrop.classList.contains("hidden")) closeCmd();
       if (!umsBackdrop.classList.contains("hidden")) closeUmsModal();
       if (!infoBackdrop.classList.contains("hidden")) closeInfoModal();
     }
   });
+
+  window.addEventListener("offline", () => showToast("You are offline — calculations still work locally."));
+  window.addEventListener("online", () => showToast("Back online."));
 
   // Register Offline Service Worker & PWA Install Prompt
   let deferredPrompt = null;

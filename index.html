@@ -8,7 +8,7 @@
       name="description"
       content="5-route LPU CGPA & TGPA suite with official CGPA × 10 percentage, TGPA trend chart, 75% attendance tracker, active passing rules, LPU Academic Performance Analyzer (PDF/screenshot marks import & reappear checker), and A4 PDF marksheet."
     />
-    <meta name="theme-color" content="#ff6b1a" />
+    <meta name="theme-color" content="#0b0d11" id="meta-theme-color" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://lpu-cgpa-calculator-nu.vercel.app/" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -62,9 +62,10 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=suite-21" />
+    <link rel="stylesheet" href="style.css?v=suite-22" />
   </head>
   <body>
+    <a href="#app-top" class="skip-link no-print">Skip to main content</a>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
     <!-- Sticky 5-Route Header -->
@@ -163,6 +164,11 @@
     </header>
 
     <main class="main-container" id="app-top">
+      <noscript>
+        <div class="noscript-banner">
+          JavaScript is required for live CGPA calculations, attendance tracking, and PDF/marks analysis. Please enable JavaScript and reload this page.
+        </div>
+      </noscript>
       <!-- Slim WhatsApp Community Strip -->
       <a
         class="community-follow-strip"
@@ -433,7 +439,7 @@
                 <input type="number" id="att-target" min="50" max="99" step="1" value="75" />
               </label>
             </div>
-            <div class="tool-output" id="att-output"></div>
+            <div class="tool-output" id="att-output" aria-live="polite"></div>
             <p class="criteria-note" style="margin-bottom: 4px">
               <strong>What if I miss the next 1–5 classes?</strong>
             </p>
@@ -878,7 +884,7 @@
               ><i class="fab fa-instagram"></i> Instagram</a
             >
           </div>
-          <p class="copyright">Built for Lovely Professional University students.</p>
+          <p class="copyright">Built for Lovely Professional University students &middot; All data stays in your browser.</p>
         </div>
       </footer>
     </main>
@@ -918,6 +924,25 @@
           </button>
         </div>
         <div class="cmd-list" id="cmd-list"></div>
+      </div>
+    </div>
+
+    <!-- Custom Confirmation Modal (replaces native browser confirm dialog) -->
+    <div class="cmd-backdrop hidden no-print" id="confirm-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
+      <div class="cmd-dialog" style="max-width: 400px">
+        <div class="cmd-input-wrap" style="justify-content: space-between">
+          <strong id="confirm-title" style="font-size: 0.92rem">Confirm Action</strong>
+          <button type="button" id="confirm-close-btn" class="btn-icon" aria-label="Cancel">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div style="padding: 14px 16px; display: grid; gap: 14px">
+          <p id="confirm-desc" class="hint-sm" style="font-size: 0.82rem; line-height: 1.5; color: var(--ink-secondary)">Are you sure?</p>
+          <div style="display: flex; justify-content: flex-end; gap: 8px">
+            <button type="button" id="confirm-cancel-btn" class="btn btn-sm btn-ghost">Cancel</button>
+            <button type="button" id="confirm-ok-btn" class="btn btn-sm btn-danger">Reset All</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1178,10 +1203,10 @@
 
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <script src="core.js?v=suite-21"></script>
-    <script src="analyzer.js?v=suite-21"></script>
-    <script src="app.js?v=suite-21"></script>
-    <script src="analyzer-ui.js?v=suite-21"></script>
-    <script src="tour.js?v=suite-21"></script>
+    <script src="core.js?v=suite-22"></script>
+    <script src="analyzer.js?v=suite-22"></script>
+    <script src="app.js?v=suite-22"></script>
+    <script src="analyzer-ui.js?v=suite-22"></script>
+    <script src="tour.js?v=suite-22"></script>
   </body>
 </html>
