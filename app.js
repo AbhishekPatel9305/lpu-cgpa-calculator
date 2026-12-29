@@ -4,12 +4,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const THEME_KEY = "lpu-cgpa-theme";
   const COURSES_KEY = "lpu-attendance-v1";
   const PROFILE_KEY = "lpu-report-profile-v1";
-  const ROUTES = ["calculator", "attendance", "guidelines", "grades"];
+  const ROUTES = ["calculator", "attendance", "guidelines", "checker", "grades"];
   const PAGE_TITLES = {
     calculator: "LPU CGPA Calculator | Academic Suite",
-    attendance: "75% Attendance Guard | LPU CGPA Suite",
-    guidelines: "Passing Criteria & Self-Check | LPU CGPA Suite",
-    grades: "Grade Point Table & Explorer | LPU CGPA Suite",
+    attendance: "Attendance Eligibility | LPU CGPA Calculator",
+    guidelines: "Passing Rules | LPU CGPA Calculator",
+    checker: "Pass & Reappear Self-Checker | LPU CGPA Calculator",
+    grades: "Grade Table | LPU CGPA Calculator",
   };
   const CIRCUMFERENCE = 2 * Math.PI * 56;
 
@@ -199,7 +200,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (target === "attendance") {
       updateAttendanceUI();
       renderCourseTracker();
-    } else if (target === "guidelines") {
+    } else if (target === "checker") {
       updatePassChecker();
       updateReappearCalc();
     } else if (target === "grades") {
@@ -1405,8 +1406,8 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     rpOut.className = "tool-output ok";
-    const reason = r.boundBy === "overall-40" ? "governed by Overall ≥ 40" : "governed by Exam ≥ 30%";
-    rpOut.innerHTML = `Reappear exam weightage: <strong>${r.combinedWeight}</strong> (MTE + ETE).<br/>Minimum required: <strong>${r.requiredWeighted.toFixed(1)} / ${r.combinedWeight}</strong> (<strong>${r.requiredPct.toFixed(1)}%</strong>) &mdash; ${reason}.<br/><span class="hint-sm">30% exam check = ${r.minExam30.toFixed(1)} &middot; Overall 40 check (with ${r.internalTotal.toFixed(1)} CA+Att) = ${r.minForOverall40.toFixed(1)}</span>`;
+    const reason = r.boundBy === "overall-40" ? "governed by the 40 overall threshold" : "governed by the 30% exam threshold";
+    rpOut.innerHTML = `Combined exam weightage: <strong>${r.combinedWeight}</strong> (MTE + ETE).<br/>Minimum required: <strong>${r.requiredWeighted.toFixed(1)} / ${r.combinedWeight}</strong> (<strong>${r.requiredPct.toFixed(1)}%</strong>), ${reason}.<br/><span class="hint-sm">Exam 30% minimum: ${r.minExam30.toFixed(1)} · Overall 40 minimum (with ${r.internalTotal.toFixed(1)} CA + Attendance): ${r.minForOverall40.toFixed(1)}.</span>`;
   }
   [rpMteW, rpEteW, rpCa, rpAtt].forEach((el) => el?.addEventListener("input", updateReappearCalc));
 
@@ -1461,8 +1462,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const COMMANDS = [
     { label: "Calculator", icon: "fa-calculator", key: "Home", run: () => navigate("calculator") },
     { label: "Attendance Eligibility", icon: "fa-calendar-check", key: "Attend", run: () => navigate("attendance") },
-    { label: "Passing Criteria", icon: "fa-clipboard-check", key: "Rules", run: () => navigate("guidelines") },
-    { label: "Grade Point Reference", icon: "fa-table", key: "Grades", run: () => navigate("grades") },
+    { label: "Passing Rules", icon: "fa-book-open", key: "Rules", run: () => navigate("guidelines") },
+    { label: "Pass & Reappear Self-Checker", icon: "fa-check-double", key: "Check", run: () => navigate("checker") },
+    { label: "Grade Table", icon: "fa-table", key: "Grades", run: () => navigate("grades") },
     { label: "Import from UMS", icon: "fa-paste", key: "UMS", run: () => { navigate("calculator"); openUmsModal(); } },
     { label: "Load Sample Data", icon: "fa-play", key: "Sample", run: () => { navigate("calculator"); loadSampleDemo(); } },
     { label: "Copy Academic Summary", icon: "fa-copy", key: "Copy", run: () => document.getElementById("copy-summary-btn").click() },

@@ -62,7 +62,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=suite-11" />
+    <link rel="stylesheet" href="style.css?v=suite-12" />
   </head>
   <body>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -89,7 +89,10 @@
             <i class="fas fa-calendar-check"></i><span>Attendance</span>
           </a>
           <a href="#/guidelines" class="route-link" data-route="guidelines">
-            <i class="fas fa-clipboard-check"></i><span>Passing Rules</span>
+            <i class="fas fa-book-open"></i><span>Passing Rules</span>
+          </a>
+          <a href="#/checker" class="route-link" data-route="checker">
+            <i class="fas fa-check-double"></i><span>Self-Checker</span>
           </a>
           <a href="#/grades" class="route-link" data-route="grades">
             <i class="fas fa-table"></i><span>Grade Table</span>
@@ -459,134 +462,178 @@
       </section>
 
       <!-- ================================================================ -->
-      <!-- PAGE 3: PASSING RULES, UPDATED EXAM POLICY & REAPPEAR CALC       -->
+      <!-- PAGE 3: PASSING RULES (CLEAN EDITORIAL REFERENCE ONLY)           -->
       <!-- ================================================================ -->
-      <section class="page-view hidden" id="view-guidelines" data-view="guidelines" aria-label="Passing Criteria and Exam Policy">
+      <section class="page-view hidden" id="view-guidelines" data-view="guidelines" aria-label="Passing Rules">
         <div class="page-header">
           <div>
-            <span class="section-kicker">Official Exam Policy &middot; Ref. LPU/DOE/IC/220412/002</span>
+            <span class="section-kicker">Official Policy Reference</span>
             <h1>Passing Criteria &amp; Exam Rules</h1>
             <p>
-              Updated Theory &amp; Practical passing standards, 5-chance reappear rules, exam
-              pattern guidelines, and interactive eligibility checkers.
+              A concise summary of course completion standards, reappear attempts, and exam
+              pattern rules issued by the LPU Division of Examination.
             </p>
           </div>
-          <a href="#/calculator" class="btn btn-sm" data-route="calculator">
-            <i class="fas fa-arrow-left"></i> Back to Calculator
+          <a href="#/checker" class="btn btn-primary btn-sm" data-route="checker">
+            <i class="fas fa-check-double"></i> Open Self-Checker
           </a>
         </div>
 
-        <!-- 4 Key Updated Policy Cards -->
-        <div class="policy-grid" aria-label="Key exam policy updates">
-          <div class="policy-card">
-            <span class="p-tag">Update 01 &middot; Chances</span>
-            <strong>5 Chances for Both Theory &amp; Practical</strong>
-            <p>You now get <strong>5 reappear chances</strong> to clear either a Theory or Practical course before it converts to a <strong>G (Backlog)</strong>.</p>
-            <small>Previously: 3 chances for Practical, 5 for Theory. Every extended chance counts even if skipped.</small>
+        <!-- 1. At-a-glance Summary Table (written ONCE cleanly) -->
+        <div class="panel">
+          <span class="section-kicker">Minimum Requirements</span>
+          <h2><i class="fas fa-clipboard-check"></i> Course-Wise Passing Standards</h2>
+          <p class="criteria-intro">
+            A course is considered passed only when both the exam minimum and the overall weighted
+            score are satisfied.
+          </p>
+          <div class="rules-summary-wrap">
+            <table class="rules-table">
+              <thead>
+                <tr>
+                  <th>Course Type</th>
+                  <th>Exam Minimum (Marks Side)</th>
+                  <th>Overall Minimum (Weightage Side)</th>
+                  <th>Reappear Chances</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Theory</td>
+                  <td>At least 30% in ETE, or 30% combined in MTE and ETE.</td>
+                  <td>Attendance + CA + MTE + ETE &ge; 40.</td>
+                  <td>5 chances</td>
+                </tr>
+                <tr>
+                  <td>Theory + Practical</td>
+                  <td>30% in Theory ETE (or MTE + ETE) and 30% in End-Term Practical (ETP).</td>
+                  <td>Attendance + CA + Theory + Practical &ge; 40.</td>
+                  <td>5 chances</td>
+                </tr>
+                <tr>
+                  <td>Practical Only</td>
+                  <td>At least 30% in End-Term Practical (ETP).</td>
+                  <td>Attendance + CA + ETP &ge; 40.</td>
+                  <td>5 chances</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div class="policy-card">
-            <span class="p-tag">Update 02 &middot; Unified Pass Rule</span>
-            <strong>30% Exam + 40 Overall Weightage</strong>
-            <p>Both Theory and Practical courses now share the same rule: <strong>&ge;30% in ETE/ETP</strong> (or MTE+ETE) and <strong>&ge;40 overall weightage</strong>.</p>
-            <small>Previously: Practical required 40–45 marks &amp; 50 overall weightage (now removed).</small>
+          <p class="criteria-note">
+            Typical theory weightage is Attendance 5, CA 20, MTT 25, and ETE 50. Exact weightages
+            vary by course and are listed in your Instruction Plan (IP) on UMS.
+          </p>
+        </div>
+
+        <!-- 2. Policy Updates as a Clean Numbered Editorial List -->
+        <div class="panel" style="margin-top: 14px">
+          <span class="section-kicker">Key Exam Policy Rules</span>
+          <h2><i class="fas fa-scale-balanced"></i> Reappear, Pattern &amp; Backlog Guidelines</h2>
+          <ol class="policy-list">
+            <li class="policy-item">
+              <span class="policy-num">01</span>
+              <div class="policy-body">
+                <strong>Five Reappear Chances for All Courses</strong>
+                <p>Both Theory and Practical courses allow 5 reappear chances before an uncleared E grade converts into a G backlog.</p>
+                <small>Previously, Practical courses allowed 3 chances and Theory allowed 5. Any extended chance counts toward the limit even if it is not attempted.</small>
+              </div>
+            </li>
+            <li class="policy-item">
+              <span class="policy-num">02</span>
+              <div class="policy-body">
+                <strong>Unified 30% Exam and 40 Overall Threshold</strong>
+                <p>Practical and Theory courses now follow the same passing threshold: 30% in the end-term assessment and 40 out of 100 in overall weightage.</p>
+                <small>The earlier 40&ndash;45 marks practical requirement and 50 overall weightage threshold have been discontinued.</small>
+              </div>
+            </li>
+            <li class="policy-item">
+              <span class="policy-num">03</span>
+              <div class="policy-body">
+                <strong>Reappear Weightage and Exam Pattern (E Grade)</strong>
+                <p>CA and Attendance marks carry forward from the regular term and cannot be improved via reappear. The reappear exam carries the combined MTE + ETE weightage, and candidates must score at least 30% of that exam weightage while reaching 40 overall.</p>
+                <small>For MCQ, Subjective, and MCQ+Subjective courses, reappear follows the current regular batch pattern. Practical courses remain practical, and MCQ or Theory courses do not switch to practical during reappear.</small>
+              </div>
+            </li>
+            <li class="policy-item">
+              <span class="policy-num">04</span>
+              <div class="policy-body">
+                <strong>Backlog Registration Rules (F, G, and M Grades)</strong>
+                <p>Registered backlog courses follow the exact evaluation pattern of the active semester, including practical assessments where applicable.</p>
+                <small>For G backlogs, attendance is not compulsory, ETE carries 100% weightage, and the maximum attainable grade is A (8). Standard G or M backlog registration fee is generally 1/10th of the semester fee. Summer Term (June&ndash;July) offers 2 months of classes to clear backlogs early.</small>
+              </div>
+            </li>
+            <li class="policy-item">
+              <span class="policy-num">05</span>
+              <div class="policy-body">
+                <strong>Voluntary E to F Conversion</strong>
+                <p>Students holding an E (Reappear) grade with low CA or Attendance marks may voluntarily convert it to an F grade to re-register and improve internal components.</p>
+                <small>Once converted, an F grade requires mandatory attendance and can never be converted back to E or G.</small>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- 3. Official Examination Support Strip -->
+        <div class="contact-strip">
+          <div>
+            <strong>Division of Examination</strong> &mdash; UMS &rarr; RMS &rarr; Log Request &rarr; Division of Examination &rarr; Results
           </div>
-          <div class="policy-card">
-            <span class="p-tag">Update 03 &middot; Reappear Pattern (E)</span>
-            <strong>Follows Current Semester Pattern</strong>
-            <p>Across <strong>MCQ, Subjective, or MCQ+Subjective</strong>, reappear follows the current junior batch&rsquo;s pattern.</p>
-            <small>Exception: Practical stays Practical, and MCQ/Theory will not switch to Practical during reappear.</small>
+          <div class="contact-items">
+            <span>Helpline: <strong>+91-1824-520150</strong></span>
+            <a href="mailto:examination@lpu.co.in">examination@lpu.co.in</a>
+            <a href="mailto:ao.records@lpu.co.in">ao.records@lpu.co.in</a>
           </div>
-          <div class="policy-card">
-            <span class="p-tag">Update 04 &middot; Backlog Pattern (F / G)</span>
-            <strong>Matches Active Semester Exactly</strong>
-            <p>For registered <strong>F or G grade</strong> backlogs, the exam follows the exact current semester pattern—including Practical if applicable.</p>
-            <small>G grade: 100% ETE weightage, no compulsory attendance, max grade capped at A (8).</small>
+        </div>
+        <p class="criteria-note" style="margin-top: 8px">
+          Reference circular: <code>LPU/DOE/IC/220412/002</code> and official transcript notes.
+          Always verify course-specific instructions on UMS.
+        </p>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- PAGE 4: DEDICATED SELF-CHECKER & REAPPEAR CALCULATOR             -->
+      <!-- ================================================================ -->
+      <section class="page-view hidden" id="view-checker" data-view="checker" aria-label="Pass and Reappear Self-Checker">
+        <div class="page-header">
+          <div>
+            <span class="section-kicker">Interactive Eligibility Tools</span>
+            <h1>Pass &amp; Reappear Self-Checker</h1>
+            <p>
+              Test whether your scores meet the 30% exam and 40 overall thresholds, or calculate
+              the exact minimum marks required in a reappear exam.
+            </p>
           </div>
+          <a href="#/guidelines" class="btn btn-sm" data-route="guidelines">
+            <i class="fas fa-book-open"></i> Read Passing Rules
+          </a>
         </div>
 
         <div class="tool-grid">
           <div class="panel">
-            <span class="section-kicker">Course Completion Rules</span>
-            <h2><i class="fas fa-clipboard-check"></i> Passing Criteria</h2>
-            <p class="criteria-intro">
-              A course is passed only when <strong>both</strong> the marks-side exam minimum and the
-              overall weightage minimum are satisfied.
-            </p>
-
-            <div class="criteria-list">
-              <details class="criteria-item" open>
-                <summary>
-                  <span><i class="fas fa-book-open"></i> Theory Course</span>
-                  <i class="fas fa-chevron-down criteria-chevron"></i>
-                </summary>
-                <div class="criteria-content">
-                  <ul>
-                    <li><strong>Marks side:</strong> At least <strong>30% in ETE</strong>, <em>OR</em> at least <strong>30% combined in MTE + ETE</strong>.</li>
-                    <li><strong>Weightage side:</strong> Overall <strong>Attendance + CA + MTE + ETE &ge; 40</strong>.</li>
-                  </ul>
-                  <p>If either condition is not satisfied, the subject is marked failed / reappear.</p>
-                </div>
-              </details>
-
-              <details class="criteria-item">
-                <summary>
-                  <span><i class="fas fa-flask"></i> Theory + Practical Course</span>
-                  <i class="fas fa-chevron-down criteria-chevron"></i>
-                </summary>
-                <div class="criteria-content">
-                  <ul>
-                    <li><strong>Theory:</strong> &ge;30% in Theory ETE <em>OR</em> &ge;30% combined Theory (MTE + ETE).</li>
-                    <li><strong>Practical:</strong> &ge;30% in End-Term Practical (ETP).</li>
-                    <li><strong>Weightage side:</strong> Overall <strong>Attendance + CA + Theory + Practical &ge; 40</strong>.</li>
-                  </ul>
-                  <p>Failure in any required component results in a reappear / fail.</p>
-                </div>
-              </details>
-
-              <details class="criteria-item">
-                <summary>
-                  <span><i class="fas fa-laptop"></i> Practical-only Course</span>
-                  <i class="fas fa-chevron-down criteria-chevron"></i>
-                </summary>
-                <div class="criteria-content">
-                  <ul>
-                    <li><strong>Marks side:</strong> At least <strong>30% in End-Term Practical (ETP)</strong>.</li>
-                    <li><strong>Weightage side:</strong> Overall <strong>Attendance + CA + ETP &ge; 40</strong> (same rule as Theory).</li>
-                  </ul>
-                  <p>Both conditions must be met to pass the course.</p>
-                </div>
-              </details>
-            </div>
-            <p class="criteria-note">
-              <i class="fas fa-info-circle"></i> Typical theory weightage example: <strong>Att 5 + CA 20 + MTT 25 + ETE 50</strong>. Always check your course Instruction Plan (IP) on UMS.
-            </p>
-          </div>
-
-          <div class="panel">
-            <span class="section-kicker">Interactive Checker</span>
+            <span class="section-kicker">Regular Semester</span>
             <h2><i class="fas fa-check-double"></i> Pass / Fail Self-Checker</h2>
-            <p class="criteria-intro">
-              Verify whether your marks and overall weightage satisfy the unified <strong>30% / 40</strong> rule.
+            <p class="checker-intro-note">
+              Enter percentage scores for your course components to verify pass eligibility.
             </p>
             <div class="tool-form">
               <label style="grid-column: 1 / -1">
                 Course Type
                 <select id="pass-course-type">
                   <option value="theory">Theory Course</option>
-                  <option value="both">Theory + Practical</option>
-                  <option value="practical">Practical-only Course</option>
+                  <option value="both">Theory + Practical Course</option>
+                  <option value="practical">Practical-Only Course</option>
                 </select>
               </label>
               <label id="wrap-pass-ete">
-                Theory ETE %
+                Theory ETE (%)
                 <input type="number" id="pass-ete" min="0" max="100" placeholder="e.g. 35" />
               </label>
               <label id="wrap-pass-mte-ete">
-                Combined MTE + ETE %
+                Combined MTE + ETE (%)
                 <input type="number" id="pass-mte-ete" min="0" max="100" placeholder="e.g. 42" />
               </label>
               <label id="wrap-pass-prac" class="hidden">
-                Practical ETP %
+                Practical ETP (%)
                 <input type="number" id="pass-prac" min="0" max="100" placeholder="e.g. 35" />
               </label>
               <label>
@@ -597,58 +644,33 @@
             <div class="tool-output" id="pass-result-box"></div>
             <div class="check-list" id="pass-check-list"></div>
           </div>
-        </div>
 
-        <!-- Reappear Weightage Calculator -->
-        <div class="panel" style="margin-top: 14px">
-          <span class="section-kicker">Reappear / Improvement Weightage Rule</span>
-          <h2><i class="fas fa-calculator"></i> Reappear Passing Calculator</h2>
-          <p class="criteria-intro">
-            In a Reappear exam, <strong>CA + Attendance carry forward</strong> from your regular term and your exam weightage becomes <strong>MTE + ETE combined</strong>
-            (e.g. if MTE = 20 and ETE = 40, reappear exam is out of <strong>60</strong>). Enter your values to see the exact minimum score needed.
-          </p>
-          <div class="tool-form tool-form-4">
-            <label>
-              MTE Weight
-              <input type="number" id="rp-mte-w" name="rp-mte-w" min="0" max="60" placeholder="e.g. 20" />
-            </label>
-            <label>
-              ETE Weight
-              <input type="number" id="rp-ete-w" name="rp-ete-w" min="1" max="100" placeholder="e.g. 40" />
-            </label>
-            <label>
-              Your CA Score (weighted)
-              <input type="number" id="rp-ca" name="rp-ca" min="0" max="60" placeholder="e.g. 16" />
-            </label>
-            <label>
-              Attendance Marks (weighted)
-              <input type="number" id="rp-att" name="rp-att" min="0" max="10" placeholder="e.g. 5" />
-            </label>
-          </div>
-          <div class="tool-output" id="rp-output">Enter your course MTE &amp; ETE weightages plus carried-forward CA &amp; Attendance marks.</div>
-        </div>
-
-        <!-- Special Grades, Backlog Fees & Official Helpline -->
-        <div class="panel" style="margin-top: 14px">
-          <span class="section-kicker">Backlogs &amp; Examination Division</span>
-          <h2><i class="fas fa-circle-info"></i> Key Backlog &amp; Support Info</h2>
-          <div class="faq-grid">
-            <div class="faq-card">
-              <strong>Voluntary E &rarr; F Conversion</strong>
-              <p>If your CA/Attendance is too low during an <strong>E (Reappear)</strong>, you can voluntarily convert E to <strong>F</strong> to repeat the full course and improve internals. F can never convert back to E or G.</p>
+          <div class="panel">
+            <span class="section-kicker">Reappear Exam (E Grade)</span>
+            <h2><i class="fas fa-calculator"></i> Reappear Weightage Calculator</h2>
+            <p class="checker-intro-note">
+              Example: If MTE weight is 20 and ETE weight is 40, the reappear exam is evaluated out
+              of 60. Enter your values below to see the minimum score needed to pass.
+            </p>
+            <div class="tool-form">
+              <label>
+                MTE Weight
+                <input type="number" id="rp-mte-w" name="rp-mte-w" min="0" max="60" placeholder="e.g. 20" />
+              </label>
+              <label>
+                ETE Weight
+                <input type="number" id="rp-ete-w" name="rp-ete-w" min="1" max="100" placeholder="e.g. 40" />
+              </label>
+              <label>
+                Carried CA Marks (weighted)
+                <input type="number" id="rp-ca" name="rp-ca" min="0" max="60" placeholder="e.g. 16" />
+              </label>
+              <label>
+                Carried Attendance (weighted)
+                <input type="number" id="rp-att" name="rp-att" min="0" max="10" placeholder="e.g. 5" />
+              </label>
             </div>
-            <div class="faq-card">
-              <strong>G &amp; M Backlog Fee &amp; Summer Term</strong>
-              <p>Registering for <strong>G</strong> or <strong>M</strong> backlog courses generally costs <strong>1/10th of the semester fee</strong>. Summer Term (June–July) offers 2 months of classes to clear backlogs early.</p>
-            </div>
-            <div class="faq-card">
-              <strong>Official RMS &amp; Helpline</strong>
-              <p>UMS &rarr; <strong>RMS &rarr; Log Request &rarr; Division of Examination &rarr; Results</strong>. Helpline: <strong>+91-1824-520150</strong>.</p>
-            </div>
-            <div class="faq-card">
-              <strong>Transcript Verification</strong>
-              <p>Official authentication emails: <strong>examination@lpu.co.in</strong> or <strong>ao.records@lpu.co.in</strong>.</p>
-            </div>
+            <div class="tool-output" id="rp-output"></div>
           </div>
         </div>
       </section>
@@ -803,7 +825,7 @@
       </footer>
     </main>
 
-    <!-- Mobile Bottom 4-Tab Navigation -->
+    <!-- Mobile Bottom 5-Tab Navigation -->
     <nav class="mobile-nav no-print" aria-label="Mobile navigation">
       <a href="#/calculator" class="active" data-route="calculator">
         <i class="fas fa-calculator"></i><span>Calc</span>
@@ -812,7 +834,10 @@
         <i class="fas fa-calendar-check"></i><span>Attend</span>
       </a>
       <a href="#/guidelines" data-route="guidelines">
-        <i class="fas fa-clipboard-check"></i><span>Rules</span>
+        <i class="fas fa-book-open"></i><span>Rules</span>
+      </a>
+      <a href="#/checker" data-route="checker">
+        <i class="fas fa-check-double"></i><span>Check</span>
       </a>
       <a href="#/grades" data-route="grades">
         <i class="fas fa-table"></i><span>Grades</span>
@@ -1095,7 +1120,7 @@
 
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <script src="core.js?v=suite-11"></script>
-    <script src="app.js?v=suite-11"></script>
+    <script src="core.js?v=suite-12"></script>
+    <script src="app.js?v=suite-12"></script>
   </body>
 </html>
