@@ -1,7 +1,8 @@
 /*
- * First-Visit Interactive Tour Guide
+ * First-Visit Interactive Tour Guide (v2)
  * Shows ONCE automatically for new visitors (localStorage: lpu-tour-done-v1).
- * Zero external dependencies; Swiss-Editorial spotlight popover; desktop & mobile.
+ * Fixes fixed-element visibility detection (offsetParent === null), tall-target
+ * side placement on desktop, and collision-free top/bottom sheet on mobile.
  */
 (function () {
   "use strict";
@@ -11,7 +12,7 @@
   const STEPS = [
     {
       title: "Welcome to LPU CGPA Calculator",
-      body: "A quick 30-second tour to help you get the most out of your CGPA calculator, attendance guard, passing rules, and marks analyzer.",
+      body: "A quick 30-second tour to show you how to calculate CGPA, check 75% attendance, read passing rules, and analyze your marks.",
       target: null,
       icon: "fa-compass",
     },
@@ -24,21 +25,21 @@
     },
     {
       title: "Add Marks in Seconds",
-      body: "Click Add Term for subject-wise marks, Past Term for older TGPA & credits, Paste UMS to bulk import, or Load Sample to preview.",
+      body: "Tap Add Term for subject-wise marks, Past Term for older TGPA & credits, Paste UMS to bulk import, or Load Sample to preview.",
       target: () => document.querySelector(".controls-primary"),
       route: "calculator",
       icon: "fa-plus",
     },
     {
       title: "Live CGPA, LPU % & Trend",
-      body: "Your CGPA dial, official LPU percentage (CGPA × 10), grade distribution, and TGPA trend update instantly as you type. Everything stays saved locally.",
+      body: "Your CGPA dial, official LPU percentage (CGPA × 10), grade mix, and TGPA trend update live as you type. Everything saves locally.",
       target: () => document.getElementById("summary-card"),
       route: "calculator",
       icon: "fa-chart-line",
     },
     {
       title: "Copy, PDF & Print Marksheet",
-      body: "Add optional Name / Reg No. via Details, copy a formatted subject-wise summary, or export a clean A4 PDF report for your records.",
+      body: "Add optional Name / Reg No. via Details, copy a clean subject-wise summary, or export an A4 PDF report for your records.",
       target: () => document.querySelector(".controls-actions"),
       route: "calculator",
       icon: "fa-file-pdf",
@@ -60,6 +61,7 @@
   let backdropEl = null;
   let ringEl = null;
   let popEl = null;
+  let settleTimer = null;
 
   function isDone() {
     try {
@@ -73,6 +75,14 @@
     try {
       localStorage.setItem(TOUR_KEY, "1");
     } catch {}
+  }
+
+  function isElementVisible(el) {
+    if (!el) return false;
+    const cs = window.getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
   }
 
   function ensureDom() {
@@ -95,49 +105,106 @@
     document.body.append(backdropEl, ringEl, popEl);
   }
 
+  function scrollTargetIntoSafeZone(el) {
+    if (!el) return;
+    const isFixed = Boolean(el.closest(".topbar, .mobile-nav")) || window.getComputedStyle(el).position === "fixed";
+    if (isFixed) return;
+
+    const r = el.getBoundingClientRect();
+    const isMobile = window.innerWidth <= 680;
+    const headerH = 66;
+    const safeBottom = isMobile ? window.innerHeight - 230 : window.innerHeight - 40;
+
+    // Only scroll if target is outside the comfortable visible band
+    if (r.top < headerH || r.bottom > safeBottom) {
+      const targetDocTop = window.scrollY + r.top - (isMobile ? headerH + 12 : Math.max(headerH + 16, (window.innerHeight - Math.min(r.height, 420)) / 2));
+      window.scrollTo({ top: Math.max(0, targetDocTop), behavior: "auto" });
+    }
+  }
+
   function positionStep(step) {
     const el = typeof step.target === "function" ? step.target() : null;
-    const isMobile = window.innerWidth <= 680;
-    const visibleTarget = el && el.offsetParent !== null && el.getBoundingClientRect().width > 0;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const isMobile = vw <= 680;
 
-    if (!visibleTarget) {
+    if (!isElementVisible(el)) {
       ringEl.classList.add("hidden");
       backdropEl.classList.remove("is-cutout");
-      popEl.classList.remove("is-sheet");
+      popEl.classList.remove("is-sheet", "is-sheet-top");
       popEl.classList.add("is-centered");
       popEl.style.top = "";
       popEl.style.left = "";
+      popEl.style.right = "";
+      popEl.style.bottom = "";
       return;
     }
 
     const rect = el.getBoundingClientRect();
-    const pad = 6;
+    const pad = isMobile ? 4 : 6;
+    const rx = Math.max(2, rect.left - pad);
+    const ry = Math.max(2, rect.top - pad);
+    const rw = Math.min(vw - rx - 2, rect.width + pad * 2);
+    const rh = Math.min(vh - ry - 2, rect.height + pad * 2);
+
     ringEl.classList.remove("hidden");
     backdropEl.classList.add("is-cutout");
-    ringEl.style.top = `${Math.max(4, rect.top - pad)}px`;
-    ringEl.style.left = `${Math.max(4, rect.left - pad)}px`;
-    ringEl.style.width = `${Math.min(window.innerWidth - 8, rect.width + pad * 2)}px`;
-    ringEl.style.height = `${Math.min(window.innerHeight - 8, rect.height + pad * 2)}px`;
+    ringEl.style.top = `${ry}px`;
+    ringEl.style.left = `${rx}px`;
+    ringEl.style.width = `${Math.max(24, rw)}px`;
+    ringEl.style.height = `${Math.max(24, rh)}px`;
 
     popEl.classList.remove("is-centered");
+    popEl.style.right = "";
+    popEl.style.bottom = "";
+
     if (isMobile) {
       popEl.classList.add("is-sheet");
       popEl.style.top = "";
       popEl.style.left = "";
-      // Place sheet at top if spotlighted element is near the bottom (e.g. mobile bottom nav)
-      popEl.classList.toggle("is-sheet-top", rect.bottom > window.innerHeight - 170);
+      // Dock sheet at the TOP whenever the target occupies the lower half of the phone screen
+      const targetMid = ry + rh / 2;
+      popEl.classList.toggle("is-sheet-top", targetMid > vh * 0.52);
       return;
     }
 
+    // Desktop smart placement: prefer below, then above, then side (for tall cards like #summary-card)
     popEl.classList.remove("is-sheet", "is-sheet-top");
-    const popW = Math.min(350, window.innerWidth - 28);
-    const popH = popEl.offsetHeight || 195;
-    let top = rect.bottom + 14;
-    if (top + popH > window.innerHeight - 16) {
-      top = Math.max(16, rect.top - popH - 14);
+    const popRect = popEl.getBoundingClientRect();
+    const popW = popRect.width || Math.min(350, vw - 28);
+    const popH = popRect.height || 195;
+    const gap = 14;
+    const margin = 14;
+
+    const spaceBelow = vh - (ry + rh);
+    const spaceAbove = ry;
+    const spaceLeft = rx;
+    const spaceRight = vw - (rx + rw);
+
+    let top = 0;
+    let left = 0;
+
+    if (spaceBelow >= popH + gap + margin) {
+      top = ry + rh + gap;
+      left = rx + rw / 2 - popW / 2;
+    } else if (spaceAbove >= popH + gap + margin) {
+      top = ry - popH - gap;
+      left = rx + rw / 2 - popW / 2;
+    } else if (spaceLeft >= popW + gap + margin) {
+      left = rx - popW - gap;
+      top = Math.max(margin, Math.min(vh - popH - margin, ry + Math.min(rh, vh - ry) / 2 - popH / 2));
+    } else if (spaceRight >= popW + gap + margin) {
+      left = rx + rw + gap;
+      top = Math.max(margin, Math.min(vh - popH - margin, ry + Math.min(rh, vh - ry) / 2 - popH / 2));
+    } else {
+      // Fallback: clean bottom-center within viewport
+      top = Math.max(margin, vh - popH - margin);
+      left = (vw - popW) / 2;
     }
-    let left = rect.left + rect.width / 2 - popW / 2;
-    left = Math.max(14, Math.min(window.innerWidth - popW - 14, left));
+
+    top = Math.max(margin, Math.min(vh - popH - margin, top));
+    left = Math.max(margin, Math.min(vw - popW - margin, left));
+
     popEl.style.top = `${top}px`;
     popEl.style.left = `${left}px`;
   }
@@ -162,28 +229,25 @@
       <p>${step.body}</p>
       <div class="tour-dots" aria-hidden="true">${dots}</div>
       <div class="tour-foot">
-        <button type="button" class="btn btn-xs btn-ghost" id="tour-skip-btn">${isLast ? "Close" : "Skip"}</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="tour-skip-btn">${isLast ? "Close" : "Skip"}</button>
         <div class="tour-nav-btns">
-          ${!isFirst ? `<button type="button" class="btn btn-xs" id="tour-back-btn">Back</button>` : ""}
-          <button type="button" class="btn btn-xs btn-primary" id="tour-next-btn">${isFirst ? "Start Tour" : isLast ? "Done" : "Next"}</button>
+          ${!isFirst ? `<button type="button" class="btn btn-sm" id="tour-back-btn">Back</button>` : ""}
+          <button type="button" class="btn btn-sm btn-primary" id="tour-next-btn">${isFirst ? "Start Tour" : isLast ? "Done" : "Next"}</button>
         </div>
       </div>`;
 
     const el = typeof step.target === "function" ? step.target() : null;
-    if (el && el.scrollIntoView) {
-      try {
-        const r = el.getBoundingClientRect();
-        const isFixed = getComputedStyle(el).position === "fixed" || (el.closest(".mobile-nav") !== null);
-        if (!isFixed && (r.top < 72 || r.bottom > window.innerHeight - 90)) {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-      } catch {}
-    }
+    scrollTargetIntoSafeZone(el);
 
+    // Measure after DOM layout settles
+    clearTimeout(settleTimer);
     positionStep(step);
-    setTimeout(() => {
+    requestAnimationFrame(() => {
       if (active) positionStep(STEPS[stepIdx]);
-    }, 240);
+    });
+    settleTimer = setTimeout(() => {
+      if (active) positionStep(STEPS[stepIdx]);
+    }, 180);
 
     document.getElementById("tour-skip-x")?.addEventListener("click", () => close(true));
     document.getElementById("tour-skip-btn")?.addEventListener("click", () => close(true));
@@ -237,10 +301,12 @@
   function close(save = true) {
     if (!active) return;
     active = false;
+    clearTimeout(settleTimer);
     if (save) markDone();
     backdropEl?.classList.add("hidden");
     ringEl?.classList.add("hidden");
     popEl?.classList.add("hidden");
+    popEl?.classList.remove("is-centered", "is-sheet", "is-sheet-top");
     window.removeEventListener("keydown", onKey);
     window.removeEventListener("resize", onResizeOrScroll);
     window.removeEventListener("scroll", onResizeOrScroll);
