@@ -543,8 +543,53 @@ body {
 .btn-icon.del:hover { background: var(--danger-soft); color: var(--danger); }
 
 /* ================= CONTROLS & SMOOTH ACCORDION TERMS ================= */
-.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 6px; }
-.controls-group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 6px; position: relative; z-index: 20; }
+.controls-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.calc-more-menu { position: relative; }
+.calc-more-menu > summary { list-style: none; user-select: none; }
+.calc-more-menu > summary::-webkit-details-marker { display: none; }
+.calc-more-menu > summary .ico { font-size: 0.72em; opacity: 0.75; transition: transform 150ms ease; }
+.calc-more-menu[open] > summary { border-color: var(--line-strong); background: var(--surface-subtle); }
+.calc-more-menu[open] > summary .ico { transform: rotate(180deg); }
+.calc-more-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 196px;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg);
+  display: grid;
+  gap: 2px;
+  z-index: 40;
+}
+.calc-more-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.calc-more-item .ico { width: 15px; height: 15px; color: var(--ink-muted); flex-shrink: 0; }
+.calc-more-item:hover { background: var(--surface-subtle); }
+.calc-more-item:hover .ico { color: var(--ink); }
+.calc-more-item.danger { color: var(--danger); }
+.calc-more-item.danger .ico { color: var(--danger); }
+.calc-more-item.danger:hover { background: var(--danger-soft); }
+.calc-more-sep { height: 1px; background: var(--line); margin: 3px 4px; }
 .calc-guide-tip {
   display: block;
   font-size: 0.74rem;
@@ -1478,15 +1523,18 @@ tbody td:nth-child(3) { font-family: "JetBrains Mono", monospace; font-weight: 7
   .gauge-layout { grid-template-columns: 106px 1fr; gap: 12px; }
   .gauge-wrap { width: 106px; height: 106px; }
   .gauge-center .stat-val { font-size: 1.38rem; }
-  .controls { display: grid; gap: 6px; }
-  .controls-group.controls-primary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; width: 100%; }
-  .controls-group.controls-actions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; width: 100%; }
-  .controls-group .btn { min-height: 44px; padding: 7px 4px; font-size: 0.68rem; gap: 4px; white-space: nowrap; justify-content: center; }
+  .controls { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 6px; }
+  .controls-group.controls-primary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  .controls-group.controls-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  .controls-group .btn { min-height: 44px; padding: 7px 6px; font-size: 0.76rem; gap: 5px; white-space: nowrap; justify-content: center; width: 100%; }
+  .calc-more-menu { width: 100%; }
+  .calc-more-menu > summary { width: 100%; }
+  .calc-more-popover { min-width: 205px; }
+  .calc-more-item { min-height: 44px; font-size: 0.84rem; }
   .btn, .az-tab, .goal-pill, .btn-icon { min-height: 44px; }
   .btn-icon { min-width: 44px; }
   .goal-pill { min-width: 44px; padding: 0 6px; }
   .controls-group .lbl-ext { display: none; }
-  .controls-group.controls-actions .btn span { display: none; }
   .mob-cgpa-chip.is-visible { display: inline-flex; }
   .semester-header { padding: 8px 11px; }
   .term-meta { display: none; }
@@ -1572,8 +1620,7 @@ tbody td:nth-child(3) { font-family: "JetBrains Mono", monospace; font-weight: 7
 @media (max-width: 380px) {
   .main-container { padding: 8px 8px 28px; }
   .compact-hero h1 { font-size: 1.32rem; }
-  .controls-group.controls-primary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .controls-group .btn { font-size: 0.72rem; }
+  .controls-group .btn { font-size: 0.72rem; padding: 7px 4px; }
   .gauge-layout { grid-template-columns: 94px 1fr; gap: 9px; }
   .gauge-wrap { width: 94px; height: 94px; }
   .mini-metric strong { font-size: 0.88rem; }

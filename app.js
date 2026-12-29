@@ -1438,6 +1438,24 @@ function bootApp() {
     document.getElementById(id)?.addEventListener("change", updateEteTargetUI);
   });
 
+  // Close Calculator "More" dropdown on item click, outside click, or Escape
+  const calcMoreMenu = document.getElementById("calc-more-menu");
+  if (calcMoreMenu) {
+    calcMoreMenu.querySelectorAll(".calc-more-item").forEach((btn) => {
+      btn.addEventListener("click", () => calcMoreMenu.removeAttribute("open"));
+    });
+    document.addEventListener("click", (e) => {
+      if (calcMoreMenu.hasAttribute("open") && !calcMoreMenu.contains(e.target)) {
+        calcMoreMenu.removeAttribute("open");
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && calcMoreMenu.hasAttribute("open")) {
+        calcMoreMenu.removeAttribute("open");
+      }
+    });
+  }
+
   // ================= BOOT =================
   let saved = null;
   try {
