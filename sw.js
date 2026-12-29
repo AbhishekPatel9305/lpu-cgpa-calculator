@@ -1,17 +1,26 @@
-const CACHE_NAME = "lpu-cgpa-suite-v23";
+const CACHE_NAME = "lpu-cgpa-suite-v24";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=suite-23",
-  "./core.js?v=suite-23",
-  "./analyzer.js?v=suite-23",
-  "./app.js?v=suite-23",
-  "./analyzer-ui.js?v=suite-23",
-  "./tour.js?v=suite-23",
+  "./style.css?v=suite-24",
+  "./core.js?v=suite-24",
+  "./analyzer.js?v=suite-24",
+  "./app.js?v=suite-24",
+  "./analyzer-ui.js?v=suite-24",
+  "./tour.js?v=suite-24",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
 ];
+
+function isAppIndexPath(urlStr) {
+  try {
+    const u = new URL(urlStr);
+    return u.pathname === "/" || u.pathname === "/index.html";
+  } catch {
+    return false;
+  }
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -32,13 +41,22 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || !req.url.startsWith(self.location.origin)) return;
 
-  // Network-first for HTML navigation so updates arrive immediately without Ctrl+F5
+  // Network-first for HTML navigation; cache ONLY valid 200 OK HTML responses for the app's own index
   if (req.mode === "navigate" || req.destination === "document") {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          const contentType = (res.headers && res.headers.get("content-type")) || "";
+          if (
+            res &&
+            res.ok &&
+            res.type === "basic" &&
+            contentType.toLowerCase().includes("text/html") &&
+            isAppIndexPath(req.url)
+          ) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          }
           return res;
         })
         .catch(() => caches.match("./index.html"))
@@ -51,7 +69,7 @@ self.addEventListener("fetch", (event) => {
     caches.match(req).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((res) => {
-        if (res && res.status === 200 && res.type === "basic") {
+        if (res && res.ok && res.type === "basic") {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         }
