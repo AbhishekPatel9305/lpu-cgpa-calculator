@@ -256,30 +256,6 @@
 
             <div id="semesters-container"></div>
 
-            <!-- Target CGPA Planner (required TGPA for remaining credits) -->
-            <details class="az-quick-details target-planner-card no-print" style="margin-top: 12px">
-              <summary>
-                <span><svg class="ico ico-bullseye" aria-hidden="true"><use href="#ico-bullseye"></use></svg> Target CGPA Planner</span>
-                <svg class="ico ico-chevron-down az-chev" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
-              </summary>
-              <div class="az-quick-inner">
-                <p class="criteria-intro" style="margin-top: 0">
-                  Uses your live CGPA &amp; credits above to find the average TGPA needed across your remaining credits.
-                </p>
-                <div class="tool-form">
-                  <label>
-                    Target CGPA (0&ndash;10)
-                    <input type="number" id="target-cgpa-input" min="0" max="10" step="0.01" inputmode="decimal" placeholder="e.g. 8.00" />
-                  </label>
-                  <label>
-                    Remaining Credits (&gt; 0)
-                    <input type="number" id="target-rem-credits" min="0.5" max="200" step="0.5" inputmode="decimal" placeholder="e.g. 40" />
-                  </label>
-                </div>
-                <div class="tool-output" id="target-cgpa-output" aria-live="polite"></div>
-              </div>
-            </details>
-
             <div class="disclaimer-box">
               <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
               <p>
@@ -1282,7 +1258,7 @@
     <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
     <script defer src="core.js?v=suite-29"></script>
     <script defer src="analyzer.js?v=suite-36"></script>
-    <script type="module" src="app.js?v=suite-31"></script>
+    <script type="module" src="app.js?v=suite-32"></script>
     <script type="module" src="analyzer-ui.js?v=suite-38"></script>
     <script defer src="tour.js?v=suite-30"></script>
   </body>
