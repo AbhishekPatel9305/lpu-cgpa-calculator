@@ -165,7 +165,7 @@ document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(step);
   }
 
-  // ================= 4-ROUTE HASH ROUTER =================
+  // ================= 5-ROUTE HASH ROUTER =================
   function parseRoute() {
     const raw = (window.location.hash || "").replace(/^#\/?/, "").split("?")[0].trim().toLowerCase();
     return ROUTES.includes(raw) ? raw : "calculator";
@@ -1323,54 +1323,116 @@ document.addEventListener("DOMContentLoaded", () => {
     showToast(`Added ${name} to attendance tracker.`);
   });
 
-  // ================= PAGE 3: PASSING CRITERIA SELF-CHECKER =================
+  // ================= PAGE 4: LPU TOUCH PASS / FAIL SELF-CHECKER =================
   const passType = document.getElementById("pass-course-type");
+  const scThCa = document.getElementById("sc-th-ca");
+  const scThAtt = document.getElementById("sc-th-att");
+  const scThMteW = document.getElementById("sc-th-mte-w");
+  const scThMtePct = document.getElementById("sc-th-mte-pct");
+  const scThEteW = document.getElementById("sc-th-ete-w");
+  const scThEtePct = document.getElementById("sc-th-ete-pct");
+  const scPrEtpW = document.getElementById("sc-pr-etp-w");
+  const scPrEtp = document.getElementById("sc-pr-etp");
+  const scPrCa = document.getElementById("sc-pr-ca");
+  const scPrAtt = document.getElementById("sc-pr-att");
   const passEte = document.getElementById("pass-ete");
   const passMteEte = document.getElementById("pass-mte-ete");
   const passPrac = document.getElementById("pass-prac");
   const passOverall = document.getElementById("pass-overall");
 
   function updatePassChecker() {
+    if (!passType) return;
     const t = passType.value;
-    document.getElementById("wrap-pass-ete").classList.toggle("hidden", t === "practical");
-    document.getElementById("wrap-pass-mte-ete").classList.toggle("hidden", t === "practical");
-    document.getElementById("wrap-pass-prac").classList.toggle("hidden", t === "theory");
+    document.querySelectorAll(".pf-theory").forEach((el) => el.classList.toggle("hidden", t !== "theory"));
+    document.querySelectorAll(".pf-practical").forEach((el) => el.classList.toggle("hidden", t !== "practical"));
+    document.querySelectorAll(".pf-both").forEach((el) => el.classList.toggle("hidden", t !== "both"));
 
     const box = document.getElementById("pass-result-box");
     const list = document.getElementById("pass-check-list");
-    const missingOverall = passOverall.value.trim() === "";
-    const missingTheory = t !== "practical" && (passEte.value.trim() === "" || passMteEte.value.trim() === "");
-    const missingPrac = t !== "theory" && passPrac.value.trim() === "";
-    if (missingOverall || missingTheory || missingPrac) {
+    if (!box || !list) return;
+
+    let payload = {};
+    let waitingHint = "";
+
+    if (t === "practical") {
+      if (scPrEtpW.value.trim() === "") {
+        waitingHint = "Enter your ETP weightage, CA, and Attendance from LPU Touch (leave ETP Marks blank to calculate the minimum required out of 100).";
+      } else {
+        payload = {
+          etpWeight: scPrEtpW.value,
+          etpMarks: scPrEtp.value,
+          caWeighted: scPrCa.value,
+          attWeighted: scPrAtt.value,
+        };
+      }
+    } else if (t === "theory") {
+      if (scThEteW.value.trim() === "") {
+        waitingHint = "Enter your ETE weightage (plus CA, Attendance, and MTE if applicable) from LPU Touch. Leave ETE Score % blank to see the minimum needed.";
+      } else {
+        payload = {
+          caWeighted: scThCa.value,
+          attWeighted: scThAtt.value,
+          mteWeight: scThMteW.value,
+          mtePct: scThMtePct.value,
+          eteWeight: scThEteW.value,
+          etePct: scThEtePct.value,
+        };
+      }
+    } else {
+      if (passEte.value.trim() === "" || passPrac.value.trim() === "" || passOverall.value.trim() === "") {
+        waitingHint = "Enter Theory ETE %, Practical ETP (out of 100), and Overall Weightage (out of 100) to verify pass eligibility.";
+      } else {
+        payload = {
+          ete: passEte.value,
+          mteEte: passMteEte.value,
+          pracEte: passPrac.value,
+          overall: passOverall.value,
+        };
+      }
+    }
+
+    if (waitingHint) {
       box.className = "tool-output";
-      box.textContent = "Enter your component and overall percentage scores above to verify pass eligibility.";
+      box.textContent = waitingHint;
       list.innerHTML = "";
       return;
     }
-    const res = core.checkPassingCriteria(t, {
-      ete: Number(passEte.value),
-      mteEte: Number(passMteEte.value),
-      pracEte: Number(passPrac.value),
-      overall: Number(passOverall.value),
-    });
+
+    const res = core.evaluateCoursePass(t, payload);
     if (!res.valid) {
-      box.className = "tool-output";
+      box.className = "tool-output bad";
       box.textContent = res.message;
       list.innerHTML = "";
       return;
     }
-    box.className = res.passed ? "tool-output ok" : "tool-output bad";
-    box.innerHTML = res.passed
-      ? `<strong>Status: PASS</strong> — All LPU component &amp; aggregate minimums satisfied.`
-      : `<strong>Status: REAPPEAR (E) / BACKLOG (F)</strong> — One or more required thresholds are below minimum.`;
+
+    if (res.mode === "forecast") {
+      box.className = res.passed === false ? "tool-output bad" : "tool-output";
+      box.innerHTML = res.passed === false
+        ? `<strong>Not Achievable:</strong> ${escapeHtml(res.summary)}`
+        : `<strong>Forecast:</strong> ${escapeHtml(res.summary)}`;
+    } else {
+      box.className = res.passed ? "tool-output ok" : "tool-output bad";
+      box.innerHTML = res.passed
+        ? `<strong>Status: PASS</strong> — All required exam and overall thresholds are satisfied.`
+        : `<strong>Status: REAPPEAR (E) / BACKLOG (F)</strong> — One or more required thresholds are below minimum.`;
+    }
+
     list.innerHTML = res.checks
       .map(
         (c) =>
-          `<div class="check-row ${c.pass ? "pass" : "fail"}"><i class="fas fa-${c.pass ? "check-circle" : "times-circle"}"></i><span><strong>${c.label}:</strong> ${c.detail}</span></div>`
+          `<div class="check-row ${c.pass ? "pass" : "fail"}"><i class="fas fa-${c.pass ? "check-circle" : "times-circle"}"></i><span><strong>${escapeHtml(c.label)}:</strong> ${escapeHtml(c.detail)}</span></div>`
       )
       .join("");
   }
-  [passType, passEte, passMteEte, passPrac, passOverall].forEach((el) => {
+
+  [
+    passType,
+    scThCa, scThAtt, scThMteW, scThMtePct, scThEteW, scThEtePct,
+    scPrEtpW, scPrEtp, scPrCa, scPrAtt,
+    passEte, passMteEte, passPrac, passOverall,
+  ].forEach((el) => {
+    if (!el) return;
     el.addEventListener("input", updatePassChecker);
     el.addEventListener("change", updatePassChecker);
   });

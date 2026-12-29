@@ -6,7 +6,7 @@
     <title>LPU CGPA Calculator | Academic Suite</title>
     <meta
       name="description"
-      content="Focused 4-page LPU CGPA & TGPA web app with official CGPA × 10 percentage, live SGPA trend chart, grade distribution, 75% attendance tracker, passing criteria self-checker, and print marksheet."
+      content="Focused 5-page LPU CGPA & TGPA web app with official CGPA × 10 percentage, live SGPA trend chart, grade distribution, 75% attendance tracker, passing rules, LPU Touch self-checker, and print marksheet."
     />
     <meta name="theme-color" content="#ff6b1a" />
     <meta name="robots" content="index, follow" />
@@ -62,12 +62,12 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=suite-12" />
+    <link rel="stylesheet" href="style.css?v=suite-13" />
   </head>
   <body>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-    <!-- Sticky 4-Route Header -->
+    <!-- Sticky 5-Route Header -->
     <header class="topbar" aria-label="Primary navigation">
       <div class="topbar-inner">
         <a class="brand-mark" href="#/calculator" data-route="calculator">
@@ -520,30 +520,27 @@
             </table>
           </div>
           <p class="criteria-note">
-            Typical theory weightage is Attendance 5, CA 20, MTT 25, and ETE 50. Exact weightages
-            vary by course and are listed in your Instruction Plan (IP) on UMS.
+            Component weightages vary by course. To check yours, open <strong>LPU Touch &rarr; View Marks &rarr; Select Term &rarr; Subject</strong> (typical theory split: Attendance 5, CA 20, MTT 25, ETE 50).
           </p>
         </div>
 
-        <!-- 2. Policy Updates as a Clean Numbered Editorial List -->
+        <!-- 2. Policy Updates as a Clean Numbered Editorial List (Current Rules Only) -->
         <div class="panel" style="margin-top: 14px">
-          <span class="section-kicker">Key Exam Policy Rules</span>
+          <span class="section-kicker">Active Exam Policy</span>
           <h2><i class="fas fa-scale-balanced"></i> Reappear, Pattern &amp; Backlog Guidelines</h2>
           <ol class="policy-list">
             <li class="policy-item">
               <span class="policy-num">01</span>
               <div class="policy-body">
                 <strong>Five Reappear Chances for All Courses</strong>
-                <p>Both Theory and Practical courses allow 5 reappear chances before an uncleared E grade converts into a G backlog.</p>
-                <small>Previously, Practical courses allowed 3 chances and Theory allowed 5. Any extended chance counts toward the limit even if it is not attempted.</small>
+                <p>Both Theory and Practical courses allow 5 reappear chances before an uncleared E grade converts into a G backlog. Every extended chance counts toward the limit even if not attempted.</p>
               </div>
             </li>
             <li class="policy-item">
               <span class="policy-num">02</span>
               <div class="policy-body">
                 <strong>Unified 30% Exam and 40 Overall Threshold</strong>
-                <p>Practical and Theory courses now follow the same passing threshold: 30% in the end-term assessment and 40 out of 100 in overall weightage.</p>
-                <small>The earlier 40&ndash;45 marks practical requirement and 50 overall weightage threshold have been discontinued.</small>
+                <p>Theory and Practical courses follow the same passing standard: at least 30% in the end-term exam (or combined MTE + ETE for theory) and a total weighted score of at least 40 out of 100.</p>
               </div>
             </li>
             <li class="policy-item">
@@ -567,7 +564,7 @@
               <div class="policy-body">
                 <strong>Voluntary E to F Conversion</strong>
                 <p>Students holding an E (Reappear) grade with low CA or Attendance marks may voluntarily convert it to an F grade to re-register and improve internal components.</p>
-                <small>Once converted, an F grade requires mandatory attendance and can never be converted back to E or G.</small>
+                <small>Once converted, an F grade requires mandatory attendance and cannot be converted back to E or G.</small>
               </div>
             </li>
           </ol>
@@ -610,35 +607,83 @@
 
         <div class="tool-grid">
           <div class="panel">
-            <span class="section-kicker">Regular Semester</span>
+            <span class="section-kicker">Regular Semester &middot; LPU Touch</span>
             <h2><i class="fas fa-check-double"></i> Pass / Fail Self-Checker</h2>
             <p class="checker-intro-note">
-              Enter percentage scores for your course components to verify pass eligibility.
+              Open <strong>LPU Touch &rarr; View Marks &rarr; Term &rarr; Subject</strong> and enter
+              your exact component weightages. Leave ETE or ETP blank to see the minimum marks
+              required to pass.
             </p>
             <div class="tool-form">
               <label style="grid-column: 1 / -1">
                 Course Type
-                <select id="pass-course-type">
-                  <option value="theory">Theory Course</option>
+                <select id="pass-course-type" name="pass-course-type">
+                  <option value="practical">Practical-Only Course (ETP out of 100)</option>
+                  <option value="theory" selected>Theory Course (Subjective / MCQ)</option>
                   <option value="both">Theory + Practical Course</option>
-                  <option value="practical">Practical-Only Course</option>
                 </select>
               </label>
-              <label id="wrap-pass-ete">
+
+              <!-- Theory fields (weighted from LPU Touch; MTE optional for MCQ courses) -->
+              <label class="pf-field pf-theory">
+                CA Marks (weighted)
+                <input type="number" id="sc-th-ca" name="sc-th-ca" min="0" max="60" step="any" placeholder="e.g. 16" />
+              </label>
+              <label class="pf-field pf-theory">
+                Attendance Marks (weighted)
+                <input type="number" id="sc-th-att" name="sc-th-att" min="0" max="10" step="any" placeholder="e.g. 5" />
+              </label>
+              <label class="pf-field pf-theory">
+                MTE Weightage (0 if none)
+                <input type="number" id="sc-th-mte-w" name="sc-th-mte-w" min="0" max="60" step="any" placeholder="e.g. 25" />
+              </label>
+              <label class="pf-field pf-theory">
+                MTE Score (%)
+                <input type="number" id="sc-th-mte-pct" name="sc-th-mte-pct" min="0" max="100" step="any" placeholder="e.g. 50" />
+              </label>
+              <label class="pf-field pf-theory">
+                ETE Weightage
+                <input type="number" id="sc-th-ete-w" name="sc-th-ete-w" min="1" max="100" step="any" placeholder="e.g. 50" />
+              </label>
+              <label class="pf-field pf-theory">
+                ETE Score % (optional)
+                <input type="number" id="sc-th-ete-pct" name="sc-th-ete-pct" min="0" max="100" step="any" placeholder="Blank = min needed" />
+              </label>
+
+              <!-- Practical-Only fields (ETP out of 100 + custom weightage from LPU Touch) -->
+              <label class="pf-field pf-practical hidden">
+                ETP Weightage
+                <input type="number" id="sc-pr-etp-w" name="sc-pr-etp-w" min="1" max="100" step="any" placeholder="e.g. 50" />
+              </label>
+              <label class="pf-field pf-practical hidden">
+                ETP Marks / 100 (optional)
+                <input type="number" id="sc-pr-etp" name="sc-pr-etp" min="0" max="100" step="any" placeholder="Blank = min needed" />
+              </label>
+              <label class="pf-field pf-practical hidden">
+                CA Marks (weighted)
+                <input type="number" id="sc-pr-ca" name="sc-pr-ca" min="0" max="80" step="any" placeholder="e.g. 32" />
+              </label>
+              <label class="pf-field pf-practical hidden">
+                Attendance Marks (weighted)
+                <input type="number" id="sc-pr-att" name="sc-pr-att" min="0" max="10" step="any" placeholder="e.g. 5" />
+              </label>
+
+              <!-- Theory + Practical fields -->
+              <label class="pf-field pf-both hidden">
                 Theory ETE (%)
-                <input type="number" id="pass-ete" min="0" max="100" placeholder="e.g. 35" />
+                <input type="number" id="pass-ete" name="pass-ete" min="0" max="100" step="any" placeholder="e.g. 35" />
               </label>
-              <label id="wrap-pass-mte-ete">
-                Combined MTE + ETE (%)
-                <input type="number" id="pass-mte-ete" min="0" max="100" placeholder="e.g. 42" />
+              <label class="pf-field pf-both hidden">
+                Combined Theory MTE+ETE (%)
+                <input type="number" id="pass-mte-ete" name="pass-mte-ete" min="0" max="100" step="any" placeholder="Optional" />
               </label>
-              <label id="wrap-pass-prac" class="hidden">
-                Practical ETP (%)
-                <input type="number" id="pass-prac" min="0" max="100" placeholder="e.g. 35" />
+              <label class="pf-field pf-both hidden">
+                Practical ETP (out of 100)
+                <input type="number" id="pass-prac" name="pass-prac" min="0" max="100" step="any" placeholder="e.g. 35" />
               </label>
-              <label>
+              <label class="pf-field pf-both hidden">
                 Overall Weightage (out of 100)
-                <input type="number" id="pass-overall" min="0" max="100" placeholder="e.g. 48" />
+                <input type="number" id="pass-overall" name="pass-overall" min="0" max="100" step="any" placeholder="e.g. 48" />
               </label>
             </div>
             <div class="tool-output" id="pass-result-box"></div>
@@ -655,19 +700,19 @@
             <div class="tool-form">
               <label>
                 MTE Weight
-                <input type="number" id="rp-mte-w" name="rp-mte-w" min="0" max="60" placeholder="e.g. 20" />
+                <input type="number" id="rp-mte-w" name="rp-mte-w" min="0" max="60" step="any" placeholder="e.g. 20" />
               </label>
               <label>
                 ETE Weight
-                <input type="number" id="rp-ete-w" name="rp-ete-w" min="1" max="100" placeholder="e.g. 40" />
+                <input type="number" id="rp-ete-w" name="rp-ete-w" min="1" max="100" step="any" placeholder="e.g. 40" />
               </label>
               <label>
                 Carried CA Marks (weighted)
-                <input type="number" id="rp-ca" name="rp-ca" min="0" max="60" placeholder="e.g. 16" />
+                <input type="number" id="rp-ca" name="rp-ca" min="0" max="60" step="any" placeholder="e.g. 16" />
               </label>
               <label>
                 Carried Attendance (weighted)
-                <input type="number" id="rp-att" name="rp-att" min="0" max="10" placeholder="e.g. 5" />
+                <input type="number" id="rp-att" name="rp-att" min="0" max="10" step="any" placeholder="e.g. 5" />
               </label>
             </div>
             <div class="tool-output" id="rp-output"></div>
@@ -676,7 +721,7 @@
       </section>
 
       <!-- ================================================================ -->
-      <!-- PAGE 4: GRADE TABLE & MARKS EXPLORER                             -->
+      <!-- PAGE 5: GRADE TABLE & MARKS EXPLORER                             -->
       <!-- ================================================================ -->
       <section class="page-view hidden" id="view-grades" data-view="grades" aria-label="Grade Point Table">
         <div class="page-header">
@@ -1120,7 +1165,7 @@
 
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <script src="core.js?v=suite-12"></script>
-    <script src="app.js?v=suite-12"></script>
+    <script src="core.js?v=suite-13"></script>
+    <script src="app.js?v=suite-13"></script>
   </body>
 </html>
