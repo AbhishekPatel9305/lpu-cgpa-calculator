@@ -287,15 +287,39 @@ test("SELECTABLE_COMPONENT_KEYS exposes only the exact 8 requested assessment co
   ]);
 });
 
-test("REAPPEAR_COMPONENT_KEYS has NO Mid Term (MTE) — only Att, CA, and End Term formats", () => {
-  const labels = analyzer.REAPPEAR_COMPONENT_KEYS.map((k) => analyzer.ASSESSMENT_TYPES[k].label);
-  assert.deepEqual(labels, [
+test("Reappear & Improvement labels have NO Mid Term / End Term wording", () => {
+  const rpLabels = analyzer.REAPPEAR_COMPONENT_KEYS.map((k) => analyzer.getReappearTypeLabel(k, "reappear"));
+  assert.deepEqual(rpLabels, [
     "Attendance Marks",
     "Continuous Assessment",
-    "Objective Type End Term",
-    "Theory End Term",
-    "Practical End Term",
+    "Reappear Objective Type",
+    "Reappear Theory Type",
+    "Reappear Practical Type",
   ]);
+  const impLabels = analyzer.REAPPEAR_COMPONENT_KEYS.map((k) => analyzer.getReappearTypeLabel(k, "improvement"));
+  assert.deepEqual(impLabels, [
+    "Attendance Marks",
+    "Continuous Assessment",
+    "Improvement Objective Type",
+    "Improvement Theory Type",
+    "Improvement Practical Type",
+  ]);
+  for (const label of [...rpLabels, ...impLabels]) {
+    assert.ok(!/mid term|end term|\bmte\b|\bete\b|\betp\b/i.test(label), `Unexpected term in: ${label}`);
+  }
+  assert.equal(analyzer.describeReappearPattern([{ type: "obj_ete" }], "reappear").badge, "OBJECTIVE TYPE");
+  assert.equal(analyzer.describeReappearPattern([{ type: "theory_ete" }], "improvement").badge, "THEORY TYPE");
+  assert.equal(analyzer.describeReappearPattern([{ type: "prac_ete" }], "reappear").badge, "PRACTICAL TYPE");
+  assert.equal(analyzer.describeReappearPattern([{ type: "obj_ete" }, { type: "theory_ete" }], "reappear").badge, "THEORY + MCQ MIX");
+
+  const formatted = analyzer.formatReappearChecks([
+    { key: "exam_30", label: "End Term Exam Minimum (≥30%)", detail: "End Term raw 40/100 (40.0%) · End Term wt 22/55 (40.0%)", pass: true },
+    { key: "prac_30", label: "Practical End Term Minimum (≥30%)", detail: "ETP raw 35/100 (35.0%)", pass: true },
+  ], "improvement");
+  assert.equal(formatted[0].label, "Improvement Exam Minimum (≥30%)");
+  assert.ok(!/end term|\bmte\b|\bete\b|\betp\b/i.test(formatted[0].detail));
+  assert.equal(formatted[1].label, "Improvement Practical Minimum (≥30%)");
+  assert.ok(!/end term|\bmte\b|\bete\b|\betp\b/i.test(formatted[1].detail));
 });
 
 console.log(`\nALL ${passed} ANALYZER TEST SUITES PASSED!`);

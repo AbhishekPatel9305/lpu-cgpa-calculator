@@ -1055,7 +1055,7 @@
     "prac_ete",
   ];
 
-  // Reappear & Improvement have NO Mid Term (MTE) — only carried internals + End Term formats
+  // Reappear & Improvement have NO Mid Term / End Term — only carried Attendance & CA + exam type
   const REAPPEAR_COMPONENT_KEYS = [
     "attendance",
     "ca",
@@ -1064,10 +1064,84 @@
     "prac_ete",
   ];
 
+  function getReappearTypeLabel(key, mode = "reappear") {
+    const prefix = mode === "improvement" ? "Improvement" : "Reappear";
+    if (key === "attendance") return "Attendance Marks";
+    if (key === "ca") return "Continuous Assessment";
+    if (key === "obj_ete") return `${prefix} Objective Type`;
+    if (key === "theory_ete") return `${prefix} Theory Type`;
+    if (key === "prac_ete") return `${prefix} Practical Type`;
+    return getTypeMeta(key).label;
+  }
+
+  function getReappearShortLabel(key, mode = "reappear") {
+    if (key === "attendance") return "Attendance";
+    if (key === "ca") return "CA";
+    if (key === "obj_ete") return "Objective";
+    if (key === "theory_ete") return "Theory";
+    if (key === "prac_ete") return "Practical";
+    return mode === "improvement" ? "Improvement" : "Reappear";
+  }
+
+  function describeReappearPattern(components, mode = "reappear") {
+    const prefix = mode === "improvement" ? "Improvement" : "Reappear";
+    const list = Array.isArray(components) ? components : [];
+    const hasObj = list.some((c) => c.type === "obj_ete");
+    const hasTh = list.some((c) => c.type === "theory_ete");
+    const hasPr = list.some((c) => c.type === "prac_ete");
+    if (hasObj && hasTh && hasPr) {
+      return { badge: "MIXED EXAM", title: `${prefix} Exam`, desc: "Attendance, CA + Objective, Theory & Practical." };
+    }
+    if (hasObj && hasTh) {
+      return { badge: "THEORY + MCQ MIX", title: `${prefix} Exam`, desc: "Attendance, CA + Objective & Theory." };
+    }
+    if (hasPr && !hasObj && !hasTh) {
+      return { badge: "PRACTICAL TYPE", title: `${prefix} Exam`, desc: "Attendance, CA + Practical." };
+    }
+    if (hasObj && !hasTh && !hasPr) {
+      return { badge: "OBJECTIVE TYPE", title: `${prefix} Exam`, desc: "Attendance, CA + Objective." };
+    }
+    if (hasTh && !hasObj && !hasPr) {
+      return { badge: "THEORY TYPE", title: `${prefix} Exam`, desc: "Attendance, CA + Theory." };
+    }
+    return { badge: `${prefix.toUpperCase()} EXAM`, title: `${prefix} Exam`, desc: `Attendance, CA + ${prefix} exam.` };
+  }
+
+  function formatReappearChecks(checks, mode = "reappear") {
+    const prefix = mode === "improvement" ? "Improvement" : "Reappear";
+    return (Array.isArray(checks) ? checks : []).map((ch) => {
+      if (ch.key === "exam_30") {
+        return {
+          ...ch,
+          label: `${prefix} Exam Minimum (≥30%)`,
+          detail: String(ch.detail || "")
+            .replace(/End Term raw/g, `${prefix} raw`)
+            .replace(/End Term wt/g, "wt")
+            .replace(/End Term/g, `${prefix} exam`),
+        };
+      }
+      if (ch.key === "prac_30") {
+        return {
+          ...ch,
+          label: `${prefix} Practical Minimum (≥30%)`,
+          detail: String(ch.detail || "")
+            .replace(/ETP raw/g, "Practical raw")
+            .replace(/Practical End Term \(ETP\)/g, `${prefix} Practical`)
+            .replace(/End Term/g, `${prefix} exam`),
+        };
+      }
+      return ch;
+    });
+  }
+
   return {
     ASSESSMENT_TYPES,
     SELECTABLE_COMPONENT_KEYS,
     REAPPEAR_COMPONENT_KEYS,
+    getReappearTypeLabel,
+    getReappearShortLabel,
+    describeReappearPattern,
+    formatReappearChecks,
     BLANK_TEMPLATES,
     makeId,
     round2,
