@@ -202,15 +202,18 @@ function bootApp() {
     return ROUTES.includes(raw) ? raw : "calculator";
   }
 
+  let hasNavigatedOnce = false;
   function navigate(route, updateHash = true) {
     const target = ROUTES.includes(route) ? route : "calculator";
+    const isFirst = !hasNavigatedOnce;
+    hasNavigatedOnce = true;
     if (updateHash && window.location.hash !== `#/${target}`) {
       window.location.hash = `#/${target}`;
     }
     document.querySelectorAll(".page-view").forEach((view) => {
       const show = view.dataset.view === target;
       view.classList.toggle("hidden", !show);
-      if (show) {
+      if (show && !isFirst) {
         view.style.animation = "none";
         void view.offsetWidth;
         view.style.animation = "";
@@ -224,12 +227,16 @@ function bootApp() {
         else link.removeAttribute("aria-current");
       }
     });
-    requestAnimationFrame(moveNavGlider);
+    if (isFirst) {
+      requestAnimationFrame(() => requestAnimationFrame(moveNavGlider));
+    } else {
+      requestAnimationFrame(moveNavGlider);
+    }
     document.title = latestOverall?.hasData
       ? `${latestOverall.cgpa.toFixed(2)} CGPA · LPU Calculator`
       : (PAGE_TITLES[target] || PAGE_TITLES.calculator);
     if (target !== "calculator") document.getElementById("mob-cgpa-chip")?.classList.remove("is-visible");
-    window.scrollTo({ top: 0, behavior: "auto" });
+    if (!isFirst && window.scrollY > 0) window.scrollTo({ top: 0, behavior: "auto" });
 
     if (target === "attendance") {
       updateAttendanceUI();
