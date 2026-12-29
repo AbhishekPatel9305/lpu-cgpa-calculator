@@ -641,7 +641,6 @@ function bootApp() {
 
     renderTrendChart(overall.termResults);
     renderGradeDistribution(overall.gradeCredits);
-    updateTargetCgpaUI();
   }
 
   function renderTrendChart(termResults) {
@@ -1364,39 +1363,7 @@ function bootApp() {
     });
   }
 
-  // ================= TARGET CGPA & ETE ESTIMATOR =================
-  function updateTargetCgpaUI() {
-    const out = document.getElementById("target-cgpa-output");
-    const tIn = document.getElementById("target-cgpa-input");
-    const rIn = document.getElementById("target-rem-credits");
-    if (!out || !tIn || !rIn) return;
-    if (tIn.value.trim() === "" || rIn.value.trim() === "") {
-      out.innerHTML = `<span class="hint-sm">Enter your target CGPA and remaining credits to calculate the required TGPA.</span>`;
-      return;
-    }
-    const res = core.computeTargetCgpa(latestOverall.totalPoints, latestOverall.totalCredits, tIn.value, rIn.value);
-    if (!res.valid) {
-      out.innerHTML = `<span class="fail-indicator">${escapeHtml(res.message)}</span>`;
-      return;
-    }
-    if (res.impossible) {
-      out.innerHTML = `<span class="fail-indicator">Target ${res.targetCgpa.toFixed(2)} CGPA is mathematically impossible</span>
-        <span class="hint-sm">Requires <strong>${res.rawRequiredTgpa.toFixed(2)}</strong> TGPA (&gt; 10.00). Highest possible CGPA with ${res.remainingCredits} cr remaining is <strong>${res.maxPossibleCgpa.toFixed(2)}</strong>.</span>`;
-      return;
-    }
-    if (res.alreadyGuaranteed) {
-      out.innerHTML = `<span style="color:var(--emerald);font-weight:700">Target already secured</span>
-        <span class="hint-sm">Even with 0.00 in remaining credits, your CGPA stays &ge; ${res.targetCgpa.toFixed(2)} (min ${res.minPossibleCgpa.toFixed(2)}).</span>`;
-      return;
-    }
-    out.innerHTML = `<span class="hint-sm">To reach <strong>${res.targetCgpa.toFixed(2)}</strong> CGPA over <strong>${res.remainingCredits}</strong> remaining credits:</span>
-      <span class="mono" style="font-size:1.18rem;font-weight:700;color:var(--accent)">Required avg TGPA: ${res.requiredTgpa.toFixed(2)} / 10</span>
-      <span class="hint-sm">Max possible CGPA: <strong>${res.maxPossibleCgpa.toFixed(2)}</strong> &middot; ${escapeHtml(res.estimateNote)}</span>`;
-  }
-  ["target-cgpa-input", "target-rem-credits"].forEach((id) => {
-    document.getElementById(id)?.addEventListener("input", updateTargetCgpaUI);
-  });
-
+  // ================= ETE TARGET GRADE ESTIMATOR =================
   function updateEteTargetUI() {
     const out = document.getElementById("ete-target-output");
     if (!out) return;
@@ -1467,7 +1434,6 @@ function bootApp() {
   updateAttendanceUI();
   renderCourseTracker();
   updateGradeExplorer();
-  updateTargetCgpaUI();
   updateEteTargetUI();
   navigate(parseRoute(), false);
   if (document.fonts && document.fonts.ready) {
