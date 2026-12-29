@@ -435,7 +435,7 @@ function initAnalyzerUI() {
       const st = ch.pass === true ? "PASS" : ch.pass === false ? "FAIL" : "PENDING";
       lines.push(`[${st}] ${ch.label}: ${ch.detail}`);
     });
-    lines.push("Note: Standard scale estimate; final grades may vary with relative grading.");
+    lines.push("Note: Standard scale estimate.");
     return lines.join("\n");
   }
 
@@ -444,47 +444,45 @@ function initAnalyzerUI() {
       return {
         cls: "ok",
         icon: "circle-check",
-        headline: "PASS — Course Cleared",
-        reason: `You scored ${fmt(res.totals.effectiveWeight)} / ${fmt(res.totals.maxWeight)} (${res.totals.overallPct.toFixed(1)}%) and satisfied all required LPU exam minimums.`,
+        headline: "PASS",
+        reason: `${fmt(res.totals.effectiveWeight)} / ${fmt(res.totals.maxWeight)} (${res.totals.overallPct.toFixed(1)}%)`,
       };
     }
     if (res.status === "fail") {
       const failedLabels = res.checks.filter((c) => c.pass === false).map((c) => {
-        if (c.key === "exam_30") return "30% Exam minimum";
-        if (c.key === "prac_30") return "30% Practical (ETP) minimum";
-        if (c.key === "overall_40") return "40 overall minimum";
+        if (c.key === "exam_30") return "30% Exam";
+        if (c.key === "prac_30") return "30% ETP";
+        if (c.key === "overall_40") return "40 Overall";
         return c.label;
       });
       return {
         cls: "bad",
         icon: "circle-xmark",
-        headline: "REAPPEAR (E) — Below Minimum",
-        reason: failedLabels.length
-          ? `Did not meet: ${failedLabels.join(" and ")}.`
-          : "One or more required passing criteria are below the minimum threshold.",
+        headline: "REAPPEAR (E)",
+        reason: failedLabels.length ? `Below: ${failedLabels.join(", ")}` : "Below passing minimum",
       };
     }
     if (res.status === "invalid") {
       return {
         cls: "bad",
         icon: "triangle-exclamation",
-        headline: "Fix Input Errors",
-        reason: "Check highlighted rows — obtained marks/weightage cannot exceed maximum values or sum past 100.",
+        headline: "INVALID INPUT",
+        reason: "Check highlighted rows",
       };
     }
     if (res.status === "empty") {
       return {
         cls: "pend",
         icon: "circle-info",
-        headline: "Add Components to Calculate",
-        reason: "Use the dropdown above to add Attendance, CA, Mid Term, End Term, or Practical components.",
+        headline: "NO DATA",
+        reason: "Add components above",
       };
     }
     return {
       cls: "pend",
       icon: "clock",
-      headline: "In Progress — Marks Pending",
-      reason: `${res.counts.pending} component${res.counts.pending === 1 ? " is" : "s are"} still blank. Current score is ${fmt(res.totals.effectiveWeight)} with ${fmt(res.totals.remainingWeight)} weightage remaining.`,
+      headline: "PENDING",
+      reason: `${res.counts.pending} blank · ${fmt(res.totals.remainingWeight)} wt remaining`,
     };
   }
 
@@ -564,17 +562,7 @@ function initAnalyzerUI() {
     // 4-Box Clean Metric Strip
     const kpiEl = document.getElementById("az-kpi-strip");
     if (kpiEl) {
-      const srcSummary =
-        res.counts.total === 0
-          ? "—"
-          : res.counts.actual > 0 && res.counts.estimated === 0
-            ? "Actual Wt."
-            : res.counts.actual === 0 && res.counts.estimated > 0
-              ? "Estimated Wt."
-              : res.counts.estimated > 0
-                ? "Mixed Wt."
-                : "Pending";
-      const fourthLabel = res.totals.remainingWeight > 0 ? "Remaining / Max" : "Exams Score";
+      const fourthLabel = res.totals.remainingWeight > 0 ? "Remaining" : "Exam";
       const fourthVal =
         res.totals.remainingWeight > 0
           ? `${fmt(res.totals.remainingWeight)} / ${fmt(res.totals.maxPossibleScore)}`
@@ -583,15 +571,15 @@ function initAnalyzerUI() {
             : "--";
       kpiEl.innerHTML = `
         <div class="az-kpi">
-          <small>Final Score (${srcSummary})</small>
+          <small>Score</small>
           <strong class="mono">${res.totals.maxWeight > 0 ? `${fmt(res.totals.effectiveWeight)} / ${fmt(res.totals.maxWeight)}` : "--"}</strong>
         </div>
         <div class="az-kpi">
-          <small>Overall %</small>
+          <small>Percentage</small>
           <strong class="mono">${res.totals.overallPct !== null ? `${res.totals.overallPct.toFixed(1)}%` : "--"}</strong>
         </div>
         <div class="az-kpi">
-          <small>Internal (Att + CA)</small>
+          <small>Internal</small>
           <strong class="mono">${res.totals.internalMax > 0 ? `${fmt(res.totals.internalObt)} / ${fmt(res.totals.internalMax)}` : "--"}</strong>
         </div>
         <div class="az-kpi">
@@ -632,19 +620,17 @@ function initAnalyzerUI() {
         .join("");
     }
 
-    // Smart Next-Step Callout
+    // Compact Action Bar (only shown on Reappear)
     const nextEl = document.getElementById("az-next-step");
     if (nextEl) {
       if (res.status === "fail") {
         nextEl.innerHTML = `<div class="az-next-box bad">
-          <span>Need to clear this subject? Check exactly how much you need in the reappear exam.</span>
+          <span>Calculate required reappear marks</span>
           <button type="button" class="btn btn-xs btn-primary" id="az-go-reappear-btn">
-            Open Reappear Checker <svg class="ico ico-arrow-right" aria-hidden="true"><use href="#ico-arrow-right"></use></svg>
+            Reappear Checker <svg class="ico ico-arrow-right" aria-hidden="true"><use href="#ico-arrow-right"></use></svg>
           </button>
         </div>`;
         document.getElementById("az-go-reappear-btn")?.addEventListener("click", () => switchTab("reappear"));
-      } else if (res.status === "pass") {
-        nextEl.innerHTML = `<p class="hint-sm" style="margin-top:8px">*Grade &amp; grade points follow LPU's standard scale (<code>O=10</code> down to <code>D=4</code>). Actual letter grades may vary due to relative grading.</p>`;
       } else {
         nextEl.innerHTML = "";
       }
