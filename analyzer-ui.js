@@ -652,13 +652,11 @@ function initAnalyzerUI() {
   // ==================== TAB 2: REAPPEAR & IMPROVEMENT (ATT + CA + EXAM TYPE) ====================
   function buildRpReportText(sub, rpSub, res) {
     const modeLabel = rpMode === "improvement" ? "Improvement" : "Reappear";
-    const pat = A.describeReappearPattern(rpSub.components, rpMode);
     const checks = A.formatReappearChecks(res.checks, rpMode);
     const lines = [];
     const title = [sub.code || "SUBJECT", sub.name].filter(Boolean).join(" — ");
     lines.push("LPU ACADEMIC PERFORMANCE ANALYZER");
-    lines.push(`${title} (${modeLabel})`);
-    lines.push(`Pattern: ${pat.badge} · ${pat.desc}`);
+    lines.push(`${title} (${modeLabel} Exam)`);
     lines.push("----------------------------------------");
     res.rows.forEach((r) => {
       const label = A.getReappearTypeLabel(r.type, rpMode);
@@ -860,12 +858,12 @@ function initAnalyzerUI() {
   function updateReappearOutputs(sub) {
     const rpSub = getRpSubject(sub);
     const res = A.analyzeSubject({ code: sub.code, name: sub.name, components: rpSub.components });
-    const pat = A.describeReappearPattern(rpSub.components, rpMode);
     const checks = A.formatReappearChecks(res.checks, rpMode);
+    const examTitle = rpMode === "improvement" ? "Improvement Exam" : "Reappear Exam";
 
     const pb = document.getElementById("az-rp-pattern-banner");
     if (pb) {
-      pb.innerHTML = `<div><span class="az-pattern-tag">${esc(pat.badge)}</span><strong>${esc(pat.title)}</strong></div><small>${esc(pat.desc)}</small>`;
+      pb.innerHTML = `<div><strong>${examTitle}</strong></div>`;
     }
 
     res.rows.forEach((r) => {
