@@ -66,23 +66,27 @@ function initAnalyzerUI() {
     return rpConfig[sub.id];
   }
 
-  function createSubjectFromTemplate(templateKey) {
-    const tpl = A.BLANK_TEMPLATES[templateKey];
-    const comps = tpl
-      ? tpl.components.map((c) => ({
-          id: A.makeId("c"),
-          type: c.type,
-          label: c.label,
-          obtMarks: "",
-          maxMarks: c.maxMarks,
-          obtWeight: "",
-          maxWeight: c.maxWeight,
-        }))
-      : [
-          { id: A.makeId("c"), type: "attendance", label: "Attendance Marks", obtMarks: "", maxMarks: "5", obtWeight: "", maxWeight: "5" },
-          { id: A.makeId("c"), type: "ca", label: "Continuous Assessment", obtMarks: "", maxMarks: "100", obtWeight: "", maxWeight: "" },
-        ];
-    return { id: A.makeId("sub"), code: "", name: "", components: comps };
+  function createDefaultSubject() {
+    return {
+      id: A.makeId("sub"),
+      code: "",
+      name: "",
+      components: [
+        { id: A.makeId("c"), type: "attendance", label: "Attendance Marks", obtMarks: "", maxMarks: "5", obtWeight: "", maxWeight: "5" },
+        { id: A.makeId("c"), type: "ca", label: "Continuous Assessment", obtMarks: "", maxMarks: "100", obtWeight: "", maxWeight: "" },
+        { id: A.makeId("c"), type: "obj_mte", label: "Objective Type Mid Term", obtMarks: "", maxMarks: "30", obtWeight: "", maxWeight: "20" },
+        { id: A.makeId("c"), type: "obj_ete", label: "Objective Type End Term", obtMarks: "", maxMarks: "60", obtWeight: "", maxWeight: "" },
+      ],
+    };
+  }
+
+  function ensureActiveSubject() {
+    if (!state.subjects.length) {
+      const sub = createDefaultSubject();
+      state.subjects.push(sub);
+      state.activeId = sub.id;
+    }
+    return getActiveSubject();
   }
 
   function switchTab(tab) {
@@ -137,67 +141,11 @@ function initAnalyzerUI() {
     });
   }
 
-  function renderEmptyState(container, contextLabel) {
-    const tplBtns = Object.entries(A.BLANK_TEMPLATES)
-      .map(
-        ([k, t]) => `<button type="button" class="az-tpl-card" data-tpl="${k}">
-          <strong>${esc(t.label)}</strong>
-          <span>${esc(t.description)}</span>
-        </button>`
-      )
-      .join("");
-
-    container.innerHTML = `
-      <div class="panel az-empty-panel">
-        <span class="section-kicker">${esc(contextLabel)}</span>
-        <h2>Analyze any LPU subject in 2 steps</h2>
-        <p class="checker-intro-note" style="max-width: 600px">
-          <strong>1.</strong> Import your LPU Marks PDF/screenshot or pick your subject&rsquo;s
-          exam pattern below. <strong>2.</strong> Instantly see your exact weighted score, pass
-          status, and minimum marks required.
-        </p>
-        <div class="controls-group" style="margin: 10px 0 14px">
-          <button type="button" class="btn btn-primary btn-sm" data-az-go="import">
-            <svg class="ico ico-file-arrow-up" aria-hidden="true"><use href="#ico-file-arrow-up"></use></svg> Import PDF / Screenshot / Text
-          </button>
-          <button type="button" class="btn btn-sm" data-az-new-blank="1">
-            <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg> Blank Subject
-          </button>
-        </div>
-        <span class="section-kicker" style="margin-top: 4px">Quick start with a blank structure</span>
-        <div class="az-tpl-grid">${tplBtns}</div>
-      </div>`;
-
-    container.querySelector('[data-az-go="import"]')?.addEventListener("click", () => switchTab("import"));
-    container.querySelector("[data-az-new-blank]")?.addEventListener("click", () => {
-      const sub = createSubjectFromTemplate(null);
-      state.subjects.push(sub);
-      state.activeId = sub.id;
-      saveState();
-      renderSubjectBar();
-      switchTab("regular");
-    });
-    container.querySelectorAll("[data-tpl]").forEach((b) => {
-      b.addEventListener("click", () => {
-        const sub = createSubjectFromTemplate(b.dataset.tpl);
-        state.subjects.push(sub);
-        state.activeId = sub.id;
-        saveState();
-        renderSubjectBar();
-        switchTab("regular");
-      });
-    });
-  }
-
   // ==================== TAB 1: REGULAR ANALYZER ====================
   function renderRegularTab() {
     const root = document.getElementById("az-regular-root");
     if (!root) return;
-    const sub = getActiveSubject();
-    if (!sub) {
-      renderEmptyState(root, "Regular Analyzer");
-      return;
-    }
+    const sub = ensureActiveSubject();
 
     const allowedKeys = Array.isArray(A.SELECTABLE_COMPONENT_KEYS)
       ? A.SELECTABLE_COMPONENT_KEYS
@@ -327,7 +275,13 @@ function initAnalyzerUI() {
     document.getElementById("az-del-sub-btn")?.addEventListener("click", () => {
       const idx = state.subjects.findIndex((x) => x.id === sub.id);
       if (idx >= 0) state.subjects.splice(idx, 1);
-      state.activeId = state.subjects[0]?.id || null;
+      if (!state.subjects.length) {
+        const blank = createDefaultSubject();
+        state.subjects.push(blank);
+        state.activeId = blank.id;
+      } else {
+        state.activeId = state.subjects[0].id;
+      }
       saveState();
       renderSubjectBar();
       renderRegularTab();
@@ -660,11 +614,7 @@ function initAnalyzerUI() {
   function renderReappearTab() {
     const root = document.getElementById("az-reappear-root");
     if (!root) return;
-    const sub = getActiveSubject();
-    if (!sub) {
-      renderEmptyState(root, "Reappear & Improvement");
-      return;
-    }
+    const sub = ensureActiveSubject();
 
     const cfg = getRpConfig(sub);
     const analysis = A.analyzeSubject(sub);
@@ -1082,7 +1032,7 @@ function initAnalyzerUI() {
     document.getElementById("az-jump-import-btn")?.addEventListener("click", () => switchTab("import"));
 
     document.getElementById("az-add-subject-btn")?.addEventListener("click", () => {
-      const sub = createSubjectFromTemplate(null);
+      const sub = createDefaultSubject();
       state.subjects.push(sub);
       state.activeId = sub.id;
       saveState();
@@ -1091,6 +1041,7 @@ function initAnalyzerUI() {
     });
 
     bindImportHandlers();
+    ensureActiveSubject();
     renderSubjectBar();
     renderActiveTab();
   }
