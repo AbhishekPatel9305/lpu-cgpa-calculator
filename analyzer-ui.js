@@ -161,7 +161,8 @@ function initAnalyzerUI() {
               : res.status === "invalid"
                 ? "bad"
                 : "pend";
-        const score = res.totals.maxWeight > 0 ? `${fmt(res.totals.effectiveWeight)}/${fmt(res.totals.maxWeight)}` : "";
+        const hasScored = res.rows.some((r) => r.effectiveWeight !== null);
+        const score = hasScored && res.totals.maxWeight > 0 ? `${fmt(res.totals.effectiveWeight)}/${fmt(res.totals.maxWeight)}` : "";
         return `<button type="button" class="az-subject-pill ${active}" data-sub-id="${esc(s.id)}">
           <span class="az-dot ${dot}" aria-hidden="true"></span>
           <strong>${title}</strong>
@@ -251,8 +252,6 @@ function initAnalyzerUI() {
           </div>
         </div>
 
-        <div class="az-pattern-banner" id="az-pattern-banner"></div>
-
         <div class="az-table-wrap">
           <table class="az-table">
             <thead>
@@ -276,7 +275,7 @@ function initAnalyzerUI() {
               <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg> Add Component
             </button>
           </div>
-          <span class="hint-sm">Leave <strong>Weightage Obtained</strong> blank if unavailable &mdash; we estimate proportionally from raw marks and label it clearly.</span>
+          <span class="hint-sm">Leave <strong>Weightage Obtained</strong> blank to estimate from raw marks.</span>
         </div>
       </div>
 
@@ -409,7 +408,6 @@ function initAnalyzerUI() {
     const title = [sub.code || "SUBJECT", sub.name].filter(Boolean).join(" — ");
     lines.push("LPU ACADEMIC PERFORMANCE ANALYZER");
     lines.push(title);
-    lines.push(`Pattern: ${res.pattern.label}`);
     lines.push("----------------------------------------");
     res.rows.forEach((r) => {
       const rawTxt = r.obtMarks !== null && r.maxMarks !== null ? `${fmt(r.obtMarks)}/${fmt(r.maxMarks)}` : "--";
@@ -444,7 +442,7 @@ function initAnalyzerUI() {
     if (res.status === "fail") {
       const failedLabels = res.checks.filter((c) => c.pass === false).map((c) => {
         if (c.key === "exam_30") return "30% Exam";
-        if (c.key === "prac_30") return "30% ETP";
+        if (c.key === "prac_30") return "30% Practical";
         if (c.key === "overall_40") return "40 Overall";
         return c.label;
       });
@@ -452,7 +450,7 @@ function initAnalyzerUI() {
         cls: "bad",
         icon: "circle-xmark",
         headline: "REAPPEAR (E)",
-        reason: failedLabels.length ? `Below: ${failedLabels.join(", ")}` : "Below passing minimum",
+        reason: failedLabels.length ? `Criteria not met: ${failedLabels.join(", ")}` : "Passing criteria not met",
       };
     }
     if (res.status === "invalid") {
@@ -481,17 +479,7 @@ function initAnalyzerUI() {
 
   function updateRegularOutputs(sub) {
     const res = A.analyzeSubject(sub);
-
-    // Pattern banner
-    const pb = document.getElementById("az-pattern-banner");
-    if (pb) {
-      pb.innerHTML = `
-        <div>
-          <span class="az-pattern-tag">${esc(res.pattern.shortBadge)}</span>
-          <strong>${esc(res.pattern.label)}</strong>
-        </div>
-        <small>${esc(res.pattern.summary)}</small>`;
-    }
+    const hasScored = res.rows.some((r) => r.effectiveWeight !== null);
 
     // Per-row contribution & source badge
     res.rows.forEach((r) => {
@@ -581,23 +569,25 @@ function initAnalyzerUI() {
         </div>`;
     }
 
-    // Errors & Warnings
+    // Errors & Warnings (keep PASS view clean & minimal)
     const errEl = document.getElementById("az-error-box");
     if (errEl) {
       const parts = [];
       if (res.errors.length) {
         parts.push(`<div class="tool-output bad" style="margin-top:10px"><strong>Input Issues:</strong><br/>${res.errors.map(esc).join("<br/>")}</div>`);
-      }
-      if (res.warnings.length) {
+      } else if (res.status === "fail" && res.warnings.length) {
         parts.push(`<div class="az-warn-note">${res.warnings.map((w) => `<svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg> ${esc(w)}`).join("<br/>")}</div>`);
       }
       errEl.innerHTML = parts.join("");
     }
 
-    // Passing checks with explicit PASS / FAIL / PENDING badge
+    // Passing criteria checks (simple on PASS, explicit FAIL reasons on REAPPEAR)
     const checksEl = document.getElementById("az-checks-box");
     if (checksEl) {
-      checksEl.innerHTML = res.checks
+      const rowsToShow = res.status === "pass"
+        ? res.checks.filter((ch) => ch.pass === true)
+        : res.checks;
+      checksEl.innerHTML = rowsToShow
         .map((ch) => {
           const cls = ch.pass === true ? "pass" : ch.pass === false ? "fail" : "pend";
           const icon = ch.pass === true ? "check-circle" : ch.pass === false ? "times-circle" : "clock";
@@ -629,23 +619,25 @@ function initAnalyzerUI() {
       }
     }
 
-    // Contribution bars
+    // Contribution bars (only show once marks are entered)
     const barsEl = document.getElementById("az-contrib-bars");
     if (barsEl) {
-      barsEl.innerHTML = res.rows
-        .filter((r) => r.maxWeight !== null && r.maxWeight > 0)
-        .map((r) => {
-          const pct = r.effectiveWeight !== null ? Math.min(100, (r.effectiveWeight / r.maxWeight) * 100) : 0;
-          const fillCls = r.source === "actual" ? "ok" : r.source === "estimated" ? "est" : "pend";
-          return `<div class="az-bar-item">
-            <div class="az-bar-meta">
-              <span>${esc(r.short)}</span>
-              <span class="mono">${r.effectiveWeight !== null ? fmt(r.effectiveWeight) : "--"} / ${fmt(r.maxWeight)}</span>
-            </div>
-            <div class="az-bar-track"><div class="az-bar-fill ${fillCls}" style="width:${pct.toFixed(1)}%"></div></div>
-          </div>`;
-        })
-        .join("");
+      barsEl.innerHTML = hasScored
+        ? res.rows
+            .filter((r) => r.maxWeight !== null && r.maxWeight > 0)
+            .map((r) => {
+              const pct = r.effectiveWeight !== null ? Math.min(100, (r.effectiveWeight / r.maxWeight) * 100) : 0;
+              const fillCls = r.source === "actual" ? "ok" : r.source === "estimated" ? "est" : "pend";
+              return `<div class="az-bar-item">
+                <div class="az-bar-meta">
+                  <span>${esc(r.short)}</span>
+                  <span class="mono">${r.effectiveWeight !== null ? fmt(r.effectiveWeight) : "--"} / ${fmt(r.maxWeight)}</span>
+                </div>
+                <div class="az-bar-track"><div class="az-bar-fill ${fillCls}" style="width:${pct.toFixed(1)}%"></div></div>
+              </div>`;
+            })
+            .join("")
+        : "";
     }
   }
 
@@ -930,13 +922,16 @@ function initAnalyzerUI() {
     if (errEl) {
       const parts = [];
       if (res.errors.length) parts.push(`<div class="tool-output bad" style="margin-top:10px"><strong>Input Issues:</strong><br/>${res.errors.map(esc).join("<br/>")}</div>`);
-      if (res.warnings.length) parts.push(`<div class="az-warn-note">${res.warnings.map((w) => `<svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg> ${esc(w)}`).join("<br/>")}</div>`);
+      else if (res.status === "fail" && res.warnings.length) parts.push(`<div class="az-warn-note">${res.warnings.map((w) => `<svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg> ${esc(w)}`).join("<br/>")}</div>`);
       errEl.innerHTML = parts.join("");
     }
 
     const checksEl = document.getElementById("az-rp-checks-box");
     if (checksEl) {
-      checksEl.innerHTML = checks
+      const rowsToShow = res.status === "pass"
+        ? checks.filter((ch) => ch.pass === true)
+        : checks;
+      checksEl.innerHTML = rowsToShow
         .map((ch) => {
           const cls = ch.pass === true ? "pass" : ch.pass === false ? "fail" : "pend";
           const icon = ch.pass === true ? "check-circle" : ch.pass === false ? "times-circle" : "clock";
@@ -951,14 +946,17 @@ function initAnalyzerUI() {
 
     const barsEl = document.getElementById("az-rp-contrib-bars");
     if (barsEl) {
-      barsEl.innerHTML = res.rows
-        .filter((r) => r.maxWeight > 0)
-        .map((r) => {
-          const pct = r.effectiveWeight !== null ? Math.min(100, (r.effectiveWeight / r.maxWeight) * 100) : 0;
-          const fillCls = r.source === "actual" ? "ok" : r.source === "estimated" ? "est" : "pend";
-          return `<div class="az-bar-item"><div class="az-bar-meta"><span>${esc(A.getReappearShortLabel(r.type, rpMode))}</span><span class="mono">${r.effectiveWeight !== null ? fmt(r.effectiveWeight) : "--"} / ${fmt(r.maxWeight)}</span></div><div class="az-bar-track"><div class="az-bar-fill ${fillCls}" style="width:${pct.toFixed(1)}%"></div></div></div>`;
-        })
-        .join("");
+      const hasScored = res.rows.some((r) => r.effectiveWeight !== null);
+      barsEl.innerHTML = hasScored
+        ? res.rows
+            .filter((r) => r.maxWeight > 0)
+            .map((r) => {
+              const pct = r.effectiveWeight !== null ? Math.min(100, (r.effectiveWeight / r.maxWeight) * 100) : 0;
+              const fillCls = r.source === "actual" ? "ok" : r.source === "estimated" ? "est" : "pend";
+              return `<div class="az-bar-item"><div class="az-bar-meta"><span>${esc(A.getReappearShortLabel(r.type, rpMode))}</span><span class="mono">${r.effectiveWeight !== null ? fmt(r.effectiveWeight) : "--"} / ${fmt(r.maxWeight)}</span></div><div class="az-bar-track"><div class="az-bar-fill ${fillCls}" style="width:${pct.toFixed(1)}%"></div></div></div>`;
+            })
+            .join("")
+        : "";
     }
   }
 

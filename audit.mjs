@@ -40,6 +40,9 @@ for (const needle of [
 ]) {
   if (!html.includes(needle)) throw new Error(`Missing Analyzer element: ${needle}`);
 }
+if (/id="az-pattern-banner"/.test(analyzerUiJs)) {
+  throw new Error("Removed #az-pattern-banner still present in analyzer-ui.js!");
+}
 if (/az-tab-simulator|simulateSubject/i.test(html + analyzerJs + analyzerUiJs + css) || /What-If/i.test(analyzerJs + analyzerUiJs)) {
   throw new Error("Leftover Analyzer What-If Simulator reference found!");
 }
@@ -88,10 +91,10 @@ for (const [needle, hay] of [
   ["core.js?v=suite-29", html],
   ["analyzer.js?v=suite-36", html],
   ["app.js?v=suite-30", html],
-  ["analyzer-ui.js?v=suite-37", html],
+  ["analyzer-ui.js?v=suite-38", html],
   ["tour.js?v=suite-30", html],
   ["style.min.css?v=suite-32", html],
-  ["lpu-cgpa-suite-v38", swJs],
+  ["lpu-cgpa-suite-v39", swJs],
   ["./modules/dom.js", swJs],
   ["./modules/storage.js", swJs],
   ["./modules/charts.js", swJs],
@@ -101,7 +104,7 @@ for (const [needle, hay] of [
   ["./vendor/jspdf.plugin.autotable.min.js", swJs],
   ["app.js?v=suite-30", swJs],
   ["analyzer.js?v=suite-36", swJs],
-  ["analyzer-ui.js?v=suite-37", swJs],
+  ["analyzer-ui.js?v=suite-38", swJs],
   ["tour.js?v=suite-30", swJs],
   ['id="confirm-backdrop"', html],
   ["skip-link", html],
