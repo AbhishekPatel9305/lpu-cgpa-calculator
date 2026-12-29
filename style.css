@@ -1003,7 +1003,7 @@ tbody td:nth-child(3) { font-family: "JetBrains Mono", monospace; font-weight: 7
 .az-add-group select { min-width: 210px; height: 34px; font-size: 0.78rem; }
 .az-add-group .btn { white-space: nowrap; flex-shrink: 0; }
 
-.az-results-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.az-results-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
 
 /* Clear Verdict Hero Card (Pass/Fail + Estimated Grade Tile) */
 .az-verdict-card {

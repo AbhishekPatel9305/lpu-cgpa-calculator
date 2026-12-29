@@ -1044,8 +1044,20 @@
     return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
   }
 
+  const SELECTABLE_COMPONENT_KEYS = [
+    "attendance",
+    "ca",
+    "obj_mte",
+    "theory_mte",
+    "prac_mte",
+    "obj_ete",
+    "theory_ete",
+    "prac_ete",
+  ];
+
   return {
     ASSESSMENT_TYPES,
+    SELECTABLE_COMPONENT_KEYS,
     BLANK_TEMPLATES,
     makeId,
     round2,
