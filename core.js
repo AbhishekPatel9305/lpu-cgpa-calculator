@@ -302,15 +302,28 @@
     else if (currentPct >= 80) bonusMarks = 3;
     else if (currentPct >= 75) bonusMarks = 2;
 
+    const reqLabel = Number.isInteger(req) ? String(req) : req.toFixed(1);
+    const belowLpuCondonation = currentPct < 65;
     let zone = "eligible";
-    let zoneLabel = "Eligible (≥75%)";
-    if (currentPct < 65) {
-      zone = "detained";
-      zoneLabel = "Detained / Backlog Risk (<65%)";
-    } else if (currentPct < req) {
-      zone = "condonation";
-      zoneLabel = "Medical / DL Condonation Zone (65–74.9%)";
+    let zoneLabel = `Eligible (≥${reqLabel}%)`;
+    if (!isSafe) {
+      if (req === 75 && currentPct < 65) {
+        zone = "detained";
+        zoneLabel = "Detained Risk (<65%)";
+      } else if (req === 75) {
+        zone = "condonation";
+        zoneLabel = "Below 75% (65–74.9% Condonation Zone)";
+      } else {
+        zone = "below-required";
+        zoneLabel = `Below Required (${currentPct.toFixed(1)}% < ${reqLabel}%)`;
+      }
     }
+
+    const condonationNote = belowLpuCondonation
+      ? "Note: LPU's standard policy requires 75% attendance (65% minimum with approved Medical/DL condonation)."
+      : currentPct < 75
+        ? "Note: Under LPU's standard 75% rule, 65–74.9% falls in the Medical/DL condonation zone."
+        : "";
 
     return {
       valid: true,
@@ -325,6 +338,8 @@
       bonusMarks,
       zone,
       zoneLabel,
+      belowLpuCondonation,
+      condonationNote,
     };
   }
 

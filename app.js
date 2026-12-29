@@ -1261,21 +1261,31 @@ document.addEventListener("DOMContentLoaded", () => {
     attFill.style.width = `${Math.min(100, res.currentPct).toFixed(1)}%`;
     attFill.style.background = zoneColor;
     attDialPct.textContent = `${res.currentPct.toFixed(1)}%`;
-    attDialLabel.textContent = res.zone === "eligible" ? "Eligible" : res.zone === "condonation" ? "Condonation" : "Detained Risk";
+    attDialLabel.textContent =
+      res.zone === "eligible"
+        ? "Eligible"
+        : res.zone === "condonation"
+          ? "Condonation"
+          : res.zone === "below-required"
+            ? "Below Target"
+            : "Detained Risk";
     attGaugeArc.style.stroke = zoneColor;
     attGaugeArc.style.strokeDashoffset = `${CIRCUMFERENCE * (1 - Math.min(1, res.currentPct / 100))}`;
     if (zonePill) {
-      zonePill.className = `att-zone-pill ${res.zone}`;
+      zonePill.className = `att-zone-pill ${res.zone === "below-required" ? "detained" : res.zone}`;
       zonePill.textContent = res.zoneLabel;
     }
     if (bonusPill) bonusPill.textContent = `Bonus: +${res.bonusMarks} / 5*`;
 
+    const extraNote = res.condonationNote && res.requiredPct !== 75
+      ? `<br/><span class="hint-sm">${escapeHtml(res.condonationNote)}</span>`
+      : "";
     if (res.isSafe) {
       attOut.className = "tool-output ok";
-      attOut.innerHTML = `You are above <strong>${res.requiredPct.toFixed(0)}%</strong>! You can safely miss <strong>${res.canMiss}</strong> more class(es).`;
+      attOut.innerHTML = `You are at or above <strong>${res.requiredPct.toFixed(0)}%</strong>. You can safely miss <strong>${res.canMiss}</strong> more class(es).${extraNote}`;
     } else {
       attOut.className = "tool-output bad";
-      attOut.innerHTML = `Below <strong>${res.requiredPct.toFixed(0)}%</strong>! Attend the next <strong>${res.needConsecutive}</strong> class(es) consecutively to recover.`;
+      attOut.innerHTML = `Below <strong>${res.requiredPct.toFixed(0)}%</strong>. Attend the next <strong>${res.needConsecutive}</strong> class(es) consecutively to recover.${extraNote}`;
     }
 
     attSkipGrid.innerHTML = res.skipPreview

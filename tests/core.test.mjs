@@ -176,11 +176,28 @@ test("Attendance 65% condonation zone & indicative bonus marks tiers", () => {
 
   const a70 = core.computeAttendance(35, 50, 75);
   assert.equal(a70.zone, "condonation");
+  assert.equal(a70.zoneLabel, "Below 75% (65–74.9% Condonation Zone)");
   assert.equal(a70.bonusMarks, 0);
 
   const a60 = core.computeAttendance(30, 50, 75);
   assert.equal(a60.zone, "detained");
+  assert.equal(a60.zoneLabel, "Detained Risk (<65%)");
   assert.equal(a60.bonusMarks, 0);
+
+  // Custom required % = 50, attendance = 60% -> SAFE (never "Detained"!), condonation info separate
+  const custom50 = core.computeAttendance(30, 50, 50);
+  assert.equal(custom50.isSafe, true);
+  assert.equal(custom50.zone, "eligible");
+  assert.equal(custom50.zoneLabel, "Eligible (≥50%)");
+  assert.equal(custom50.belowLpuCondonation, true);
+  assert.ok(custom50.condonationNote.includes("65%"));
+
+  // Custom required % = 80, attendance = 76% -> BELOW REQUIRED (not "Eligible ≥75%")
+  const custom80 = core.computeAttendance(76, 100, 80);
+  assert.equal(custom80.isSafe, false);
+  assert.equal(custom80.zone, "below-required");
+  assert.equal(custom80.zoneLabel, "Below Required (76.0% < 80%)");
+  assert.equal(custom80.belowLpuCondonation, false);
 });
 
 test("parseUmsPaste handles tabs, CSV, headers, marks, and E/F/I grades", () => {
