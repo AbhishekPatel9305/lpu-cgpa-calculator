@@ -978,7 +978,76 @@ tbody td:nth-child(3) { font-family: "JetBrains Mono", monospace; font-weight: 7
 .az-add-group .btn { white-space: nowrap; flex-shrink: 0; }
 
 .az-results-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-.az-kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; margin-top: 8px; }
+
+/* Clear Verdict Hero Card (Pass/Fail + Estimated Grade Tile) */
+.az-verdict-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-header);
+  margin-bottom: 10px;
+}
+.az-verdict-card.ok { background: var(--emerald-soft); border-color: var(--emerald-border); }
+.az-verdict-card.bad { background: var(--danger-soft); border-color: var(--danger-border); }
+.az-verdict-main { min-width: 0; }
+.az-verdict-head { display: flex; align-items: center; gap: 8px; font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 1.02rem; font-weight: 800; color: var(--ink); line-height: 1.2; }
+.az-verdict-card.ok .az-verdict-head { color: var(--emerald); }
+.az-verdict-card.bad .az-verdict-head { color: var(--danger); }
+.az-verdict-main p { font-size: 0.78rem; color: var(--ink-secondary); margin-top: 4px; line-height: 1.45; }
+
+.az-grade-tile {
+  flex-shrink: 0;
+  min-width: 96px;
+  text-align: center;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  display: grid;
+  gap: 1px;
+}
+.az-grade-tile.ok { border-color: var(--emerald-border); }
+.az-grade-tile.bad { border-color: var(--danger-border); }
+.az-grade-letter { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 1.6rem; font-weight: 800; line-height: 1; color: var(--ink); }
+.az-grade-tile.ok .az-grade-letter { color: var(--emerald); }
+.az-grade-tile.bad .az-grade-letter { color: var(--danger); }
+.az-grade-tile small { font-size: 0.66rem; font-weight: 600; color: var(--ink-secondary); white-space: nowrap; }
+.az-grade-note { font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); font-weight: 700; margin-top: 2px; }
+
+.az-check-row { justify-content: space-between; align-items: center; gap: 10px; }
+.az-check-body { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.az-check-pill { flex-shrink: 0; padding: 2px 7px; border-radius: 4px; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.az-check-pill.pass { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+.az-check-pill.fail { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+.az-check-pill.pend { background: var(--surface-subtle); color: var(--ink-muted); border: 1px solid var(--line); }
+
+.az-next-box {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+.az-next-box.bad { border-color: var(--danger-border); }
+
+@media (max-width: 520px) {
+  .az-verdict-card { flex-direction: column; align-items: stretch; }
+  .az-grade-tile { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; text-align: left; }
+  .az-grade-note { margin-top: 0; }
+}
+
+.az-kpi-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 2px; }
 .az-kpi {
   padding: 9px 10px;
   border-radius: 8px;

@@ -308,11 +308,20 @@
 
       <div class="az-results-grid" style="margin-top: 14px">
         <div class="panel">
-          <span class="section-kicker">Weighted Breakdown</span>
-          <h2><i class="fas fa-chart-column"></i> Performance Summary</h2>
+          <div class="panel-head-row" style="margin-bottom: 8px">
+            <div>
+              <span class="section-kicker">Final Result &amp; Breakdown</span>
+              <h2><i class="fas fa-award"></i> Subject Result Summary</h2>
+            </div>
+            <button type="button" class="btn btn-xs" id="az-copy-result-btn" title="Copy formatted subject result">
+              <i class="fas fa-copy"></i> Copy Result
+            </button>
+          </div>
+          <div id="az-verdict-box"></div>
           <div id="az-kpi-strip" class="az-kpi-strip"></div>
           <div id="az-error-box"></div>
           <div id="az-checks-box" class="check-list" style="margin-top: 10px"></div>
+          <div id="az-next-step"></div>
           <div id="az-contrib-bars" class="az-contrib-bars"></div>
         </div>
 
@@ -428,7 +437,106 @@
       });
     });
 
+    document.getElementById("az-copy-result-btn")?.addEventListener("click", () => {
+      const text = buildResultReportText(sub, A.analyzeSubject(sub));
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch {}
+        ta.remove();
+      }
+      const btn = document.getElementById("az-copy-result-btn");
+      if (btn) {
+        const prev = btn.innerHTML;
+        btn.innerHTML = `<i class="fas fa-check"></i> Copied`;
+        setTimeout(() => { btn.innerHTML = prev; }, 1600);
+      }
+    });
+
     updateRegularOutputs(sub);
+  }
+
+  function buildResultReportText(sub, res) {
+    const lines = [];
+    const title = [sub.code || "SUBJECT", sub.name].filter(Boolean).join(" — ");
+    lines.push("LPU ACADEMIC PERFORMANCE ANALYZER");
+    lines.push(title);
+    lines.push(`Pattern: ${res.pattern.label}`);
+    lines.push("----------------------------------------");
+    res.rows.forEach((r) => {
+      const rawTxt = r.obtMarks !== null && r.maxMarks !== null ? `${fmt(r.obtMarks)}/${fmt(r.maxMarks)}` : "--";
+      const wtTxt = r.effectiveWeight !== null && r.maxWeight !== null ? `${fmt(r.effectiveWeight)}/${fmt(r.maxWeight)}` : `--/${fmt(r.maxWeight || 0)}`;
+      const tag = r.source === "actual" ? "Actual" : r.source === "estimated" ? "Estimated" : "Pending";
+      lines.push(`${r.label}: ${rawTxt} marks | ${wtTxt} wt (${tag})`);
+    });
+    lines.push("----------------------------------------");
+    lines.push(`Final Score : ${res.totals.maxWeight > 0 ? `${fmt(res.totals.effectiveWeight)} / ${fmt(res.totals.maxWeight)}` : "--"}`);
+    lines.push(`Overall %   : ${res.totals.overallPct !== null ? `${res.totals.overallPct.toFixed(1)}%` : "--"}`);
+    lines.push(`Status      : ${res.statusLabel}`);
+    if (res.gradeEstimate) {
+      lines.push(`Est. Grade  : ${res.gradeEstimate.grade} (${res.gradeEstimate.points} pts — ${res.gradeEstimate.label})`);
+    }
+    res.checks.forEach((ch) => {
+      const st = ch.pass === true ? "PASS" : ch.pass === false ? "FAIL" : "PENDING";
+      lines.push(`[${st}] ${ch.label}: ${ch.detail}`);
+    });
+    lines.push("Note: Standard scale estimate; final grades may vary with relative grading.");
+    return lines.join("\n");
+  }
+
+  function getVerdictCopy(res) {
+    if (res.status === "pass") {
+      return {
+        cls: "ok",
+        icon: "circle-check",
+        headline: "PASS — Course Cleared",
+        reason: `You scored ${fmt(res.totals.effectiveWeight)} / ${fmt(res.totals.maxWeight)} (${res.totals.overallPct.toFixed(1)}%) and satisfied all required LPU exam minimums.`,
+      };
+    }
+    if (res.status === "fail") {
+      const failedLabels = res.checks.filter((c) => c.pass === false).map((c) => {
+        if (c.key === "exam_30") return "30% Exam minimum";
+        if (c.key === "prac_30") return "30% Practical (ETP) minimum";
+        if (c.key === "overall_40") return "40 overall minimum";
+        return c.label;
+      });
+      return {
+        cls: "bad",
+        icon: "circle-xmark",
+        headline: "REAPPEAR (E) — Below Minimum",
+        reason: failedLabels.length
+          ? `Did not meet: ${failedLabels.join(" and ")}.`
+          : "One or more required passing criteria are below the minimum threshold.",
+      };
+    }
+    if (res.status === "invalid") {
+      return {
+        cls: "bad",
+        icon: "triangle-exclamation",
+        headline: "Fix Input Errors",
+        reason: "Check highlighted rows — obtained marks/weightage cannot exceed maximum values or sum past 100.",
+      };
+    }
+    if (res.status === "empty") {
+      return {
+        cls: "pend",
+        icon: "circle-info",
+        headline: "Add Components to Calculate",
+        reason: "Use the dropdown above to add Attendance, CA, Mid Term, End Term, or Practical components.",
+      };
+    }
+    return {
+      cls: "pend",
+      icon: "clock",
+      headline: "In Progress — Marks Pending",
+      reason: `${res.counts.pending} component${res.counts.pending === 1 ? " is" : "s are"} still blank. Current score is ${fmt(res.totals.effectiveWeight)} with ${fmt(res.totals.remainingWeight)} weightage remaining.`,
+    };
   }
 
   function updateRegularOutputs(sub) {
@@ -475,13 +583,58 @@
       }
     });
 
-    // KPIs
+    // Clear Verdict Hero Card (Pass/Fail + Grade + Points + Plain-English Reason)
+    const verdictEl = document.getElementById("az-verdict-box");
+    if (verdictEl) {
+      const v = getVerdictCopy(res);
+      const gradeTile = res.gradeEstimate
+        ? `<div class="az-grade-tile ${res.status === "pass" ? "ok" : "bad"}">
+            <span class="az-grade-letter">${esc(res.gradeEstimate.grade)}</span>
+            <small>${res.gradeEstimate.points} pts &middot; ${esc(res.gradeEstimate.label)}</small>
+            <span class="az-grade-note">Est. Grade*</span>
+          </div>`
+        : `<div class="az-grade-tile pend">
+            <span class="az-grade-letter">--</span>
+            <small>${res.status === "in_progress" ? "Pending" : "No Grade"}</small>
+            <span class="az-grade-note">Est. Grade*</span>
+          </div>`;
+
+      verdictEl.innerHTML = `
+        <div class="az-verdict-card ${v.cls}">
+          <div class="az-verdict-main">
+            <div class="az-verdict-head">
+              <i class="fas fa-${v.icon}"></i>
+              <strong>${esc(v.headline)}</strong>
+            </div>
+            <p>${esc(v.reason)}</p>
+          </div>
+          ${gradeTile}
+        </div>`;
+    }
+
+    // 4-Box Clean Metric Strip
     const kpiEl = document.getElementById("az-kpi-strip");
     if (kpiEl) {
-      const statusCls = res.status === "pass" ? "ok" : res.status === "fail" || res.status === "invalid" ? "bad" : "";
+      const srcSummary =
+        res.counts.total === 0
+          ? "—"
+          : res.counts.actual > 0 && res.counts.estimated === 0
+            ? "Actual Wt."
+            : res.counts.actual === 0 && res.counts.estimated > 0
+              ? "Estimated Wt."
+              : res.counts.estimated > 0
+                ? "Mixed Wt."
+                : "Pending";
+      const fourthLabel = res.totals.remainingWeight > 0 ? "Remaining / Max" : "Exams Score";
+      const fourthVal =
+        res.totals.remainingWeight > 0
+          ? `${fmt(res.totals.remainingWeight)} / ${fmt(res.totals.maxPossibleScore)}`
+          : res.totals.examMax > 0
+            ? `${fmt(res.totals.examObt)} / ${fmt(res.totals.examMax)}`
+            : "--";
       kpiEl.innerHTML = `
         <div class="az-kpi">
-          <small>Weighted Score</small>
+          <small>Final Score (${srcSummary})</small>
           <strong class="mono">${res.totals.maxWeight > 0 ? `${fmt(res.totals.effectiveWeight)} / ${fmt(res.totals.maxWeight)}` : "--"}</strong>
         </div>
         <div class="az-kpi">
@@ -489,16 +642,12 @@
           <strong class="mono">${res.totals.overallPct !== null ? `${res.totals.overallPct.toFixed(1)}%` : "--"}</strong>
         </div>
         <div class="az-kpi">
-          <small>Remaining Wt.</small>
-          <strong class="mono">${fmt(res.totals.remainingWeight)}</strong>
+          <small>Internal (Att + CA)</small>
+          <strong class="mono">${res.totals.internalMax > 0 ? `${fmt(res.totals.internalObt)} / ${fmt(res.totals.internalMax)}` : "--"}</strong>
         </div>
         <div class="az-kpi">
-          <small>Max Possible</small>
-          <strong class="mono">${res.totals.maxWeight > 0 ? fmt(res.totals.maxPossibleScore) : "--"}</strong>
-        </div>
-        <div class="az-kpi ${statusCls}">
-          <small>Status</small>
-          <strong>${esc(res.statusLabel)}${res.gradeEstimate ? ` &middot; Est. ${res.gradeEstimate.grade}` : ""}</strong>
+          <small>${fourthLabel}</small>
+          <strong class="mono">${fourthVal}</strong>
         </div>`;
     }
 
@@ -515,19 +664,41 @@
       errEl.innerHTML = parts.join("");
     }
 
-    // Passing checks
+    // Passing checks with explicit PASS / FAIL / PENDING badge
     const checksEl = document.getElementById("az-checks-box");
     if (checksEl) {
       checksEl.innerHTML = res.checks
         .map((ch) => {
           const cls = ch.pass === true ? "pass" : ch.pass === false ? "fail" : "pend";
           const icon = ch.pass === true ? "check-circle" : ch.pass === false ? "times-circle" : "clock";
-          return `<div class="check-row ${cls}">
-            <i class="fas fa-${icon}"></i>
-            <span><strong>${esc(ch.label)}:</strong> ${esc(ch.detail)}</span>
+          const pill = ch.pass === true ? "PASS" : ch.pass === false ? "FAIL" : "PENDING";
+          return `<div class="check-row az-check-row ${cls}">
+            <div class="az-check-body">
+              <i class="fas fa-${icon}"></i>
+              <span><strong>${esc(ch.label)}:</strong> ${esc(ch.detail)}</span>
+            </div>
+            <span class="az-check-pill ${cls}">${pill}</span>
           </div>`;
         })
         .join("");
+    }
+
+    // Smart Next-Step Callout
+    const nextEl = document.getElementById("az-next-step");
+    if (nextEl) {
+      if (res.status === "fail") {
+        nextEl.innerHTML = `<div class="az-next-box bad">
+          <span>Need to clear this subject? Check exactly how much you need in the reappear exam.</span>
+          <button type="button" class="btn btn-xs btn-primary" id="az-go-reappear-btn">
+            Open Reappear Checker <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>`;
+        document.getElementById("az-go-reappear-btn")?.addEventListener("click", () => switchTab("reappear"));
+      } else if (res.status === "pass") {
+        nextEl.innerHTML = `<p class="hint-sm" style="margin-top:8px">*Grade &amp; grade points follow LPU's standard scale (<code>O=10</code> down to <code>D=4</code>). Actual letter grades may vary due to relative grading.</p>`;
+      } else {
+        nextEl.innerHTML = "";
+      }
     }
 
     // Contribution bars
