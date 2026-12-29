@@ -273,4 +273,18 @@ test("parseDashboardText flags missing/uncertain values instead of inventing", (
   assert.ok(parsed[0].issues.length >= 1);
 });
 
+test("SELECTABLE_COMPONENT_KEYS exposes only the exact 8 requested assessment components", () => {
+  const labels = analyzer.SELECTABLE_COMPONENT_KEYS.map((k) => analyzer.ASSESSMENT_TYPES[k].label);
+  assert.deepEqual(labels, [
+    "Attendance Marks",
+    "Continuous Assessment",
+    "Objective Type Mid Term",
+    "Theory Mid Term",
+    "Practical Mid Term",
+    "Objective Type End Term",
+    "Theory End Term",
+    "Practical End Term",
+  ]);
+});
+
 console.log(`\nALL ${passed} ANALYZER TEST SUITES PASSED!`);

@@ -199,13 +199,20 @@ function initAnalyzerUI() {
       return;
     }
 
-    const typeOptions = Object.values(A.ASSESSMENT_TYPES)
+    const allowedKeys = Array.isArray(A.SELECTABLE_COMPONENT_KEYS)
+      ? A.SELECTABLE_COMPONENT_KEYS
+      : Object.keys(A.ASSESSMENT_TYPES);
+    const selectableTypes = allowedKeys.map((k) => A.ASSESSMENT_TYPES[k]).filter(Boolean);
+    const typeOptions = selectableTypes
       .map((t) => `<option value="${t.key}">${esc(t.label)}</option>`)
       .join("");
 
     const rowsHtml = sub.components
       .map((c) => {
-        const opts = Object.values(A.ASSESSMENT_TYPES)
+        const list = selectableTypes.some((t) => t.key === c.type)
+          ? selectableTypes
+          : [...selectableTypes, A.getTypeMeta(c.type)];
+        const opts = list
           .map((t) => `<option value="${t.key}" ${t.key === c.type ? "selected" : ""}>${esc(t.label)}</option>`)
           .join("");
         return `<tr data-comp-id="${esc(c.id)}">
@@ -304,28 +311,6 @@ function initAnalyzerUI() {
           <div id="az-next-step"></div>
           <div id="az-contrib-bars" class="az-contrib-bars"></div>
         </div>
-
-        <div class="panel">
-          <span class="section-kicker">Plan Your Next Step</span>
-          <h2><svg class="ico ico-bullseye" aria-hidden="true"><use href="#ico-bullseye"></use></svg> Target Marks Planner</h2>
-          <p class="checker-intro-note">
-            Choose a target overall score (out of total weightage) to calculate exact marks needed
-            across remaining components.
-          </p>
-          <div class="az-target-pills" id="az-target-pills">
-            ${[40, 50, 60, 70, 80, 90]
-              .map((v) => `<button type="button" class="goal-pill ${state.targetScore === v ? "active" : ""}" data-tgt="${v}">${v}</button>`)
-              .join("")}
-          </div>
-          <div class="tool-form" style="margin-top: 8px; grid-template-columns: 1fr">
-            <label>
-              Custom Target Score (0&ndash;100)
-              <input type="number" id="az-target-input" name="az-target-input" min="0" max="100" step="any" inputmode="decimal" value="${esc(state.targetScore)}" />
-            </label>
-          </div>
-          <div id="az-target-output" class="tool-output" style="margin-top: 10px"></div>
-          <div id="az-target-breakdown"></div>
-        </div>
       </div>`;
 
     // Metadata bindings (in-place update, zero focus loss)
@@ -396,25 +381,6 @@ function initAnalyzerUI() {
       saveState();
       renderSubjectBar();
       renderRegularTab();
-    });
-
-    const tgtInput = document.getElementById("az-target-input");
-    tgtInput?.addEventListener("input", () => {
-      state.targetScore = Number(tgtInput.value) || 0;
-      saveState();
-      root.querySelectorAll("#az-target-pills .goal-pill").forEach((p) => {
-        p.classList.toggle("active", Number(p.dataset.tgt) === state.targetScore);
-      });
-      updateRegularOutputs(sub);
-    });
-    root.querySelectorAll("#az-target-pills .goal-pill").forEach((p) => {
-      p.addEventListener("click", () => {
-        state.targetScore = Number(p.dataset.tgt);
-        if (tgtInput) tgtInput.value = String(state.targetScore);
-        saveState();
-        root.querySelectorAll("#az-target-pills .goal-pill").forEach((x) => x.classList.toggle("active", x === p));
-        updateRegularOutputs(sub);
-      });
     });
 
     document.getElementById("az-copy-result-btn")?.addEventListener("click", () => {
@@ -701,33 +667,6 @@ function initAnalyzerUI() {
           </div>`;
         })
         .join("");
-    }
-
-    // Target solver
-    const tgtOut = document.getElementById("az-target-output");
-    const tgtBrk = document.getElementById("az-target-breakdown");
-    if (tgtOut && tgtBrk) {
-      const t = A.computeTargetRequirement(res, state.targetScore);
-      if (!t.valid) {
-        tgtOut.className = "tool-output bad";
-        tgtOut.textContent = t.message;
-        tgtBrk.innerHTML = "";
-      } else {
-        tgtOut.className = t.alreadyMet ? "tool-output ok" : t.achievable ? "tool-output" : "tool-output bad";
-        tgtOut.innerHTML = `<strong>${t.alreadyMet ? "Target Achieved" : t.achievable ? "Target Achievable" : "Not Achievable"}:</strong> ${esc(t.summary)}`;
-        if (t.perComponent && t.perComponent.length && t.achievable && !t.alreadyMet) {
-          tgtBrk.innerHTML = `<div class="az-mini-list">${t.perComponent
-            .map(
-              (pc) => `<div class="az-mini-row">
-                <span>${esc(pc.label)}</span>
-                <strong class="mono">${pc.neededRaw !== null ? `${fmt(pc.neededRaw)} / ${fmt(pc.maxMarks)} raw` : `${fmt(pc.neededWeight)} / ${fmt(pc.maxWeight)} wt`}</strong>
-              </div>`
-            )
-            .join("")}</div>`;
-        } else {
-          tgtBrk.innerHTML = "";
-        }
-      }
     }
   }
 
