@@ -62,7 +62,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=suite-14" />
+    <link rel="stylesheet" href="style.css?v=suite-15" />
   </head>
   <body>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -91,8 +91,8 @@
           <a href="#/guidelines" class="route-link" data-route="guidelines">
             <i class="fas fa-book-open"></i><span>Passing Rules</span>
           </a>
-          <a href="#/checker" class="route-link" data-route="checker">
-            <i class="fas fa-check-double"></i><span>Self-Checker</span>
+          <a href="#/checker" class="route-link" data-route="checker" title="LPU Academic Performance Analyzer">
+            <i class="fas fa-chart-line"></i><span>Analyzer</span>
           </a>
           <a href="#/grades" class="route-link" data-route="grades">
             <i class="fas fa-table"></i><span>Grade Table</span>
@@ -588,134 +588,145 @@
       </section>
 
       <!-- ================================================================ -->
-      <!-- PAGE 4: DEDICATED SELF-CHECKER & REAPPEAR CALCULATOR             -->
+      <!-- PAGE 4: LPU ACADEMIC PERFORMANCE ANALYZER (UPGRADED SELF-CHECKER)-->
       <!-- ================================================================ -->
-      <section class="page-view hidden" id="view-checker" data-view="checker" aria-label="Pass and Reappear Self-Checker">
+      <section class="page-view hidden" id="view-checker" data-view="checker" aria-label="LPU Academic Performance Analyzer">
         <div class="page-header">
           <div>
-            <span class="section-kicker">Interactive Eligibility Tools</span>
-            <h1>Pass &amp; Reappear Self-Checker</h1>
-            <p>
-              Test whether your scores meet the 30% exam and 40 overall thresholds, or calculate
-              the exact minimum marks required in a reappear exam.
+            <span class="section-kicker">Marks, Assessment &amp; Reappear Self-Checker</span>
+            <h1>LPU Academic Performance Analyzer</h1>
+            <p class="az-tagline">
+              Understand Your Marks. Analyze Your Performance. Plan Your Next Step.
             </p>
           </div>
-          <a href="#/guidelines" class="btn btn-sm" data-route="guidelines">
-            <i class="fas fa-book-open"></i> Read Passing Rules
-          </a>
+          <div class="controls-group">
+            <button type="button" class="btn btn-sm" id="az-jump-import-btn">
+              <i class="fas fa-file-import"></i> Import PDF / Image
+            </button>
+            <a href="#/guidelines" class="btn btn-sm" data-route="guidelines">
+              <i class="fas fa-book-open"></i> Passing Rules
+            </a>
+          </div>
         </div>
 
-        <div class="tool-grid">
-          <div class="panel">
-            <span class="section-kicker">Regular Semester &middot; LPU Touch</span>
-            <h2><i class="fas fa-check-double"></i> Pass / Fail Self-Checker</h2>
-            <p class="checker-intro-note">
-              Open <strong>LPU Touch &rarr; View Marks &rarr; Term &rarr; Subject</strong> and enter
-              your exact component weightages. Leave ETE or ETP blank to see the minimum marks
-              required to pass.
-            </p>
-            <div class="tool-form">
-              <label style="grid-column: 1 / -1">
-                Course Type
-                <select id="pass-course-type" name="pass-course-type">
-                  <option value="practical">Practical-Only Course (ETP out of 100)</option>
-                  <option value="theory" selected>Theory Course (Subjective / MCQ)</option>
-                  <option value="both">Theory + Practical Course</option>
-                </select>
-              </label>
-
-              <!-- Theory fields (weighted from LPU Touch; MTE optional for MCQ courses) -->
-              <label class="pf-field pf-theory">
-                CA Marks (weighted)
-                <input type="number" id="sc-th-ca" name="sc-th-ca" min="0" max="60" step="any" placeholder="e.g. 16" />
-              </label>
-              <label class="pf-field pf-theory">
-                Attendance Marks (weighted)
-                <input type="number" id="sc-th-att" name="sc-th-att" min="0" max="10" step="any" placeholder="e.g. 5" />
-              </label>
-              <label class="pf-field pf-theory">
-                MTE Weightage (0 if none)
-                <input type="number" id="sc-th-mte-w" name="sc-th-mte-w" min="0" max="60" step="any" placeholder="e.g. 25" />
-              </label>
-              <label class="pf-field pf-theory">
-                MTE Score (%)
-                <input type="number" id="sc-th-mte-pct" name="sc-th-mte-pct" min="0" max="100" step="any" placeholder="e.g. 50" />
-              </label>
-              <label class="pf-field pf-theory">
-                ETE Weightage
-                <input type="number" id="sc-th-ete-w" name="sc-th-ete-w" min="1" max="100" step="any" placeholder="e.g. 50" />
-              </label>
-              <label class="pf-field pf-theory">
-                ETE Score % (optional)
-                <input type="number" id="sc-th-ete-pct" name="sc-th-ete-pct" min="0" max="100" step="any" placeholder="Blank = min needed" />
-              </label>
-
-              <!-- Practical-Only fields (ETP out of 100 + custom weightage from LPU Touch) -->
-              <label class="pf-field pf-practical hidden">
-                ETP Weightage
-                <input type="number" id="sc-pr-etp-w" name="sc-pr-etp-w" min="1" max="100" step="any" placeholder="e.g. 50" />
-              </label>
-              <label class="pf-field pf-practical hidden">
-                ETP Marks / 100 (optional)
-                <input type="number" id="sc-pr-etp" name="sc-pr-etp" min="0" max="100" step="any" placeholder="Blank = min needed" />
-              </label>
-              <label class="pf-field pf-practical hidden">
-                CA Marks (weighted)
-                <input type="number" id="sc-pr-ca" name="sc-pr-ca" min="0" max="80" step="any" placeholder="e.g. 32" />
-              </label>
-              <label class="pf-field pf-practical hidden">
-                Attendance Marks (weighted)
-                <input type="number" id="sc-pr-att" name="sc-pr-att" min="0" max="10" step="any" placeholder="e.g. 5" />
-              </label>
-
-              <!-- Theory + Practical fields -->
-              <label class="pf-field pf-both hidden">
-                Theory ETE (%)
-                <input type="number" id="pass-ete" name="pass-ete" min="0" max="100" step="any" placeholder="e.g. 35" />
-              </label>
-              <label class="pf-field pf-both hidden">
-                Combined Theory MTE+ETE (%)
-                <input type="number" id="pass-mte-ete" name="pass-mte-ete" min="0" max="100" step="any" placeholder="Optional" />
-              </label>
-              <label class="pf-field pf-both hidden">
-                Practical ETP (out of 100)
-                <input type="number" id="pass-prac" name="pass-prac" min="0" max="100" step="any" placeholder="e.g. 35" />
-              </label>
-              <label class="pf-field pf-both hidden">
-                Overall Weightage (out of 100)
-                <input type="number" id="pass-overall" name="pass-overall" min="0" max="100" step="any" placeholder="e.g. 48" />
-              </label>
-            </div>
-            <div class="tool-output" id="pass-result-box"></div>
-            <div class="check-list" id="pass-check-list"></div>
+        <!-- Saved Subjects Switcher Bar -->
+        <div class="az-subject-bar" id="az-subject-bar" aria-label="Saved subjects">
+          <div class="az-subject-pills" id="az-subject-pills"></div>
+          <div class="az-subject-actions">
+            <button type="button" class="btn btn-xs btn-primary" id="az-add-subject-btn">
+              <i class="fas fa-plus"></i> New Subject
+            </button>
           </div>
+        </div>
 
-          <div class="panel">
-            <span class="section-kicker">Reappear Exam (E Grade)</span>
-            <h2><i class="fas fa-calculator"></i> Reappear Weightage Calculator</h2>
-            <p class="checker-intro-note">
-              Example: If MTE weight is 20 and ETE weight is 40, the reappear exam is evaluated out
-              of 60. Enter your values below to see the minimum score needed to pass.
-            </p>
-            <div class="tool-form">
-              <label>
-                MTE Weight
-                <input type="number" id="rp-mte-w" name="rp-mte-w" min="0" max="60" step="any" placeholder="e.g. 20" />
-              </label>
-              <label>
-                ETE Weight
-                <input type="number" id="rp-ete-w" name="rp-ete-w" min="1" max="100" step="any" placeholder="e.g. 40" />
-              </label>
-              <label>
-                Carried CA Marks (weighted)
-                <input type="number" id="rp-ca" name="rp-ca" min="0" max="60" step="any" placeholder="e.g. 16" />
-              </label>
-              <label>
-                Carried Attendance (weighted)
-                <input type="number" id="rp-att" name="rp-att" min="0" max="10" step="any" placeholder="e.g. 5" />
-              </label>
+        <!-- 4-Tab Editorial Workspace -->
+        <div class="az-tabs" role="tablist" aria-label="Analyzer views">
+          <button type="button" class="az-tab active" role="tab" aria-selected="true" data-az-tab="regular">
+            <i class="fas fa-table-list"></i><span>Regular Analyzer</span>
+          </button>
+          <button type="button" class="az-tab" role="tab" aria-selected="false" data-az-tab="simulator">
+            <i class="fas fa-sliders"></i><span>What-If Simulator</span>
+          </button>
+          <button type="button" class="az-tab" role="tab" aria-selected="false" data-az-tab="reappear">
+            <i class="fas fa-rotate-right"></i><span>Reappear &amp; Improvement</span>
+          </button>
+          <button type="button" class="az-tab" role="tab" aria-selected="false" data-az-tab="import">
+            <i class="fas fa-file-arrow-up"></i><span>Import Dashboard</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: REGULAR ANALYZER -->
+        <div class="az-panel-view" id="az-tab-regular" role="tabpanel">
+          <div id="az-regular-root"></div>
+        </div>
+
+        <!-- TAB 2: WHAT-IF SIMULATOR (Non-Destructive) -->
+        <div class="az-panel-view hidden" id="az-tab-simulator" role="tabpanel">
+          <div id="az-simulator-root"></div>
+        </div>
+
+        <!-- TAB 3: REAPPEAR & IMPROVEMENT -->
+        <div class="az-panel-view hidden" id="az-tab-reappear" role="tabpanel">
+          <div id="az-reappear-root"></div>
+
+          <details class="az-quick-details" style="margin-top: 14px">
+            <summary>
+              <span><i class="fas fa-calculator"></i> Quick Reappear Weightage Check (Without Saving a Subject)</span>
+              <i class="fas fa-chevron-down az-chev"></i>
+            </summary>
+            <div class="az-quick-inner">
+              <p class="checker-intro-note" style="margin-top: 0">
+                Enter your course MTE &amp; ETE weightages plus carried-forward CA &amp; Attendance
+                marks to quickly find the minimum reappear score required.
+              </p>
+              <div class="tool-form tool-form-4">
+                <label>
+                  MTE Weight
+                  <input type="number" id="rp-mte-w" name="rp-mte-w" min="0" max="60" step="any" placeholder="e.g. 20" />
+                </label>
+                <label>
+                  ETE Weight
+                  <input type="number" id="rp-ete-w" name="rp-ete-w" min="1" max="100" step="any" placeholder="e.g. 40" />
+                </label>
+                <label>
+                  Carried CA (weighted)
+                  <input type="number" id="rp-ca" name="rp-ca" min="0" max="60" step="any" placeholder="e.g. 16" />
+                </label>
+                <label>
+                  Carried Att. (weighted)
+                  <input type="number" id="rp-att" name="rp-att" min="0" max="10" step="any" placeholder="e.g. 5" />
+                </label>
+              </div>
+              <div class="tool-output" id="rp-output"></div>
             </div>
-            <div class="tool-output" id="rp-output"></div>
+          </details>
+        </div>
+
+        <!-- TAB 4: IMPORT DASHBOARD (PDF / SCREENSHOT / PASTE) -->
+        <div class="az-panel-view hidden" id="az-tab-import" role="tabpanel">
+          <div class="panel">
+            <div class="panel-head-row">
+              <div>
+                <span class="section-kicker">Client-Side Extraction &middot; Zero Login</span>
+                <h2><i class="fas fa-file-arrow-up"></i> Import LPU Marks Dashboard</h2>
+              </div>
+              <span class="az-privacy-pill"><i class="fas fa-shield-halved"></i> Processed in browser</span>
+            </div>
+            <p class="checker-intro-note">
+              Upload your LPU Student Dashboard <strong>PDF</strong> or <strong>screenshot</strong>,
+              or paste the copied text directly from <code>UMS &rarr; Student Dashboard &rarr; Marks Details</code>.
+              You will always verify extracted rows before anything is saved.
+            </p>
+
+            <div class="az-import-grid">
+              <label class="az-dropzone" id="az-dropzone" for="az-file-input">
+                <input type="file" id="az-file-input" accept=".pdf,image/png,image/jpeg,image/webp" class="sr-only" />
+                <i class="fas fa-cloud-arrow-up"></i>
+                <strong>Upload PDF or Screenshot</strong>
+                <span>Supports LPU Dashboard .pdf, .png, .jpg, .webp</span>
+                <small>PDF text &amp; OCR run locally only when you upload a file.</small>
+              </label>
+
+              <div class="az-paste-box">
+                <label for="az-paste-textarea">Or Paste Text from UMS Marks Details</label>
+                <textarea
+                  id="az-paste-textarea"
+                  class="ums-textarea"
+                  placeholder="Paste one or more subjects copied from Student Dashboard, e.g.:&#10;CHE110 : ENVIRONMENTAL STUDIES&#10;Attendance Marks 5/5 5/5&#10;Continuous Assessment 54/100 22/40&#10;Objective Type End Term 10/60 6/35"
+                ></textarea>
+                <div class="az-paste-actions">
+                  <button type="button" class="btn btn-sm btn-primary" id="az-parse-text-btn">
+                    <i class="fas fa-wand-magic-sparkles"></i> Parse &amp; Verify
+                  </button>
+                  <button type="button" class="btn btn-sm btn-ghost" id="az-clear-paste-btn">
+                    Clear
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="az-import-status" class="az-import-status hidden" role="status" aria-live="polite"></div>
+            <div id="az-verify-root" class="hidden" style="margin-top: 14px"></div>
           </div>
         </div>
       </section>
@@ -882,7 +893,7 @@
         <i class="fas fa-book-open"></i><span>Rules</span>
       </a>
       <a href="#/checker" data-route="checker">
-        <i class="fas fa-check-double"></i><span>Check</span>
+        <i class="fas fa-chart-line"></i><span>Analyze</span>
       </a>
       <a href="#/grades" data-route="grades">
         <i class="fas fa-table"></i><span>Grades</span>
@@ -1165,7 +1176,9 @@
 
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <script src="core.js?v=suite-14"></script>
-    <script src="app.js?v=suite-14"></script>
+    <script src="core.js?v=suite-15"></script>
+    <script src="analyzer.js?v=suite-15"></script>
+    <script src="app.js?v=suite-15"></script>
+    <script src="analyzer-ui.js?v=suite-15"></script>
   </body>
 </html>

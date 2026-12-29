@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
     calculator: "LPU CGPA Calculator | Academic Suite",
     attendance: "Attendance Eligibility | LPU CGPA Calculator",
     guidelines: "Passing Rules | LPU CGPA Calculator",
-    checker: "Pass & Reappear Self-Checker | LPU CGPA Calculator",
+    checker: "LPU Academic Performance Analyzer | LPU CGPA Calculator",
     grades: "Grade Table | LPU CGPA Calculator",
   };
   const CIRCUMFERENCE = 2 * Math.PI * 56;
@@ -201,7 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
       updateAttendanceUI();
       renderCourseTracker();
     } else if (target === "checker") {
-      updatePassChecker();
+      if (typeof window.refreshLPUAnalyzer === "function") window.refreshLPUAnalyzer();
       updateReappearCalc();
     } else if (target === "grades") {
       updateGradeExplorer();
@@ -1323,122 +1323,8 @@ document.addEventListener("DOMContentLoaded", () => {
     showToast(`Added ${name} to attendance tracker.`);
   });
 
-  // ================= PAGE 4: LPU TOUCH PASS / FAIL SELF-CHECKER =================
-  const passType = document.getElementById("pass-course-type");
-  const scThCa = document.getElementById("sc-th-ca");
-  const scThAtt = document.getElementById("sc-th-att");
-  const scThMteW = document.getElementById("sc-th-mte-w");
-  const scThMtePct = document.getElementById("sc-th-mte-pct");
-  const scThEteW = document.getElementById("sc-th-ete-w");
-  const scThEtePct = document.getElementById("sc-th-ete-pct");
-  const scPrEtpW = document.getElementById("sc-pr-etp-w");
-  const scPrEtp = document.getElementById("sc-pr-etp");
-  const scPrCa = document.getElementById("sc-pr-ca");
-  const scPrAtt = document.getElementById("sc-pr-att");
-  const passEte = document.getElementById("pass-ete");
-  const passMteEte = document.getElementById("pass-mte-ete");
-  const passPrac = document.getElementById("pass-prac");
-  const passOverall = document.getElementById("pass-overall");
-
-  function updatePassChecker() {
-    if (!passType) return;
-    const t = passType.value;
-    document.querySelectorAll(".pf-theory").forEach((el) => el.classList.toggle("hidden", t !== "theory"));
-    document.querySelectorAll(".pf-practical").forEach((el) => el.classList.toggle("hidden", t !== "practical"));
-    document.querySelectorAll(".pf-both").forEach((el) => el.classList.toggle("hidden", t !== "both"));
-
-    const box = document.getElementById("pass-result-box");
-    const list = document.getElementById("pass-check-list");
-    if (!box || !list) return;
-
-    let payload = {};
-    let waitingHint = "";
-
-    if (t === "practical") {
-      if (scPrEtpW.value.trim() === "") {
-        waitingHint = "Enter your ETP weightage, CA, and Attendance from LPU Touch (leave ETP Marks blank to calculate the minimum required out of 100).";
-      } else {
-        payload = {
-          etpWeight: scPrEtpW.value,
-          etpMarks: scPrEtp.value,
-          caWeighted: scPrCa.value,
-          attWeighted: scPrAtt.value,
-        };
-      }
-    } else if (t === "theory") {
-      const mteIsZero = scThMteW.value.trim() !== "" && Number(scThMteW.value) === 0;
-      scThMtePct.disabled = mteIsZero;
-      scThMtePct.placeholder = mteIsZero ? "Not used (MTE = 0)" : "e.g. 50";
-      if (scThEteW.value.trim() === "") {
-        waitingHint = "Enter your ETE weightage (plus CA, Attendance, and MTE if applicable) from LPU Touch. Leave ETE Score % blank to see the minimum needed.";
-      } else {
-        payload = {
-          caWeighted: scThCa.value,
-          attWeighted: scThAtt.value,
-          mteWeight: scThMteW.value,
-          mtePct: scThMtePct.value,
-          eteWeight: scThEteW.value,
-          etePct: scThEtePct.value,
-        };
-      }
-    } else {
-      if (passEte.value.trim() === "" || passPrac.value.trim() === "" || passOverall.value.trim() === "") {
-        waitingHint = "Enter Theory ETE %, Practical ETP (out of 100), and Overall Weightage (out of 100) to verify pass eligibility.";
-      } else {
-        payload = {
-          ete: passEte.value,
-          mteEte: passMteEte.value,
-          pracEte: passPrac.value,
-          overall: passOverall.value,
-        };
-      }
-    }
-
-    if (waitingHint) {
-      box.className = "tool-output";
-      box.textContent = waitingHint;
-      list.innerHTML = "";
-      return;
-    }
-
-    const res = core.evaluateCoursePass(t, payload);
-    if (!res.valid) {
-      box.className = "tool-output bad";
-      box.textContent = res.message;
-      list.innerHTML = "";
-      return;
-    }
-
-    if (res.mode === "forecast") {
-      box.className = res.passed === false ? "tool-output bad" : "tool-output";
-      box.innerHTML = res.passed === false
-        ? `<strong>Not Achievable:</strong> ${escapeHtml(res.summary)}`
-        : `<strong>Forecast:</strong> ${escapeHtml(res.summary)}`;
-    } else {
-      box.className = res.passed ? "tool-output ok" : "tool-output bad";
-      box.innerHTML = res.passed
-        ? `<strong>Status: PASS</strong> — All required exam and overall thresholds are satisfied.`
-        : `<strong>Status: REAPPEAR (E) / BACKLOG (F)</strong> — One or more required thresholds are below minimum.`;
-    }
-
-    list.innerHTML = res.checks
-      .map(
-        (c) =>
-          `<div class="check-row ${c.pass ? "pass" : "fail"}"><i class="fas fa-${c.pass ? "check-circle" : "times-circle"}"></i><span><strong>${escapeHtml(c.label)}:</strong> ${escapeHtml(c.detail)}</span></div>`
-      )
-      .join("");
-  }
-
-  [
-    passType,
-    scThCa, scThAtt, scThMteW, scThMtePct, scThEteW, scThEtePct,
-    scPrEtpW, scPrEtp, scPrCa, scPrAtt,
-    passEte, passMteEte, passPrac, passOverall,
-  ].forEach((el) => {
-    if (!el) return;
-    el.addEventListener("input", updatePassChecker);
-    el.addEventListener("change", updatePassChecker);
-  });
+  // ================= PAGE 4: ANALYZER DELEGATED TO analyzer-ui.js =================
+  // Quick Reappear Weightage Check (kept here for standalone 4-box calculator)
 
   // Reappear Weightage Calculator (Official combined MTE + ETE rule)
   const rpMteW = document.getElementById("rp-mte-w");
@@ -1528,7 +1414,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { label: "Calculator", icon: "fa-calculator", key: "Home", run: () => navigate("calculator") },
     { label: "Attendance Eligibility", icon: "fa-calendar-check", key: "Attend", run: () => navigate("attendance") },
     { label: "Passing Rules", icon: "fa-book-open", key: "Rules", run: () => navigate("guidelines") },
-    { label: "Pass & Reappear Self-Checker", icon: "fa-check-double", key: "Check", run: () => navigate("checker") },
+    { label: "LPU Academic Performance Analyzer", icon: "fa-chart-line", key: "Analyzer", run: () => navigate("checker") },
     { label: "Grade Table", icon: "fa-table", key: "Grades", run: () => navigate("grades") },
     { label: "Import from UMS", icon: "fa-paste", key: "UMS", run: () => { navigate("calculator"); openUmsModal(); } },
     { label: "Load Sample Data", icon: "fa-play", key: "Sample", run: () => { navigate("calculator"); loadSampleDemo(); } },
@@ -1706,7 +1592,7 @@ document.addEventListener("DOMContentLoaded", () => {
   restoreFromData(saved);
   updateAttendanceUI();
   renderCourseTracker();
-  updatePassChecker();
+  updateReappearCalc();
   updateGradeExplorer();
   navigate(parseRoute(), false);
   if (document.fonts && document.fonts.ready) {
