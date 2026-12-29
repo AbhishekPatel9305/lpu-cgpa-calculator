@@ -52,7 +52,15 @@ An unofficial, student-built, client-side, 5-route web suite for **Lovely Profes
 
 ## Screenshots
 
-> Fresh desktop (`1280px`) and mobile (`360px` / `390px`) screenshots for the updated UI are **pending** capture from a live browser session (not included yet).
+### Desktop (Dark & Light)
+| Dark Mode | Light Mode |
+| :---: | :---: |
+| ![LPU CGPA Calculator — Desktop Dark](screenshots/desktop-dark.png) | ![LPU CGPA Calculator — Desktop Light](screenshots/desktop-light.png) |
+
+### Mobile (`390px`)
+<p align="center">
+  <img src="screenshots/mobile-390.png" alt="LPU CGPA Calculator — Mobile 390px" width="320" />
+</p>
 
 ---
 
