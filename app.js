@@ -940,7 +940,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (tr.mode === "quick") {
           return `<div class="ps-term">
             <div class="ps-term-head"><div>Term ${tr.index} — Quick Entry</div><span>${headRight}</span></div>
-            <table class="ps-table"><tbody><tr><td>Past term summary entered directly via TGPA &amp; total credits.</td><td class="ps-num" style="text-align:right">${headRight}</td></tr></tbody></table>
+            <table class="ps-table"><tbody><tr><td>Previous term summary entered directly via TGPA &amp; total credits.</td><td class="ps-num" style="text-align:right">${headRight}</td></tr></tbody></table>
           </div>`;
         }
         const rows = getTranscriptRows(term);
@@ -1103,7 +1103,7 @@ document.addEventListener("DOMContentLoaded", () => {
         doc.autoTable({
           startY: y + 7.5,
           margin: { left: margin, right: margin },
-          body: [["Past term summary entered directly via TGPA & total credits.", tr.valid ? tr.tgpa.toFixed(2) : "--", String(tr.credits || 0)]],
+          body: [["Previous term summary entered directly via TGPA & total credits.", tr.valid ? tr.tgpa.toFixed(2) : "--", String(tr.credits || 0)]],
           columns: [
             { header: "Summary", dataKey: 0 },
             { header: "TGPA", dataKey: 1 },

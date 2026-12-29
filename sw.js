@@ -1,13 +1,13 @@
-const CACHE_NAME = "lpu-cgpa-suite-v22";
+const CACHE_NAME = "lpu-cgpa-suite-v23";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=suite-22",
-  "./core.js?v=suite-22",
-  "./analyzer.js?v=suite-22",
-  "./app.js?v=suite-22",
-  "./analyzer-ui.js?v=suite-22",
-  "./tour.js?v=suite-22",
+  "./style.css?v=suite-23",
+  "./core.js?v=suite-23",
+  "./analyzer.js?v=suite-23",
+  "./app.js?v=suite-23",
+  "./analyzer-ui.js?v=suite-23",
+  "./tour.js?v=suite-23",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",

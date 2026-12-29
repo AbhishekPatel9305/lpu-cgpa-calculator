@@ -25,7 +25,7 @@
     },
     {
       title: "Add Marks in Seconds",
-      body: "Tap Add Term for subject-wise marks, Past Term for older TGPA & credits, Paste UMS to bulk import, or Load Sample to preview.",
+      body: "Tap Add Term for subject-wise marks, Previous Term for older TGPA & credits, Paste UMS to bulk import, or Load Sample to preview.",
       target: () => document.querySelector(".controls-primary"),
       route: "calculator",
       icon: "fa-plus",

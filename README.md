@@ -9,7 +9,7 @@ A fast, client-side, 5-route web suite built for **Lovely Professional Universit
 ## Key Features
 
 ### 1. CGPA & TGPA Calculator (`#/calculator`)
-- **Multiple terms & quick entry:** Add subject-wise terms (**Add Term**) or past completed terms via TGPA & total credits (**Past Term**).
+- **Multiple terms & quick entry:** Add subject-wise terms (**Add Term**) or previous completed terms via TGPA & total credits (**Previous Term**).
 - **Bulk UMS import:** Paste rows directly from UMS, Excel, or CSV (**Paste UMS**) with live preview before importing.
 - **Live academic analytics:** Animated CGPA dial, official LPU percentage (`CGPA × 10`), proportional milestone meter, TGPA trend chart with adjustable goal line, and credit-weighted grade distribution.
 - **4-credit relative-curve preview:** Displays an indicative buffer alongside standard table calculations.
