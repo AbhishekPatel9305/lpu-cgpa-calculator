@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const active = nav?.querySelector(".route-link.active");
     if (!nav || !glider || !active || active.offsetWidth === 0) return;
     glider.style.width = `${active.offsetWidth}px`;
-    glider.style.transform = `translateX(${active.offsetLeft - 3}px)`;
+    glider.style.transform = `translateX(${active.offsetLeft}px)`;
   }
   window.addEventListener("resize", moveNavGlider);
 
@@ -193,6 +193,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.title = latestOverall?.hasData
       ? `${latestOverall.cgpa.toFixed(2)} CGPA · LPU Calculator`
       : (PAGE_TITLES[target] || PAGE_TITLES.calculator);
+    if (target !== "calculator") document.getElementById("mob-cgpa-chip")?.classList.remove("is-visible");
     window.scrollTo({ top: 0, behavior: "auto" });
 
     if (target === "attendance") {
@@ -310,8 +311,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function wireCardHeaderActions(card) {
-    card.querySelector(".term-title-btn").addEventListener("click", () => {
-      card.classList.toggle("is-collapsed");
+    const toggleBtn = card.querySelector(".term-title-btn");
+    toggleBtn.setAttribute("aria-expanded", String(!card.classList.contains("is-collapsed")));
+    toggleBtn.addEventListener("click", () => {
+      const collapsed = card.classList.toggle("is-collapsed");
+      toggleBtn.setAttribute("aria-expanded", String(!collapsed));
       saveData();
     });
 
@@ -426,10 +430,28 @@ document.addEventListener("DOMContentLoaded", () => {
       saveData();
     });
 
+    nameInput.addEventListener("blur", () => {
+      const trimmed = nameInput.value.trim();
+      if (/^[a-z]{2,4}\s*-?\d{3}[a-z]?$/i.test(trimmed)) {
+        const formatted = trimmed.replace(/\s+/g, "").toUpperCase();
+        if (formatted !== nameInput.value) {
+          nameInput.value = formatted;
+          saveData();
+        }
+      }
+    });
+
     [nameInput, creditInput, marksInput, gradeSelect].forEach((input) => {
       const handle = () => {
         if (input === creditInput) validateInput(input, 0.5, 10, "Credits");
         if (input === marksInput) validateInput(input, 0, 100, "Marks");
+        const errEl = row.querySelector(".row-error");
+        if (errEl) {
+          const msgs = [];
+          if (creditInput.getAttribute("aria-invalid") === "true") msgs.push("Credits: 0.5–10");
+          if (typeSelector.value === "marks" && marksInput.getAttribute("aria-invalid") === "true") msgs.push("Marks: 0–100");
+          errEl.textContent = msgs.join(" · ");
+        }
         recomputeAll();
         saveData();
       };
@@ -519,13 +541,11 @@ document.addEventListener("DOMContentLoaded", () => {
     tweenNumber(document.getElementById("live-tgpa"), overall.tgpa !== null ? overall.tgpa : null, 2);
     tweenNumber(document.getElementById("live-pct"), has ? overall.percentage : null, 1, "%");
     document.getElementById("live-credits").textContent = has ? String(overall.totalCredits) : "--";
+    const mobChip = document.getElementById("mob-cgpa-chip");
+    if (mobChip) mobChip.textContent = has ? `${overall.cgpa.toFixed(2)} CGPA` : "CGPA --";
     document.title = has
       ? `${overall.cgpa.toFixed(2)} CGPA · LPU Calculator`
       : (PAGE_TITLES[parseRoute()] || PAGE_TITLES.calculator);
-
-    document.getElementById("final-cgpa").textContent = has ? overall.cgpa.toFixed(2) : "--";
-    document.getElementById("final-pct").textContent = has ? `${overall.percentage.toFixed(1)}%` : "--";
-    document.getElementById("final-credits").textContent = has ? String(overall.totalCredits) : "--";
     insightEl.textContent = overall.insight;
     const fEl = document.getElementById("formula-live");
     if (fEl) {
@@ -748,7 +768,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("collapse-all-btn").addEventListener("click", () => {
     const cards = [...semestersContainer.querySelectorAll(".semester-card")];
     const anyOpen = cards.some((c) => !c.classList.contains("is-collapsed"));
-    cards.forEach((c) => c.classList.toggle("is-collapsed", anyOpen));
+    cards.forEach((c) => {
+      c.classList.toggle("is-collapsed", anyOpen);
+      c.querySelector(".term-title-btn")?.setAttribute("aria-expanded", String(!anyOpen));
+    });
     saveData();
   });
   document.getElementById("reset-btn").addEventListener("click", () => {
@@ -1372,12 +1395,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const progressBar = document.getElementById("scroll-progress");
   const topbarEl = document.querySelector(".topbar");
+  const mobChipEl = document.getElementById("mob-cgpa-chip");
   window.addEventListener(
     "scroll",
     () => {
       const total = document.documentElement.scrollHeight - window.innerHeight;
       progressBar.style.width = `${total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0}%`;
       if (topbarEl) topbarEl.classList.toggle("is-scrolled", window.scrollY > 8);
+      if (mobChipEl) mobChipEl.classList.toggle("is-visible", window.scrollY > 220 && parseRoute() === "calculator");
     },
     { passive: true }
   );

@@ -62,7 +62,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="style.css?v=suite-7" />
+    <link rel="stylesheet" href="style.css?v=suite-8" />
   </head>
   <body>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -97,6 +97,7 @@
         </nav>
 
         <div class="topbar-right">
+          <span class="mob-cgpa-chip" id="mob-cgpa-chip" aria-live="polite">CGPA --</span>
           <button
             type="button"
             id="install-pwa-btn"
@@ -203,9 +204,9 @@
           <!-- Left Column: Interactive Terms -->
           <div class="calc-main">
             <div class="controls no-print">
-              <div class="controls-group">
+              <div class="controls-group controls-primary">
                 <button type="button" id="add-semester-btn" class="btn btn-primary btn-sm">
-                  <i class="fas fa-plus"></i> Add Term
+                  <i class="fas fa-plus"></i><span>Add Term</span>
                 </button>
                 <button
                   type="button"
@@ -213,7 +214,7 @@
                   class="btn btn-sm"
                   title="Add a completed term using TGPA and total credits"
                 >
-                  <i class="fas fa-bolt"></i> Past Term
+                  <i class="fas fa-bolt"></i><span>Past</span>
                 </button>
                 <button
                   type="button"
@@ -221,26 +222,26 @@
                   class="btn btn-sm"
                   title="Import rows copied directly from UMS"
                 >
-                  <i class="fas fa-paste"></i> Import UMS
+                  <i class="fas fa-paste"></i><span>UMS</span>
                 </button>
                 <button type="button" id="collapse-all-btn" class="btn btn-sm">
-                  <i class="fas fa-compress-alt"></i> Collapse
+                  <i class="fas fa-compress-alt"></i><span>Fold</span>
                 </button>
               </div>
-              <div class="controls-group">
-                <button type="button" id="open-info-btn" class="btn btn-sm btn-ghost" title="Optional Name / Reg. No. for PDF & Print">
+              <div class="controls-group controls-actions">
+                <button type="button" id="open-info-btn" class="btn btn-sm btn-ghost" title="Optional Name / Reg. No. for PDF & Print" aria-label="Report details">
                   <i class="fas fa-id-card"></i><span>Details</span>
                 </button>
-                <button type="button" id="copy-summary-btn" class="btn btn-sm" title="Copy formatted subject-wise summary">
+                <button type="button" id="copy-summary-btn" class="btn btn-sm" title="Copy formatted subject-wise summary" aria-label="Copy summary">
                   <i class="fas fa-copy"></i><span>Copy</span>
                 </button>
-                <button type="button" id="export-pdf-btn" class="btn btn-sm btn-primary" title="Download formatted A4 PDF report">
+                <button type="button" id="export-pdf-btn" class="btn btn-sm btn-primary" title="Download formatted A4 PDF report" aria-label="Export PDF">
                   <i class="fas fa-file-pdf"></i><span>PDF</span>
                 </button>
-                <button type="button" id="print-btn" class="btn btn-sm" title="Print formatted A4 report">
+                <button type="button" id="print-btn" class="btn btn-sm" title="Print formatted A4 report" aria-label="Print report">
                   <i class="fas fa-print"></i><span>Print</span>
                 </button>
-                <button type="button" id="reset-btn" class="btn btn-danger btn-sm" title="Clear all terms">
+                <button type="button" id="reset-btn" class="btn btn-danger btn-sm" title="Clear all terms" aria-label="Reset calculator">
                   <i class="fas fa-trash-alt"></i>
                 </button>
               </div>
@@ -260,9 +261,9 @@
             </div>
           </div>
 
-          <!-- Right Sticky Column: Live Summary, Overall Bar, Trend & Grade Mix -->
+          <!-- Right Sticky Column: Unified Summary Card + Trend + Grade Mix (fits in 1 laptop viewport!) -->
           <aside class="calc-sidebar" aria-label="Live academic analytics">
-            <div class="summary-card">
+            <div class="summary-card" id="summary-card">
               <div class="summary-card-head">
                 <span>Academic Summary</span>
                 <span class="live-tag"><span class="live-dot" aria-hidden="true"></span> <span id="last-saved-label">Saved locally</span></span>
@@ -274,7 +275,7 @@
                     <circle class="gauge-track" cx="70" cy="70" r="56"></circle>
                     <circle class="gauge-arc" id="gauge-arc" cx="70" cy="70" r="56"></circle>
                   </svg>
-                  <div class="gauge-center">
+                  <div class="gauge-center" aria-live="polite">
                     <span class="stat-val" id="live-cgpa">--</span>
                     <small>CGPA</small>
                   </div>
@@ -310,26 +311,9 @@
                 <span>&sum;(C &times; G) / &sum;C</span>
                 <strong id="formula-live">--</strong>
               </div>
-            </div>
-
-            <div class="overall-result-card">
-              <div class="overall-grid">
-                <div class="result-item">
-                  <span class="label">Overall CGPA</span>
-                  <span class="value" id="final-cgpa">--</span>
-                </div>
-                <div class="result-item">
-                  <span class="label">Official % (&times;10)</span>
-                  <span class="value" id="final-pct">--</span>
-                </div>
-                <div class="result-item">
-                  <span class="label">Total Credits</span>
-                  <span class="value" id="final-credits">--</span>
-                </div>
-                <div class="result-item hidden" id="projected-cgpa-row">
-                  <span class="label">4-Cr Curve Est.</span>
-                  <span class="value sub-value" id="projected-cgpa">--</span>
-                </div>
+              <div class="curve-row hidden" id="projected-cgpa-row">
+                <span>4-Cr Relative Curve Est.</span>
+                <strong id="projected-cgpa">--</strong>
               </div>
               <div class="meter-wrap">
                 <div class="meter-track">
@@ -801,7 +785,7 @@
     <template id="semester-template">
       <div class="semester-card fade-in">
         <div class="semester-header">
-          <button type="button" class="term-title-btn" aria-label="Toggle term">
+          <button type="button" class="term-title-btn" aria-expanded="true" aria-label="Toggle term">
             <i class="fas fa-chevron-down term-chevron"></i>
             <span>Term <span class="semester-number">1</span></span>
           </button>
@@ -852,7 +836,7 @@
     <template id="quick-term-template">
       <div class="semester-card fade-in">
         <div class="semester-header">
-          <button type="button" class="term-title-btn" aria-label="Toggle term">
+          <button type="button" class="term-title-btn" aria-expanded="true" aria-label="Toggle term">
             <i class="fas fa-chevron-down term-chevron"></i>
             <span>Term <span class="semester-number">1</span></span>
             <span class="term-tag">Quick</span>
@@ -957,6 +941,7 @@
         </div>
         <div class="fail-indicator-container">
           <span class="fail-indicator"></span>
+          <span class="row-error"></span>
         </div>
       </div>
     </template>
@@ -1032,7 +1017,7 @@
 
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <script src="core.js?v=suite-7"></script>
-    <script src="app.js?v=suite-7"></script>
+    <script src="core.js?v=suite-8"></script>
+    <script src="app.js?v=suite-8"></script>
   </body>
 </html>
