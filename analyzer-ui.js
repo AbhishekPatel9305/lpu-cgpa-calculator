@@ -56,25 +56,25 @@ function initAnalyzerUI() {
       const allowed = new Set(A.REAPPEAR_COMPONENT_KEYS || ["attendance", "ca", "obj_ete", "theory_ete", "prac_ete"]);
       const seeded = [];
 
-      // Carry forward Attendance & CA values from Regular Analyzer (and keep any End Term types as blank/editable)
+      // Carry forward Attendance & CA values from Regular Analyzer (keep exam types blank/editable)
       const regularComps = Array.isArray(sub.components) ? sub.components : [];
       const sumMteMaxW = regularComps
         .filter((c) => mteKeys.has(c.type))
         .reduce((acc, c) => acc + (Number(c.maxWeight) > 0 ? Number(c.maxWeight) : 0), 0);
 
-      let endTermAdded = 0;
+      let examAdded = 0;
       for (const c of regularComps) {
         if (mteKeys.has(c.type) || !allowed.has(c.type)) continue;
         const isInternal = c.type === "attendance" || c.type === "ca";
         const origMaxW = Number(c.maxWeight) > 0 ? Number(c.maxWeight) : 0;
-        const nextMaxW = !isInternal && endTermAdded === 0 && sumMteMaxW > 0 && origMaxW > 0
+        const nextMaxW = !isInternal && examAdded === 0 && sumMteMaxW > 0 && origMaxW > 0
           ? String(A.round2(origMaxW + sumMteMaxW))
           : String(c.maxWeight ?? "");
-        if (!isInternal) endTermAdded += 1;
+        if (!isInternal) examAdded += 1;
         seeded.push({
           id: A.makeId("rc"),
           type: c.type,
-          label: A.getTypeMeta(c.type).label,
+          label: A.getReappearTypeLabel(c.type, rpMode),
           obtMarks: isInternal ? String(c.obtMarks ?? "") : "",
           maxMarks: String(c.maxMarks ?? A.getTypeMeta(c.type).defaultMaxMarks),
           obtWeight: isInternal ? String(c.obtWeight ?? "") : "",
@@ -88,11 +88,11 @@ function initAnalyzerUI() {
       if (!seeded.some((c) => c.type === "ca")) {
         seeded.splice(1, 0, { id: A.makeId("rc"), type: "ca", label: "Continuous Assessment", obtMarks: "", maxMarks: "100", obtWeight: "", maxWeight: "" });
       }
-      if (!endTermAdded) {
+      if (!examAdded) {
         seeded.push({
           id: A.makeId("rc"),
           type: "theory_ete",
-          label: "Theory End Term",
+          label: A.getReappearTypeLabel("theory_ete", rpMode),
           obtMarks: "",
           maxMarks: "100",
           obtWeight: "",
@@ -649,17 +649,50 @@ function initAnalyzerUI() {
     }
   }
 
-  // ==================== TAB 2: REAPPEAR & IMPROVEMENT (NO MTE — CLEAN TABLE) ====================
+  // ==================== TAB 2: REAPPEAR & IMPROVEMENT (ATT + CA + EXAM TYPE) ====================
+  function buildRpReportText(sub, rpSub, res) {
+    const modeLabel = rpMode === "improvement" ? "Improvement" : "Reappear";
+    const pat = A.describeReappearPattern(rpSub.components, rpMode);
+    const checks = A.formatReappearChecks(res.checks, rpMode);
+    const lines = [];
+    const title = [sub.code || "SUBJECT", sub.name].filter(Boolean).join(" — ");
+    lines.push("LPU ACADEMIC PERFORMANCE ANALYZER");
+    lines.push(`${title} (${modeLabel})`);
+    lines.push(`Pattern: ${pat.badge} · ${pat.desc}`);
+    lines.push("----------------------------------------");
+    res.rows.forEach((r) => {
+      const label = A.getReappearTypeLabel(r.type, rpMode);
+      const rawTxt = r.obtMarks !== null && r.maxMarks !== null ? `${fmt(r.obtMarks)}/${fmt(r.maxMarks)}` : "--";
+      const wtTxt = r.effectiveWeight !== null && r.maxWeight !== null ? `${fmt(r.effectiveWeight)}/${fmt(r.maxWeight)}` : `--/${fmt(r.maxWeight || 0)}`;
+      const tag = r.source === "actual" ? "Actual" : r.source === "estimated" ? "Estimated" : "Pending";
+      lines.push(`${label}: ${rawTxt} marks | ${wtTxt} wt (${tag})`);
+    });
+    lines.push("----------------------------------------");
+    lines.push(`Final Score : ${res.totals.maxWeight > 0 ? `${fmt(res.totals.effectiveWeight)} / ${fmt(res.totals.maxWeight)}` : "--"}`);
+    lines.push(`Overall %   : ${res.totals.overallPct !== null ? `${res.totals.overallPct.toFixed(1)}%` : "--"}`);
+    lines.push(`Status      : ${res.statusLabel}`);
+    if (res.gradeEstimate) {
+      lines.push(`Est. Grade  : ${res.gradeEstimate.grade} (${res.gradeEstimate.points} pts — ${res.gradeEstimate.label})`);
+    }
+    checks.forEach((ch) => {
+      const st = ch.pass === true ? "PASS" : ch.pass === false ? "FAIL" : "PENDING";
+      lines.push(`[${st}] ${ch.label}: ${ch.detail}`);
+    });
+    lines.push("Note: Standard scale estimate.");
+    return lines.join("\n");
+  }
+
   function renderReappearTab() {
     const root = document.getElementById("az-reappear-root");
     if (!root) return;
     const sub = ensureActiveSubject();
     const rpSub = getRpSubject(sub);
+    const modeLabel = rpMode === "improvement" ? "Improvement" : "Reappear";
 
     const rpKeys = Array.isArray(A.REAPPEAR_COMPONENT_KEYS)
       ? A.REAPPEAR_COMPONENT_KEYS
       : ["attendance", "ca", "obj_ete", "theory_ete", "prac_ete"];
-    const rpTypes = rpKeys.map((k) => A.ASSESSMENT_TYPES[k]).filter(Boolean);
+    const rpTypes = rpKeys.map((k) => ({ key: k, label: A.getReappearTypeLabel(k, rpMode) }));
     const typeOptions = rpTypes.map((t) => `<option value="${t.key}">${esc(t.label)}</option>`).join("");
 
     const rowsHtml = rpSub.components
@@ -669,7 +702,7 @@ function initAnalyzerUI() {
           .join("");
         return `<tr data-comp-id="${esc(c.id)}">
           <td data-label="Component">
-            <select name="az-rp-type-${esc(c.id)}" class="az-rp-type" aria-label="Reappear assessment type">${opts}</select>
+            <select name="az-rp-type-${esc(c.id)}" class="az-rp-type" aria-label="Assessment type">${opts}</select>
           </td>
           <td data-label="Marks (Obt / Max)">
             <div class="az-pair">
@@ -700,7 +733,7 @@ function initAnalyzerUI() {
       <div class="panel">
         <div class="panel-head-row" style="flex-wrap: wrap; gap: 10px; margin-bottom: 10px">
           <div>
-            <span class="section-kicker">${esc(sub.code || "Subject")} &middot; No Mid Term (MTE)</span>
+            <span class="section-kicker">${esc(sub.code || "Subject")} &middot; Attendance &middot; CA &middot; ${modeLabel} Exam</span>
             <h2><svg class="ico ico-rotate-right" aria-hidden="true"><use href="#ico-rotate-right"></use></svg> Reappear &amp; Improvement</h2>
           </div>
           <div class="az-mode-switch" role="group" aria-label="Exam mode">
@@ -729,7 +762,7 @@ function initAnalyzerUI() {
 
         <div class="az-add-bar">
           <div class="az-add-group">
-            <select id="az-rp-new-comp-type" name="az-rp-new-comp-type" aria-label="Select reappear component to add">${typeOptions}</select>
+            <select id="az-rp-new-comp-type" name="az-rp-new-comp-type" aria-label="Select component to add">${typeOptions}</select>
             <button type="button" class="btn btn-sm btn-primary" id="az-rp-add-comp-btn">
               <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg> Add Component
             </button>
@@ -745,7 +778,7 @@ function initAnalyzerUI() {
           <div class="panel-head-row" style="margin-bottom: 8px">
             <div>
               <span class="section-kicker">Final Result &amp; Breakdown</span>
-              <h2><svg class="ico ico-award" aria-hidden="true"><use href="#ico-award"></use></svg> ${rpMode === "improvement" ? "Improvement" : "Reappear"} Result Summary</h2>
+              <h2><svg class="ico ico-award" aria-hidden="true"><use href="#ico-award"></use></svg> ${modeLabel} Result Summary</h2>
             </div>
             <button type="button" class="btn btn-xs" id="az-rp-copy-result-btn" title="Copy formatted result">
               <svg class="ico ico-copy" aria-hidden="true"><use href="#ico-copy"></use></svg> Copy Result
@@ -762,6 +795,9 @@ function initAnalyzerUI() {
     root.querySelectorAll("[data-rp-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         rpMode = btn.dataset.rpMode;
+        rpSub.components.forEach((c) => {
+          c.label = A.getReappearTypeLabel(c.type, rpMode);
+        });
         renderReappearTab();
       });
     });
@@ -771,9 +807,9 @@ function initAnalyzerUI() {
       const comp = rpSub.components.find((x) => x.id === tr.dataset.compId);
       if (!comp) return;
       tr.querySelector(".az-rp-type")?.addEventListener("change", (e) => {
-        const meta = A.getTypeMeta(e.target.value);
-        comp.type = meta.key;
-        comp.label = meta.label;
+        const key = e.target.value;
+        comp.type = key;
+        comp.label = A.getReappearTypeLabel(key, rpMode);
         updateReappearOutputs(sub);
       });
       tr.querySelectorAll(".az-rp-in").forEach((inp) => {
@@ -790,11 +826,12 @@ function initAnalyzerUI() {
 
     document.getElementById("az-rp-add-comp-btn")?.addEventListener("click", () => {
       const sel = document.getElementById("az-rp-new-comp-type");
-      const meta = A.getTypeMeta(sel?.value || "theory_ete");
+      const key = sel?.value || "theory_ete";
+      const meta = A.getTypeMeta(key);
       rpSub.components.push({
         id: A.makeId("rc"),
         type: meta.key,
-        label: meta.label,
+        label: A.getReappearTypeLabel(meta.key, rpMode),
         obtMarks: "",
         maxMarks: String(meta.defaultMaxMarks),
         obtWeight: "",
@@ -809,8 +846,8 @@ function initAnalyzerUI() {
     });
 
     document.getElementById("az-rp-copy-result-btn")?.addEventListener("click", () => {
-      const evalSub = { code: sub.code, name: `${sub.name || ""}${rpMode === "improvement" ? " (Improvement)" : " (Reappear)"}`.trim(), components: rpSub.components };
-      const text = buildResultReportText(evalSub, A.analyzeSubject(evalSub));
+      const evalSub = { code: sub.code, name: sub.name, components: rpSub.components };
+      const text = buildRpReportText(evalSub, rpSub, A.analyzeSubject(evalSub));
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text).catch(() => {});
       }
@@ -823,19 +860,12 @@ function initAnalyzerUI() {
   function updateReappearOutputs(sub) {
     const rpSub = getRpSubject(sub);
     const res = A.analyzeSubject({ code: sub.code, name: sub.name, components: rpSub.components });
+    const pat = A.describeReappearPattern(rpSub.components, rpMode);
+    const checks = A.formatReappearChecks(res.checks, rpMode);
 
     const pb = document.getElementById("az-rp-pattern-banner");
     if (pb) {
-      const hasObj = rpSub.components.some((c) => c.type === "obj_ete");
-      const hasTh = rpSub.components.some((c) => c.type === "theory_ete");
-      const hasPr = rpSub.components.some((c) => c.type === "prac_ete");
-      let badge = "END TERM";
-      let desc = "Carried Attendance & CA + End Term exam (no MTE).";
-      if (hasObj && hasTh) { badge = "THEORY + MCQ"; desc = "Attendance & CA + Objective & Theory End Term (no MTE)."; }
-      else if (hasPr && !hasObj && !hasTh) { badge = "PRACTICAL (ETP)"; desc = "Attendance & CA + Practical End Term (no MTE)."; }
-      else if (hasObj && !hasTh && !hasPr) { badge = "MCQ END TERM"; desc = "Attendance & CA + Objective End Term (no MTE)."; }
-      else if (hasTh && !hasObj && !hasPr) { badge = "THEORY END TERM"; desc = "Attendance & CA + Theory End Term (no MTE)."; }
-      pb.innerHTML = `<div><span class="az-pattern-tag">${badge}</span><strong>${rpMode === "improvement" ? "Improvement Exam" : "Reappear (E Grade)"}</strong></div><small>${desc}</small>`;
+      pb.innerHTML = `<div><span class="az-pattern-tag">${esc(pat.badge)}</span><strong>${esc(pat.title)}</strong></div><small>${esc(pat.desc)}</small>`;
     }
 
     res.rows.forEach((r) => {
@@ -908,7 +938,7 @@ function initAnalyzerUI() {
 
     const checksEl = document.getElementById("az-rp-checks-box");
     if (checksEl) {
-      checksEl.innerHTML = res.checks
+      checksEl.innerHTML = checks
         .map((ch) => {
           const cls = ch.pass === true ? "pass" : ch.pass === false ? "fail" : "pend";
           const icon = ch.pass === true ? "check-circle" : ch.pass === false ? "times-circle" : "clock";
@@ -928,7 +958,7 @@ function initAnalyzerUI() {
         .map((r) => {
           const pct = r.effectiveWeight !== null ? Math.min(100, (r.effectiveWeight / r.maxWeight) * 100) : 0;
           const fillCls = r.source === "actual" ? "ok" : r.source === "estimated" ? "est" : "pend";
-          return `<div class="az-bar-item"><div class="az-bar-meta"><span>${esc(r.short)}</span><span class="mono">${r.effectiveWeight !== null ? fmt(r.effectiveWeight) : "--"} / ${fmt(r.maxWeight)}</span></div><div class="az-bar-track"><div class="az-bar-fill ${fillCls}" style="width:${pct.toFixed(1)}%"></div></div></div>`;
+          return `<div class="az-bar-item"><div class="az-bar-meta"><span>${esc(A.getReappearShortLabel(r.type, rpMode))}</span><span class="mono">${r.effectiveWeight !== null ? fmt(r.effectiveWeight) : "--"} / ${fmt(r.maxWeight)}</span></div><div class="az-bar-track"><div class="az-bar-fill ${fillCls}" style="width:${pct.toFixed(1)}%"></div></div></div>`;
         })
         .join("");
     }
