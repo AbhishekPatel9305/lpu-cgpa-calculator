@@ -332,10 +332,6 @@
                   </div>
                 </div>
               </div>
-              <div class="formula-bar">
-                <span>&sum;(C &times; G) / &sum;C</span>
-                <strong id="formula-live">--</strong>
-              </div>
               <div class="meter-wrap">
                 <div class="meter-track">
                   <div class="meter-fill" id="cgpa-meter-fill"></div>
@@ -349,11 +345,10 @@
                   <span>10.0</span>
                 </div>
               </div>
-              <div class="insight-line">
-                <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
-                <span id="live-insight">Enter course credits and marks or grades to generate your academic summary.</span>
+              <div class="insight-line hidden" id="invalid-row-warning" role="alert">
+                <svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg>
+                <span id="live-insight"></span>
               </div>
-              <div class="ref-badges hidden" id="placement-ref-strip" aria-label="Typical reference thresholds"></div>
             </div>
 
             <div class="panel">
@@ -1357,7 +1352,7 @@
     <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
     <script defer src="core.js?v=suite-31"></script>
     <script defer src="analyzer.js?v=suite-37"></script>
-    <script type="module" src="app.js?v=suite-35"></script>
+    <script type="module" src="app.js?v=suite-36"></script>
     <script type="module" src="analyzer-ui.js?v=suite-41"></script>
     <script defer src="tour.js?v=suite-30"></script>
   </body>
