@@ -53,7 +53,7 @@
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="style.min.css?v=suite-35" />
+    <link rel="stylesheet" href="style.min.css?v=suite-36" />
     <link
       rel="preload"
       as="style"
@@ -168,9 +168,6 @@
             <p class="hero-sub">TGPA, CGPA, and percentage calculation on LPU&rsquo;s 10-point scale. Not affiliated with LPU.</p>
           </div>
           <div class="hero-actions no-print">
-            <button type="button" id="hero-demo-btn" class="btn btn-sm">
-              <svg class="ico ico-play" aria-hidden="true"><use href="#ico-play"></use></svg> Load Sample
-            </button>
             <span class="header-credit">
               Maintained by <strong>LPU All Updates</strong>
             </span>
@@ -195,72 +192,88 @@
         <div class="calc-workspace">
           <!-- Left Column: Interactive Terms -->
           <div class="calc-main">
-            <div class="controls no-print">
-              <div class="controls-group controls-primary">
-                <button type="button" id="add-semester-btn" class="btn btn-primary btn-sm" title="Add a term with subject-wise marks or grades">
-                  <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg><span><span class="lbl-ext">Add </span>Term</span>
+            <div class="controls calc-toolbar-3 no-print">
+              <div class="add-split" role="group" aria-label="Add term options">
+                <button type="button" id="add-semester-btn" class="btn btn-primary btn-sm add-split-main" aria-label="Add Term" title="Add a term with subject-wise marks or grades">
+                  <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg><span class="tb-lbl">Add Term</span>
                 </button>
-                <button
-                  type="button"
-                  id="add-quick-term-btn"
-                  class="btn btn-sm"
-                  title="Add a completed term using just TGPA and total credits"
-                >
-                  <svg class="ico ico-bolt" aria-hidden="true"><use href="#ico-bolt"></use></svg><span>Prev<span class="lbl-ext">ious Term</span></span>
-                </button>
-                <button
-                  type="button"
-                  id="open-ums-btn"
-                  class="btn btn-sm"
-                  title="Paste and import multiple rows copied directly from UMS"
-                >
-                  <svg class="ico ico-paste" aria-hidden="true"><use href="#ico-paste"></use></svg><span><span class="lbl-ext">Paste </span>UMS</span>
-                </button>
-              </div>
-              <div class="controls-group controls-actions">
-                <button type="button" id="copy-summary-btn" class="btn btn-sm" title="Copy formatted subject-wise summary" aria-label="Copy summary">
-                  <svg class="ico ico-copy" aria-hidden="true"><use href="#ico-copy"></use></svg><span>Copy</span>
-                </button>
-                <button type="button" id="export-pdf-btn" class="btn btn-sm" title="Download formatted A4 PDF report" aria-label="Export PDF">
-                  <svg class="ico ico-file-pdf" aria-hidden="true"><use href="#ico-file-pdf"></use></svg><span>PDF</span>
-                </button>
-                <details class="calc-more-menu" id="calc-more-menu">
-                  <summary class="btn btn-sm" aria-label="More calculator actions">
-                    <span>More</span>
+                <details class="add-split-menu" id="add-term-menu">
+                  <summary class="btn btn-primary btn-sm add-split-caret" aria-label="More add term options" title="More add term options">
                     <svg class="ico ico-chevron-down" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
                   </summary>
-                  <div class="calc-more-popover" role="menu">
-                    <button type="button" id="open-planner-btn" class="calc-more-item" role="menuitem" title="Calculate average TGPA needed for a target CGPA">
-                      <svg class="ico ico-bullseye" aria-hidden="true"><use href="#ico-bullseye"></use></svg><span>Target CGPA Planner</span>
-                    </button>
-                    <button type="button" id="open-info-btn" class="calc-more-item" role="menuitem" title="Add optional Name & Reg. No. for PDF and Print">
-                      <svg class="ico ico-id-card" aria-hidden="true"><use href="#ico-id-card"></use></svg><span>Report Details</span>
-                    </button>
-                    <button type="button" id="print-btn" class="calc-more-item" role="menuitem" title="Print formatted A4 report">
-                      <svg class="ico ico-print" aria-hidden="true"><use href="#ico-print"></use></svg><span>Print Report</span>
-                    </button>
-                    <button type="button" id="collapse-all-btn" class="calc-more-item" role="menuitem" title="Collapse or expand all term cards">
-                      <svg class="ico ico-compress-alt" aria-hidden="true"><use href="#ico-compress-alt"></use></svg><span id="collapse-all-label">Collapse All</span>
-                    </button>
-                    <div class="calc-more-sep" role="separator"></div>
-                    <button type="button" id="export-json-btn" class="calc-more-item" role="menuitem" title="Download JSON backup of all saved data">
-                      <svg class="ico ico-download" aria-hidden="true"><use href="#ico-download"></use></svg><span>Backup Data</span>
-                    </button>
-                    <label for="import-json-input" class="calc-more-item" role="menuitem" title="Restore data from a JSON backup file">
-                      <svg class="ico ico-file-import" aria-hidden="true"><use href="#ico-file-import"></use></svg><span>Restore Backup</span>
-                      <input type="file" id="import-json-input" accept=".json,application/json" class="sr-only" />
-                    </label>
-                    <div class="calc-more-sep" role="separator"></div>
-                    <button type="button" id="reset-btn" class="calc-more-item danger" role="menuitem" title="Clear all terms">
-                      <svg class="ico ico-trash-alt" aria-hidden="true"><use href="#ico-trash-alt"></use></svg><span>Clear All Terms</span>
+                  <div class="add-split-popover" role="menu">
+                    <button
+                      type="button"
+                      id="add-quick-term-btn"
+                      class="calc-more-item"
+                      role="menuitem"
+                      title="Add a completed term using just TGPA and total credits"
+                    >
+                      <svg class="ico ico-bolt" aria-hidden="true"><use href="#ico-bolt"></use></svg><span>Previous Term (TGPA + credits)</span>
                     </button>
                   </div>
                 </details>
               </div>
+
+              <button
+                type="button"
+                id="open-ums-btn"
+                class="btn btn-sm tb-btn"
+                aria-label="Paste UMS"
+                title="Paste and import multiple rows copied directly from UMS"
+              >
+                <svg class="ico ico-paste" aria-hidden="true"><use href="#ico-paste"></use></svg><span class="tb-lbl">Paste UMS</span>
+              </button>
+
+              <details class="calc-more-menu" id="calc-more-menu">
+                <summary class="btn btn-sm tb-btn" aria-label="More calculator actions" title="More actions">
+                  <span class="more-dots" aria-hidden="true">&ctdot;</span><span class="tb-lbl">More</span>
+                </summary>
+                <div class="calc-more-popover" role="menu">
+                  <div class="calc-more-group-label">Export</div>
+                  <button type="button" id="copy-summary-btn" class="calc-more-item" role="menuitem" title="Copy formatted subject-wise summary">
+                    <svg class="ico ico-copy" aria-hidden="true"><use href="#ico-copy"></use></svg><span>Copy Summary</span>
+                  </button>
+                  <button type="button" id="export-pdf-btn" class="calc-more-item" role="menuitem" title="Download formatted A4 PDF report">
+                    <svg class="ico ico-file-pdf" aria-hidden="true"><use href="#ico-file-pdf"></use></svg><span>PDF Report</span>
+                  </button>
+                  <button type="button" id="print-btn" class="calc-more-item" role="menuitem" title="Print formatted A4 report">
+                    <svg class="ico ico-print" aria-hidden="true"><use href="#ico-print"></use></svg><span>Print Report</span>
+                  </button>
+                  <button type="button" id="open-info-btn" class="calc-more-item" role="menuitem" title="Add optional Name & Reg. No. for PDF and Print">
+                    <svg class="ico ico-id-card" aria-hidden="true"><use href="#ico-id-card"></use></svg><span>Report Details</span>
+                  </button>
+
+                  <div class="calc-more-group-label">Plan</div>
+                  <button type="button" id="open-planner-btn" class="calc-more-item" role="menuitem" title="Calculate average TGPA needed for a target CGPA">
+                    <svg class="ico ico-bullseye" aria-hidden="true"><use href="#ico-bullseye"></use></svg><span>Target CGPA Planner</span>
+                  </button>
+
+                  <div class="calc-more-group-label">Data</div>
+                  <button type="button" id="hero-demo-btn" class="calc-more-item" role="menuitem" title="Load a sample 3-term LPU record">
+                    <svg class="ico ico-play" aria-hidden="true"><use href="#ico-play"></use></svg><span>Load Sample Data</span>
+                  </button>
+                  <button type="button" id="export-json-btn" class="calc-more-item" role="menuitem" title="Download JSON backup of all saved data">
+                    <svg class="ico ico-download" aria-hidden="true"><use href="#ico-download"></use></svg><span>Backup Data</span>
+                  </button>
+                  <label for="import-json-input" class="calc-more-item" role="menuitem" title="Restore data from a JSON backup file">
+                    <svg class="ico ico-file-import" aria-hidden="true"><use href="#ico-file-import"></use></svg><span>Restore Backup</span>
+                    <input type="file" id="import-json-input" accept=".json,application/json" class="sr-only" />
+                  </label>
+                  <button type="button" id="collapse-all-btn" class="calc-more-item" role="menuitem" title="Collapse or expand all term cards">
+                    <svg class="ico ico-compress-alt" aria-hidden="true"><use href="#ico-compress-alt"></use></svg><span id="collapse-all-label">Collapse All Terms</span>
+                  </button>
+
+                  <div class="calc-more-sep" role="separator"></div>
+                  <button type="button" id="reset-btn" class="calc-more-item danger" role="menuitem" title="Clear all terms">
+                    <svg class="ico ico-trash-alt" aria-hidden="true"><use href="#ico-trash-alt"></use></svg><span>Clear All Terms</span>
+                  </button>
+                </div>
+              </details>
             </div>
-            <p class="calc-guide-tip no-print">
+            <p class="calc-guide-tip no-print" id="calc-guide-tip">
               <svg class="ico ico-lightbulb" aria-hidden="true"><use href="#ico-lightbulb"></use></svg>
-              Add subjects below, click <strong>Previous Term</strong> to enter an older TGPA, or click <strong>Paste UMS</strong> to import multiple rows at once.
+              Enter subjects, or paste your UMS result.
             </p>
 
             <div class="term-jump-strip hidden no-print" id="term-jump-strip" aria-label="Jump to term"></div>
@@ -269,11 +282,7 @@
 
             <div class="disclaimer-box">
               <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
-              <p>
-                Unofficial student-built tool. Calculations follow LPU&rsquo;s published grade table and
-                <strong>CGPA &times; 10</strong> conversion formula. Final results may vary due to
-                relative grading. Entries stay strictly in your browser.
-              </p>
+              <p>Unofficial student-built tool &middot; LPU 10-point scale &middot; CGPA &times; 10 &middot; entries stay in your browser.</p>
             </div>
           </div>
 
@@ -1303,7 +1312,7 @@
     <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
     <script defer src="core.js?v=suite-30"></script>
     <script defer src="analyzer.js?v=suite-37"></script>
-    <script type="module" src="app.js?v=suite-33"></script>
+    <script type="module" src="app.js?v=suite-34"></script>
     <script type="module" src="analyzer-ui.js?v=suite-40"></script>
     <script defer src="tour.js?v=suite-30"></script>
   </body>
