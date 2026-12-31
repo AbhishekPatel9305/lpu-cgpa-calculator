@@ -657,6 +657,8 @@ function bootApp() {
       celebratedDistinction = false;
     }
 
+    const guideTip = document.getElementById("calc-guide-tip");
+    if (guideTip) guideTip.classList.toggle("has-data", has);
     renderTrendChart(overall.termResults);
     renderGradeDistribution(overall.gradeCredits);
     updateTargetCgpaUI();
@@ -756,7 +758,7 @@ function bootApp() {
       c.querySelector(".term-title-btn")?.setAttribute("aria-expanded", String(!anyOpen));
     });
     const lbl = document.getElementById("collapse-all-label");
-    if (lbl) lbl.textContent = anyOpen ? "Expand" : "Collapse";
+    if (lbl) lbl.textContent = anyOpen ? "Expand All Terms" : "Collapse All Terms";
     /* SVG use updated directly */
     const useEl = document.querySelector("#collapse-all-btn use"); if (useEl) useEl.setAttribute("href", anyOpen ? "#ico-expand-alt" : "#ico-compress-alt");
     saveData();
@@ -1610,23 +1612,33 @@ function bootApp() {
     document.getElementById(id)?.addEventListener("change", updateEteTargetUI);
   });
 
-  // Close Calculator "More" dropdown on item click, outside click, or Escape
+  // Close Calculator "More" & "Add Term" split menus on item click, outside click, or Escape
+  const addTermMenu = document.getElementById("add-term-menu");
   const calcMoreMenu = document.getElementById("calc-more-menu");
+  const dropdowns = [addTermMenu, calcMoreMenu].filter(Boolean);
   if (calcMoreMenu) {
-    calcMoreMenu.querySelectorAll(".calc-more-item").forEach((btn) => {
-      btn.addEventListener("click", () => calcMoreMenu.removeAttribute("open"));
-    });
-    document.addEventListener("click", (e) => {
-      if (calcMoreMenu.hasAttribute("open") && !calcMoreMenu.contains(e.target)) {
-        calcMoreMenu.removeAttribute("open");
-      }
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && calcMoreMenu.hasAttribute("open")) {
-        calcMoreMenu.removeAttribute("open");
-      }
+    const toolbar = calcMoreMenu.closest(".controls");
+    calcMoreMenu.addEventListener("toggle", () => {
+      if (toolbar) toolbar.classList.toggle("sheet-open", calcMoreMenu.hasAttribute("open"));
     });
   }
+  dropdowns.forEach((menu) => {
+    menu.querySelectorAll(".calc-more-item").forEach((btn) => {
+      btn.addEventListener("click", () => menu.removeAttribute("open"));
+    });
+  });
+  document.addEventListener("click", (e) => {
+    dropdowns.forEach((menu) => {
+      if (menu.hasAttribute("open") && !menu.contains(e.target)) {
+        menu.removeAttribute("open");
+      }
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      dropdowns.forEach((menu) => menu.removeAttribute("open"));
+    }
+  });
 
   // ================= BOOT =================
   let saved = null;
