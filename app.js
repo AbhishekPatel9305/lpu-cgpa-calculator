@@ -619,12 +619,13 @@ function bootApp() {
     document.title = has
       ? `${overall.cgpa.toFixed(2)} CGPA · LPU Calculator`
       : (PAGE_TITLES[parseRoute()] || PAGE_TITLES.calculator);
-    insightEl.textContent = overall.insight;
-    const fEl = document.getElementById("formula-live");
-    if (fEl) {
-      fEl.textContent = has
-        ? `${overall.totalPoints.toFixed(1)} / ${overall.totalCredits} = ${overall.cgpa.toFixed(2)}`
-        : "--";
+    const warnBox = document.getElementById("invalid-row-warning");
+    if (overall.skippedInvalidRows > 0) {
+      insightEl.textContent = `${overall.skippedInvalidRows} invalid row(s) skipped (out-of-range credits/marks) and excluded from this CGPA.`;
+      warnBox?.classList.remove("hidden");
+    } else {
+      insightEl.textContent = "";
+      warnBox?.classList.add("hidden");
     }
 
     const ratio = has ? Math.min(1, Math.max(0, overall.cgpa / 10)) : 0;
@@ -646,18 +647,6 @@ function bootApp() {
     if (overall.totalBacklogs > 0) alerts.push(`${overall.totalBacklogs} Backlog`);
     if (overall.totalFails > 0) alerts.push(`${overall.totalFails} Reappear/I`);
     failCountBadge.textContent = alerts.join(" · ");
-
-    const refStrip = document.getElementById("placement-ref-strip");
-    if (refStrip) {
-      const refs = core.getPlacementReference(overall.cgpa, overall.totalBacklogs + overall.totalFails, has);
-      refStrip.classList.toggle("hidden", !refs.length);
-      refStrip.innerHTML = refs
-        .map(
-          (r) =>
-            `<span class="ref-badge ${r.ok ? "ok" : ""}" title="Typical reference — ${r.note}"><svg class="ico" aria-hidden="true"><use href="#ico-${r.ok ? "check-circle" : "circle-dot"}"></use></svg>${r.label}: ${r.note}</span>`
-        )
-        .join("");
-    }
 
     if (has && overall.cgpa >= 9.0 && overall.totalBacklogs + overall.totalFails === 0 && !celebratedDistinction) {
       celebratedDistinction = true;
