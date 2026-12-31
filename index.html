@@ -53,7 +53,7 @@
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="style.min.css?v=suite-34" />
+    <link rel="stylesheet" href="style.min.css?v=suite-35" />
     <link
       rel="preload"
       as="style"
@@ -97,19 +97,19 @@
 
         <nav class="route-nav" id="route-nav" aria-label="App pages">
           <span class="nav-glider" id="nav-glider" aria-hidden="true"></span>
-          <a href="#/calculator" class="route-link active" data-route="calculator">
+          <a href="#/calculator" class="route-link active" data-route="calculator" aria-label="Calculator">
             <svg class="ico ico-calculator" aria-hidden="true"><use href="#ico-calculator"></use></svg><span>Calculator</span>
           </a>
-          <a href="#/attendance" class="route-link" data-route="attendance">
+          <a href="#/attendance" class="route-link" data-route="attendance" aria-label="Attendance">
             <svg class="ico ico-calendar-check" aria-hidden="true"><use href="#ico-calendar-check"></use></svg><span>Attendance</span>
           </a>
-          <a href="#/guidelines" class="route-link" data-route="guidelines">
+          <a href="#/guidelines" class="route-link" data-route="guidelines" aria-label="Passing Rules">
             <svg class="ico ico-book-open" aria-hidden="true"><use href="#ico-book-open"></use></svg><span>Passing Rules</span>
           </a>
-          <a href="#/checker" class="route-link" data-route="checker" title="LPU Academic Performance Analyzer">
+          <a href="#/checker" class="route-link" data-route="checker" aria-label="Analyzer" title="LPU Academic Performance Analyzer">
             <svg class="ico ico-chart-line" aria-hidden="true"><use href="#ico-chart-line"></use></svg><span>Analyzer</span>
           </a>
-          <a href="#/grades" class="route-link" data-route="grades">
+          <a href="#/grades" class="route-link" data-route="grades" aria-label="Grade Table">
             <svg class="ico ico-table" aria-hidden="true"><use href="#ico-table"></use></svg><span>Grade Table</span>
           </a>
         </nav>
@@ -230,6 +230,9 @@
                     <svg class="ico ico-chevron-down" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
                   </summary>
                   <div class="calc-more-popover" role="menu">
+                    <button type="button" id="open-planner-btn" class="calc-more-item" role="menuitem" title="Calculate average TGPA needed for a target CGPA">
+                      <svg class="ico ico-bullseye" aria-hidden="true"><use href="#ico-bullseye"></use></svg><span>Target CGPA Planner</span>
+                    </button>
                     <button type="button" id="open-info-btn" class="calc-more-item" role="menuitem" title="Add optional Name & Reg. No. for PDF and Print">
                       <svg class="ico ico-id-card" aria-hidden="true"><use href="#ico-id-card"></use></svg><span>Report Details</span>
                     </button>
@@ -239,6 +242,14 @@
                     <button type="button" id="collapse-all-btn" class="calc-more-item" role="menuitem" title="Collapse or expand all term cards">
                       <svg class="ico ico-compress-alt" aria-hidden="true"><use href="#ico-compress-alt"></use></svg><span id="collapse-all-label">Collapse All</span>
                     </button>
+                    <div class="calc-more-sep" role="separator"></div>
+                    <button type="button" id="export-json-btn" class="calc-more-item" role="menuitem" title="Download JSON backup of all saved data">
+                      <svg class="ico ico-download" aria-hidden="true"><use href="#ico-download"></use></svg><span>Backup Data</span>
+                    </button>
+                    <label for="import-json-input" class="calc-more-item" role="menuitem" title="Restore data from a JSON backup file">
+                      <svg class="ico ico-file-import" aria-hidden="true"><use href="#ico-file-import"></use></svg><span>Restore Backup</span>
+                      <input type="file" id="import-json-input" accept=".json,application/json" class="sr-only" />
+                    </label>
                     <div class="calc-more-sep" role="separator"></div>
                     <button type="button" id="reset-btn" class="calc-more-item danger" role="menuitem" title="Clear all terms">
                       <svg class="ico ico-trash-alt" aria-hidden="true"><use href="#ico-trash-alt"></use></svg><span>Clear All Terms</span>
@@ -642,29 +653,29 @@
 
         <!-- 3-Tab Editorial Workspace -->
         <div class="az-tabs" role="tablist" aria-label="Analyzer views">
-          <button type="button" class="az-tab active" role="tab" aria-selected="true" data-az-tab="regular">
+          <button type="button" id="az-tabbtn-regular" class="az-tab active" role="tab" aria-selected="true" aria-controls="az-tab-regular" tabindex="0" data-az-tab="regular">
             <svg class="ico ico-table-list" aria-hidden="true"><use href="#ico-table-list"></use></svg><span>Marks Analyzer</span>
           </button>
-          <button type="button" class="az-tab" role="tab" aria-selected="false" data-az-tab="reappear">
+          <button type="button" id="az-tabbtn-reappear" class="az-tab" role="tab" aria-selected="false" aria-controls="az-tab-reappear" tabindex="-1" data-az-tab="reappear">
             <svg class="ico ico-rotate-right" aria-hidden="true"><use href="#ico-rotate-right"></use></svg><span>Reappear &amp; Improvement</span>
           </button>
-          <button type="button" class="az-tab" role="tab" aria-selected="false" data-az-tab="import">
+          <button type="button" id="az-tabbtn-import" class="az-tab" role="tab" aria-selected="false" aria-controls="az-tab-import" tabindex="-1" data-az-tab="import">
             <svg class="ico ico-file-arrow-up" aria-hidden="true"><use href="#ico-file-arrow-up"></use></svg><span>Import PDF / Text</span>
           </button>
         </div>
 
         <!-- TAB 1: MARKS ANALYZER -->
-        <div class="az-panel-view" id="az-tab-regular" role="tabpanel">
+        <div class="az-panel-view" id="az-tab-regular" role="tabpanel" aria-labelledby="az-tabbtn-regular">
           <div id="az-regular-root"></div>
         </div>
 
         <!-- TAB 2: REAPPEAR & IMPROVEMENT -->
-        <div class="az-panel-view hidden" id="az-tab-reappear" role="tabpanel">
+        <div class="az-panel-view hidden" id="az-tab-reappear" role="tabpanel" aria-labelledby="az-tabbtn-reappear">
           <div id="az-reappear-root"></div>
         </div>
 
         <!-- TAB 3: IMPORT DASHBOARD (PDF / SCREENSHOT / PASTE) -->
-        <div class="az-panel-view hidden" id="az-tab-import" role="tabpanel">
+        <div class="az-panel-view hidden" id="az-tab-import" role="tabpanel" aria-labelledby="az-tabbtn-import">
           <div class="panel">
             <div class="panel-head-row">
               <div>
@@ -1106,6 +1117,7 @@
                   class="quick-credits"
                 />
               </label>
+              <div class="row-error quick-row-error" role="alert" style="grid-column: 1 / -1"></div>
             </div>
           </div>
         </div>
@@ -1224,6 +1236,39 @@
       </div>
     </div>
 
+    <!-- Target CGPA Planner Modal -->
+    <div class="cmd-backdrop hidden no-print" id="planner-backdrop" role="dialog" aria-modal="true" aria-labelledby="planner-title">
+      <div class="cmd-dialog" style="max-width: 440px">
+        <div class="cmd-input-wrap" style="justify-content: space-between">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.9rem">
+            <svg class="ico ico-bullseye" style="color:var(--accent)" aria-hidden="true"><use href="#ico-bullseye"></use></svg>
+            <span id="planner-title">Target CGPA Planner</span>
+          </div>
+          <button type="button" id="planner-close-btn" class="btn-icon" aria-label="Close planner dialog">
+            <svg class="ico ico-times" aria-hidden="true"><use href="#ico-times"></use></svg>
+          </button>
+        </div>
+        <div style="padding: 14px 16px; display: grid; gap: 12px">
+          <p class="hint-sm" id="planner-current-line">Current CGPA: --</p>
+          <div class="tool-form" style="margin-top: 0">
+            <label>
+              Target CGPA (0&ndash;10)
+              <input type="number" id="target-cgpa-input" min="0" max="10" step="0.01" inputmode="decimal" placeholder="e.g. 8.50" />
+            </label>
+            <label>
+              Remaining Credits (&gt; 0)
+              <input type="number" id="target-rem-credits" min="0.5" max="200" step="0.5" inputmode="decimal" placeholder="e.g. 40" />
+            </label>
+          </div>
+          <div class="tool-output" id="target-cgpa-output" aria-live="polite" style="margin-top: 0"></div>
+          <div id="backup-error" class="backup-error hidden" role="alert"></div>
+          <div style="display:flex;justify-content:flex-end">
+            <button type="button" id="planner-done-btn" class="btn btn-sm btn-primary">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Optional Student Details Modal (for PDF & Print header only) -->
     <div class="cmd-backdrop hidden no-print" id="info-backdrop" role="dialog" aria-modal="true" aria-label="Student Report Details">
       <div class="cmd-dialog" style="max-width: 430px">
@@ -1256,10 +1301,10 @@
 
     <!-- Dedicated Formatted A4 Print Marksheet (mirrors PDF export) -->
     <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
-    <script defer src="core.js?v=suite-29"></script>
-    <script defer src="analyzer.js?v=suite-36"></script>
-    <script type="module" src="app.js?v=suite-32"></script>
-    <script type="module" src="analyzer-ui.js?v=suite-39"></script>
+    <script defer src="core.js?v=suite-30"></script>
+    <script defer src="analyzer.js?v=suite-37"></script>
+    <script type="module" src="app.js?v=suite-33"></script>
+    <script type="module" src="analyzer-ui.js?v=suite-40"></script>
     <script defer src="tour.js?v=suite-30"></script>
   </body>
 </html>

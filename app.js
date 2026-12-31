@@ -1,5 +1,5 @@
 import { escapeHtml, copyWithFallback } from "./modules/dom.js";
-import { readJson, writeJson } from "./modules/storage.js";
+import { readJson, writeJson, downloadJsonFile } from "./modules/storage.js";
 import { renderTrendChart as drawTrendChart, renderGradeDistribution as drawGradeDistribution } from "./modules/charts.js";
 import { exportFormattedPdfDoc } from "./modules/pdf-export.js";
 
@@ -293,11 +293,21 @@ function bootApp() {
     });
   }
 
-  function saveData() {
-    if (writeJson(STORAGE_KEY, serializeData())) {
-      const lbl = document.getElementById("last-saved-label");
+  let storageWarned = false;
+  function saveData(prefetchedTerms) {
+    const data = Array.isArray(prefetchedTerms) ? prefetchedTerms : serializeData();
+    const ok = writeJson(STORAGE_KEY, data);
+    const lbl = document.getElementById("last-saved-label");
+    if (ok) {
       if (lbl) lbl.textContent = `Saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    } else {
+      if (lbl) lbl.textContent = "Save failed";
+      if (!storageWarned) {
+        storageWarned = true;
+        showToast("Could not save — browser storage is blocked. Export a backup before closing this tab.");
+      }
     }
+    return ok;
   }
 
   function validateInput(input, min, max, label) {
@@ -395,14 +405,23 @@ function bootApp() {
       creditsInput.value = saved.credits ?? "";
     }
 
-    const onEdit = () => {
+    const errEl = card.querySelector(".quick-row-error");
+    const updateQuickErrors = () => {
       validateInput(tgpaInput, 0, 10, "TGPA");
       validateInput(creditsInput, 1, 60, "Credits");
-      recomputeAll();
-      saveData();
+      if (errEl) {
+        const msgs = [tgpaInput.validationMessage, creditsInput.validationMessage].filter(Boolean);
+        errEl.textContent = msgs.join(" · ");
+      }
+    };
+    const onEdit = () => {
+      updateQuickErrors();
+      const terms = recomputeAll();
+      saveData(terms);
     };
     tgpaInput.addEventListener("input", onEdit);
     creditsInput.addEventListener("input", onEdit);
+    updateQuickErrors();
     wireCardHeaderActions(card);
     semestersContainer.appendChild(card);
     renumberSemesters();
@@ -480,17 +499,16 @@ function bootApp() {
 
     [nameInput, creditInput, marksInput, gradeSelect].forEach((input) => {
       const handle = () => {
-        if (input === creditInput) validateInput(input, 0.5, 10, "Credits");
+        if (input === creditInput) validateInput(input, 0, 10, "Credits");
         if (input === marksInput) validateInput(input, 0, 100, "Marks");
         const errEl = row.querySelector(".row-error");
         if (errEl) {
           const msgs = [];
-          if (creditInput.getAttribute("aria-invalid") === "true") msgs.push("Credits: 0.5–10");
+          if (creditInput.getAttribute("aria-invalid") === "true") msgs.push("Credits: 0–10");
           if (typeSelector.value === "marks" && marksInput.getAttribute("aria-invalid") === "true") msgs.push("Marks: 0–100");
           errEl.textContent = msgs.join(" · ");
         }
-        recomputeAll();
-        saveData();
+        saveData(recomputeAll());
       };
       input.addEventListener("input", handle);
       input.addEventListener("change", handle);
@@ -641,6 +659,8 @@ function bootApp() {
 
     renderTrendChart(overall.termResults);
     renderGradeDistribution(overall.gradeCredits);
+    updateTargetCgpaUI();
+    return terms;
   }
 
   function renderTrendChart(termResults) {
@@ -674,8 +694,25 @@ function bootApp() {
     recomputeAll();
   }
 
-  function loadSampleDemo() {
+  function hasUserContent(terms) {
+    return (Array.isArray(terms) ? terms : []).some((t) => {
+      if (t?.mode === "quick") return String(t.tgpa || "").trim() !== "" || String(t.credits || "").trim() !== "";
+      return (Array.isArray(t?.subjects) ? t.subjects : []).some(
+        (s) => String(s?.name || "").trim() !== "" || String(s?.credits || "").trim() !== "" || String(s?.marks || "").trim() !== ""
+      );
+    });
+  }
+
+  async function loadSampleDemo() {
     const snapshot = serializeData();
+    if (hasUserContent(snapshot)) {
+      const ok = await openConfirm(
+        "Load Sample Data",
+        "This will replace the terms you've entered with demo data.",
+        "Load Sample"
+      );
+      if (!ok) return;
+    }
     const sample = [
       { mode: "quick", collapsed: true, tgpa: "7.62", credits: "22" },
       { mode: "quick", collapsed: true, tgpa: "8.18", credits: "21" },
@@ -1125,7 +1162,7 @@ function bootApp() {
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     const metaTheme = document.getElementById("meta-theme-color");
-    if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#0b0d11" : "#f6f5f1");
+    if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#0c0d10" : "#f7f8fa");
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch {}
@@ -1160,6 +1197,8 @@ function bootApp() {
     { label: "LPU Academic Performance Analyzer", icon: "chart-line", key: "Analyzer", run: () => navigate("checker") },
     { label: "Grade Table", icon: "table", key: "Grades", run: () => navigate("grades") },
     { label: "Import from UMS", icon: "paste", key: "UMS", run: () => { navigate("calculator"); openUmsModal(); } },
+    { label: "Target CGPA Planner", icon: "bullseye", key: "Plan", run: () => { navigate("calculator"); openPlannerModal(); } },
+    { label: "Backup Data (JSON)", icon: "download", key: "Backup", run: () => document.getElementById("export-json-btn")?.click() },
     { label: "Load Sample Data", icon: "play", key: "Sample", run: () => { navigate("calculator"); loadSampleDemo(); } },
     { label: "Copy Academic Summary", icon: "copy", key: "Copy", run: () => document.getElementById("copy-summary-btn").click() },
     { label: "Export PDF Report", icon: "file-pdf", key: "PDF", run: () => exportFormattedPdf() },
@@ -1174,6 +1213,7 @@ function bootApp() {
   const umsCountLabel = document.getElementById("ums-count-label");
   const umsImportBtn = document.getElementById("ums-import-btn");
   let umsParsedRows = [];
+  let umsSkippedCount = 0;
 
   function openUmsModal() {
     umsBackdrop.classList.remove("hidden");
@@ -1184,8 +1224,15 @@ function bootApp() {
     umsBackdrop.classList.add("hidden");
   }
   function updateUmsPreview() {
-    umsParsedRows = core.parseUmsPaste(umsTextarea.value);
-    umsCountLabel.textContent = `${umsParsedRows.length} subject${umsParsedRows.length === 1 ? "" : "s"} detected`;
+    const detailed = typeof core.parseUmsPasteDetailed === "function"
+      ? core.parseUmsPasteDetailed(umsTextarea.value)
+      : { rows: core.parseUmsPaste(umsTextarea.value), skipped: 0 };
+    umsParsedRows = detailed.rows;
+    umsSkippedCount = detailed.skipped;
+    const baseTxt = `${umsParsedRows.length} subject${umsParsedRows.length === 1 ? "" : "s"} detected`;
+    umsCountLabel.textContent = detailed.skipped > 0
+      ? `${baseTxt} · ${detailed.skipped} line${detailed.skipped === 1 ? "" : "s"} skipped`
+      : baseTxt;
     umsImportBtn.disabled = umsParsedRows.length === 0;
     if (!umsParsedRows.length) {
       umsPreviewWrap.classList.add("hidden");
@@ -1217,10 +1264,15 @@ function bootApp() {
     recomputeAll();
     saveData();
     const count = umsParsedRows.length;
+    const skipped = umsSkippedCount;
     umsTextarea.value = "";
     updateUmsPreview();
     closeUmsModal();
-    showToast(`Imported ${count} subject${count === 1 ? "" : "s"} as a new term.`);
+    showToast(
+      skipped > 0
+        ? `Imported ${count} subject${count === 1 ? "" : "s"} · ${skipped} line${skipped === 1 ? "" : "s"} skipped.`
+        : `Imported ${count} subject${count === 1 ? "" : "s"} as a new term.`
+    );
   });
 
   let cmdIndex = 0;
@@ -1321,11 +1373,13 @@ function bootApp() {
       else closeCmd();
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
       e.preventDefault();
-      saveData();
-      showToast("All entries are saved locally in your browser.");
+      const ok = saveData();
+      if (ok) showToast("All entries are saved locally in your browser.");
+      else showToast("Could not save — browser storage is blocked.");
     } else if (e.key === "Escape") {
       if (confirmBackdrop && !confirmBackdrop.classList.contains("hidden")) closeConfirm(false);
       if (trustBackdrop && !trustBackdrop.classList.contains("hidden")) closeTrustModal();
+      if (plannerBackdrop && !plannerBackdrop.classList.contains("hidden")) closePlannerModal();
       if (!cmdBackdrop.classList.contains("hidden")) closeCmd();
       if (!umsBackdrop.classList.contains("hidden")) closeUmsModal();
       if (!infoBackdrop.classList.contains("hidden")) closeInfoModal();
@@ -1362,6 +1416,157 @@ function bootApp() {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     });
   }
+
+  // ================= TARGET CGPA PLANNER MODAL & BACKUP/RESTORE =================
+  const plannerBackdrop = document.getElementById("planner-backdrop");
+  function openPlannerModal() {
+    updateTargetCgpaUI();
+    plannerBackdrop?.classList.remove("hidden");
+    document.getElementById("target-cgpa-input")?.focus();
+  }
+  function closePlannerModal() {
+    plannerBackdrop?.classList.add("hidden");
+  }
+  document.getElementById("open-planner-btn")?.addEventListener("click", openPlannerModal);
+  document.getElementById("planner-close-btn")?.addEventListener("click", closePlannerModal);
+  document.getElementById("planner-done-btn")?.addEventListener("click", closePlannerModal);
+  plannerBackdrop?.addEventListener("click", (e) => {
+    if (e.target === plannerBackdrop) closePlannerModal();
+  });
+
+  function updateTargetCgpaUI() {
+    const curLine = document.getElementById("planner-current-line");
+    if (curLine) {
+      curLine.innerHTML = latestOverall.hasData
+        ? `Current CGPA: <strong class="mono">${latestOverall.cgpa.toFixed(2)}</strong> (${latestOverall.totalPoints.toFixed(1)} pts / ${latestOverall.totalCredits} credits)`
+        : "No valid terms entered yet — add your marks first or load sample data.";
+    }
+    const out = document.getElementById("target-cgpa-output");
+    const tIn = document.getElementById("target-cgpa-input");
+    const rIn = document.getElementById("target-rem-credits");
+    if (!out || !tIn || !rIn) return;
+    if (tIn.value.trim() === "" || rIn.value.trim() === "") {
+      out.className = "tool-output";
+      out.innerHTML = `<span class="hint-sm">Enter your target CGPA and remaining credits to see the average TGPA needed.</span>`;
+      return;
+    }
+    const res = core.computeTargetCgpa(latestOverall.totalPoints, latestOverall.totalCredits, tIn.value, rIn.value);
+    if (!res.valid) {
+      out.className = "tool-output bad";
+      out.innerHTML = `<strong>${escapeHtml(res.message)}</strong>`;
+      return;
+    }
+    if (res.impossible) {
+      out.className = "tool-output bad";
+      out.innerHTML = `Target <strong>${res.targetCgpa.toFixed(2)}</strong> CGPA needs TGPA <strong>${res.rawRequiredTgpa.toFixed(2)}</strong> (max is 10); highest possible CGPA is <strong>${res.maxPossibleCgpa.toFixed(2)}</strong>.`;
+      return;
+    }
+    if (res.alreadyGuaranteed) {
+      out.className = "tool-output ok";
+      out.innerHTML = `Target already secured! Reachable range: <strong>${res.minPossibleCgpa.toFixed(2)} – ${res.maxPossibleCgpa.toFixed(2)}</strong> CGPA across ${res.remainingCredits} remaining credits.`;
+      return;
+    }
+    out.className = "tool-output ok";
+    out.innerHTML = `Average TGPA needed: <strong>${res.requiredTgpa.toFixed(2)}</strong> across <strong>${res.remainingCredits}</strong> remaining credits.<br/><span class="hint-sm">Reachable range: ${res.minPossibleCgpa.toFixed(2)} – ${res.maxPossibleCgpa.toFixed(2)} CGPA. ${escapeHtml(res.estimateNote)}</span>`;
+  }
+  ["target-cgpa-input", "target-rem-credits"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", updateTargetCgpaUI);
+  });
+
+  // Backup Data (v1 envelope across all localStorage keys)
+  document.getElementById("export-json-btn")?.addEventListener("click", () => {
+    const payload = {
+      app: "lpu-cgpa-calculator",
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      terms: serializeData(),
+      attendanceCourses: courses,
+      analyzerState: readJson("lpu-analyzer-v1", null),
+      profile: studentProfile,
+    };
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadJsonFile(`lpu-cgpa-backup-${stamp}.json`, payload);
+    showToast("Backup downloaded.");
+  });
+
+  // Restore Backup (preview counts → confirm → restore with Undo snapshot)
+  document.getElementById("import-json-input")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      let parsed;
+      try {
+        parsed = JSON.parse(String(reader.result || ""));
+      } catch {
+        showToast("Invalid JSON backup file.");
+        return;
+      }
+      const check = core.validateBackupPayload(parsed);
+      if (!check.valid) {
+        showToast(`Backup rejected: ${check.errors[0] || "invalid format"}`);
+        return;
+      }
+      const nextTerms = check.normalized.terms || [];
+      const nextSubjCount = nextTerms.reduce((n, t) => n + (Array.isArray(t?.subjects) ? t.subjects.length : 0), 0);
+      const nextAtt = Array.isArray(check.normalized.attendanceCourses) ? check.normalized.attendanceCourses : null;
+      const nextAz = check.normalized.analyzerState || null;
+      const nextAzCount = Array.isArray(nextAz?.subjects) ? nextAz.subjects.length : 0;
+      const nextProfile = parsed && typeof parsed.profile === "object" && parsed.profile
+        ? { name: String(parsed.profile.name || "").trim(), reg: String(parsed.profile.reg || "").trim() }
+        : null;
+
+      const summaryParts = [
+        `${nextTerms.length} term(s)`,
+        `${nextSubjCount} subject(s)`,
+        nextAtt ? `${nextAtt.length} attendance course(s)` : null,
+        nextAz ? `${nextAzCount} analyzer subject(s)` : null,
+      ].filter(Boolean);
+      const ok = await openConfirm(
+        "Restore Backup",
+        `Replace current data with backup containing ${summaryParts.join(", ")}?`,
+        "Restore"
+      );
+      if (!ok) return;
+
+      const prevTerms = JSON.parse(JSON.stringify(serializeData()));
+      const prevCourses = JSON.parse(JSON.stringify(courses));
+      const prevAz = readJson("lpu-analyzer-v1", null);
+      const prevProfile = { ...studentProfile };
+
+      restoreFromData(nextTerms);
+      if (nextAtt) {
+        courses = nextAtt;
+        saveCourses();
+        renderCourseTracker();
+      }
+      if (nextAz) {
+        writeJson("lpu-analyzer-v1", nextAz);
+        if (typeof window.restoreLPUAnalyzerState === "function") window.restoreLPUAnalyzerState(nextAz);
+      }
+      if (nextProfile) {
+        studentProfile = nextProfile;
+        writeJson(PROFILE_KEY, studentProfile);
+      }
+      saveData(nextTerms);
+
+      showToast(`Restored ${nextTerms.length} term(s) from backup.`, () => {
+        restoreFromData(prevTerms);
+        courses = prevCourses;
+        saveCourses();
+        renderCourseTracker();
+        if (prevAz) {
+          writeJson("lpu-analyzer-v1", prevAz);
+          if (typeof window.restoreLPUAnalyzerState === "function") window.restoreLPUAnalyzerState(prevAz);
+        }
+        studentProfile = prevProfile;
+        writeJson(PROFILE_KEY, studentProfile);
+        saveData(prevTerms);
+      });
+    };
+    reader.readAsText(file);
+  });
 
   // ================= ETE TARGET GRADE ESTIMATOR =================
   function updateEteTargetUI() {
@@ -1434,6 +1639,7 @@ function bootApp() {
   updateAttendanceUI();
   renderCourseTracker();
   updateGradeExplorer();
+  updateTargetCgpaUI();
   updateEteTargetUI();
   navigate(parseRoute(), false);
   if (document.fonts && document.fonts.ready) {

@@ -12,10 +12,9 @@ An unofficial, student-built, client-side, 5-route web suite for **Lovely Profes
 
 ### 1. CGPA & TGPA Calculator (`#/calculator`)
 - **Multiple terms & quick entry:** Add subject-wise terms (**Add Term**) or previous completed terms via TGPA & total credits (**Previous Term**).
-- **Bulk UMS import:** Paste rows directly from UMS, Excel, or CSV (**Paste UMS**) — ignores leading serial numbers, supports decimal credits, and handles marks `≤ 10` accurately.
-- **Target CGPA Planner:** Enter your target CGPA and remaining credits to calculate the required average TGPA (and detect mathematically impossible targets).
-- **Non-destructive What-If Mode:** Experiment with hypothetical grades without changing your saved `localStorage` data; discard & restore or apply when ready.
-- **Validated JSON Backup & Restore:** Export all terms, attendance courses, and analyzer data to a local JSON file, and restore with strict schema/range validation and Undo support.
+- **Bulk UMS import:** Paste rows directly from UMS, Excel, or CSV (**Paste UMS**) — ignores leading serial numbers, supports decimal credits, accepts 0-credit `S/U/R` courses, handles marks `≤ 10` accurately, and reports any skipped unparseable lines.
+- **Target CGPA Planner (under `More ▾`):** Enter your target CGPA and remaining credits to calculate the average TGPA needed, reachable CGPA range, and detect mathematically impossible targets.
+- **Validated JSON Backup & Restore (under `More ▾`):** Export all terms, attendance courses, analyzer data, and report profile to a local JSON file, and restore with strict validation, count preview, confirmation, and Undo support.
 - **Live academic analytics:** Animated CGPA dial, LPU percentage (`CGPA × 10`), proportional milestone meter, TGPA trend chart with adjustable goal line, and credit-weighted grade distribution.
 - **Mobile-first ergonomics:** Sticky live `CGPA / TGPA / Credits` strip while entering subjects, `44px` minimum tap targets, numeric/decimal mobile keyboards (`inputmode`), and `320px–430px` clean layout.
 - **Offline export suite:** Add optional Name / Reg No. (**Details**), **Copy** a formatted subject-wise summary, download a vector **A4 PDF** report (lazy-loaded **vendored `jsPDF`** + `jspdf-autotable` for full offline use), or **Print** an A4 marksheet.
@@ -32,9 +31,9 @@ An unofficial, student-built, client-side, 5-route web suite for **Lovely Profes
 
 ### 4. LPU Academic Performance Analyzer (`#/checker`)
 - **Dynamic assessment engine:** Data-driven support for Objective (MCQ), Theory, Practical (ETP), Lab, Assignment, Quiz, Viva, Project, and Mixed patterns.
-- **Raw Marks vs. Actual Weightage:** Never adds raw marks across different components. Uses actual obtained weightage whenever available, or computes proportional estimates with an LPU rounding note when blank.
-- **Clear Result Summary:** Verdict Hero Card (**PASS** / **REAPPEAR (E)** / **In Progress**), prominent estimated grade & points tile, 2×2 metric strip, explicit `PASS` / `FAIL` / `PENDING` checklist pills, next-step prompt, and one-click **Copy Result**.
-- **Reappear & Improvement:** Logically separated E-grade reappear (retained CA/Attendance rule) and Improvement exam (configurable estimate) with previous vs. hypothetical delta, plus a collapsible quick weightage check.
+- **Simplified weightage-only tables:** Direct `Obt` / `Weightage` boxes with zero pre-filled fake numbers — clean 3-column layout on desktop and compact cards on mobile.
+- **Clear Result Summary:** Verdict Hero Card (**PASS** / **REAPPEAR (E)** / **In Progress**), estimated grade & points tile, 4-box metric strip, explicit `PASS` / `FAIL` criteria breakdown, and one-click **Copy Result**.
+- **Reappear & Improvement:** Clean Attendance + CA + exam-type tables (`Reappear` / `Improvement` Objective, Theory, Practical) with **minimum required exam score calculation** (`analyzeReappearOrImprovement`), persisted across reloads.
 - **PDF / Screenshot / Text Import:** Upload your LPU Student Dashboard PDF (lazy-loaded `pdf.js`) or screenshot (lazy-loaded `tesseract.js`), or paste UMS text directly. Deduplicates repeated pages and requires verification before importing.
 
 ### 5. Grade Point Reference (`#/grades`)
@@ -98,7 +97,7 @@ index.html                  # 5-route SPA shell, inline SVG sprite & templates
 style.css                   # Light/Dark Swiss-Editorial design system & A4 print CSS
 core.js                     # Pure UMD calculation engine (CGPA, attendance, UMS parser, target CGPA, backup validator, ETE estimator)
 analyzer.js                 # Pure UMD dynamic assessment pattern, weightage & reappear engine
-app.js                      # ES module: router, calculator, attendance, modals, backup/restore & What-If mode
+app.js                      # ES module: router, calculator, attendance, modals, planner & backup/restore
 analyzer-ui.js              # ES module: Marks Analyzer, Verdict Card, Reappear/Improvement & import UI
 tour.js                     # One-time first-visit interactive spotlight tour
 sw.js                       # Offline Service Worker (caches only 200 OK index HTML + precached modules & vendor PDF libs)
@@ -142,7 +141,7 @@ Serve the folder over HTTP (e.g., VS Code Live Server or `npx serve`) so ES modu
 
 - **`jsPDF` 2.5.1** — MIT License (see [`vendor/jspdf.LICENSE`](vendor/jspdf.LICENSE))
 - **`jspdf-autotable` 3.8.2** — MIT License (see [`vendor/jspdf-autotable.LICENSE`](vendor/jspdf-autotable.LICENSE))
-- **Fonts:** [Inter](https://fonts.google.com/specimen/Inter), [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans), [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono)
+- **Fonts:** [Inter](https://fonts.google.com/specimen/Inter), [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono)
 
 ---
 

@@ -597,7 +597,9 @@
       const combStats = sumRawAndWeighted(nonPracAll);
       const hasMid = nonPracAll.some((r) => r.stage === "mid");
 
-      if (nonPracEnd.length > 0 && endStats.pendingCount === 0 && (!hasMid || combStats.pendingCount === 0)) {
+      if (nonPracEnd.length === 0 && combStats.pendingCount === 0) {
+        // Mid-term only (no end-term row entered) — skip exam_30 so we don't emit a false "Pending 0" REAPPEAR verdict
+      } else if (nonPracEnd.length > 0 && endStats.pendingCount === 0 && (!hasMid || combStats.pendingCount === 0)) {
         const endRawOk = endStats.rawPct !== null && endStats.rawPct + 1e-9 >= 30;
         const endWOk = endStats.weightedPct !== null && endStats.weightedPct + 1e-9 >= 30;
         const combRawOk = hasMid && combStats.rawPct !== null && combStats.rawPct + 1e-9 >= 30;
@@ -933,10 +935,32 @@
         return;
       }
       if (seenCodes.has(current.code)) {
-        // Deduplicate repeated PDF page (keep the copy with more parsed components or fuller data)
+        // Merge duplicate PDF/OCR page by component type (first occurrence wins per type, union across pages)
         const existing = subjects.find((s) => s.code === current.code);
-        if (existing && current.components.length > existing.components.length) {
-          Object.assign(existing, current);
+        if (existing) {
+          const seenTypes = new Set(existing.components.map((c) => c.type));
+          for (const c of current.components) {
+            if (!seenTypes.has(c.type)) {
+              existing.components.push(c);
+              seenTypes.add(c.type);
+            }
+          }
+          // Recompute totals, issues, confidence, and pattern after union merge
+          const mergedIssues = [];
+          let mergedMaxW = 0;
+          for (const c of existing.components) {
+            if (c.obtMarks === "" || c.maxMarks === "") mergedIssues.push(`${c.label}: missing raw marks`);
+            if (c.obtWeight === "" || c.maxWeight === "") mergedIssues.push(`${c.label}: missing weightage`);
+            const mw = Number(c.maxWeight);
+            if (Number.isFinite(mw) && mw > 0) mergedMaxW += mw;
+          }
+          if (Math.abs(mergedMaxW - 100) > 0.01) {
+            mergedIssues.push(`Max weightage sums to ${round2(mergedMaxW)} (expected 100)`);
+          }
+          existing.totalMaxWeight = mergedMaxW;
+          existing.issues = mergedIssues;
+          existing.confidence = mergedIssues.length === 0 ? "high" : mergedIssues.length <= 2 ? "medium" : "low";
+          existing.pattern = detectAssessmentPattern(existing.components);
         }
         current = null;
         return;
@@ -1003,12 +1027,16 @@
         let tail = rowMatch[2] || "";
         let pairs = [...tail.matchAll(pairRe)];
 
-        // Some OCR/PDF extractions put the numbers on the immediately following line
-        if (pairs.length < 2 && i + 1 < lines.length && !rowPatternRe.test(lines[i + 1]) && !subjectHeaderRe.test(lines[i + 1])) {
-          const nextPairs = [...lines[i + 1].matchAll(pairRe)];
-          if (nextPairs.length > 0 && pairs.length + nextPairs.length <= 2) {
+        // Some OCR/PDF extractions wrap marks & weightage across up to 2 continuation lines (up to 4 pairs)
+        for (let hop = 0; hop < 2 && pairs.length < 4 && i + 1 < lines.length; hop++) {
+          const nextLine = lines[i + 1];
+          if (rowPatternRe.test(nextLine) || subjectHeaderRe.test(nextLine)) break;
+          const nextPairs = [...nextLine.matchAll(pairRe)];
+          if (nextPairs.length > 0 && pairs.length + nextPairs.length <= 4) {
             pairs = pairs.concat(nextPairs);
             i += 1;
+          } else {
+            break;
           }
         }
 
