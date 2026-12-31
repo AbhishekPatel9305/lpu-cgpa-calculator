@@ -1,10 +1,11 @@
-import { escapeHtml, copyWithFallback } from "./modules/dom.js";
+import { escapeHtml, copyWithFallback, setButtonBusy } from "./modules/dom.js";
 import { readJson, writeJson, downloadJsonFile } from "./modules/storage.js";
 import { renderTrendChart as drawTrendChart, renderGradeDistribution as drawGradeDistribution } from "./modules/charts.js";
 import { exportFormattedPdfDoc } from "./modules/pdf-export.js";
 
 function bootApp() {
   const core = window.LPUCore;
+  window.LPU_APP_VERSION = "v1.7";
   const STORAGE_KEY = "lpu-cgpa-calculator-v3";
   const THEME_KEY = "lpu-cgpa-theme";
   const COURSES_KEY = "lpu-attendance-v1";
@@ -235,7 +236,15 @@ function bootApp() {
       ? `${latestOverall.cgpa.toFixed(2)} CGPA · LPU Calculator`
       : (PAGE_TITLES[target] || PAGE_TITLES.calculator);
     if (target !== "calculator") document.getElementById("mob-cgpa-chip")?.classList.remove("is-visible");
-    if (!isFirst && window.scrollY > 0) window.scrollTo({ top: 0, behavior: "auto" });
+    if (!isFirst) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+      const activeView = document.getElementById(`view-${target}`);
+      const h1 = activeView?.querySelector("h1");
+      if (h1) {
+        h1.setAttribute("tabindex", "-1");
+        requestAnimationFrame(() => h1.focus({ preventScroll: true }));
+      }
+    }
 
     if (target === "attendance") {
       updateAttendanceUI();
@@ -924,6 +933,8 @@ function bootApp() {
   }
 
   async function exportFormattedPdf() {
+    const pdfBtn = document.getElementById("export-pdf-btn");
+    setButtonBusy(pdfBtn, true, "Generating PDF...");
     try {
       const result = await exportFormattedPdfDoc({
         terms: serializeData(),
@@ -934,7 +945,7 @@ function bootApp() {
       });
       if (!result.ok) {
         buildPrintSheet();
-        showToast("Opening print-to-PDF dialog (A4 formatted marksheet).");
+        showToast("Opening print-to-PDF dialog for your formatted marksheet.");
         window.print();
         return;
       }
@@ -943,6 +954,8 @@ function bootApp() {
       buildPrintSheet();
       showToast("PDF library unavailable — opening print-to-PDF dialog.");
       window.print();
+    } finally {
+      setButtonBusy(pdfBtn, false);
     }
   }
 
@@ -1083,13 +1096,21 @@ function bootApp() {
     const list = document.getElementById("course-tracker-list");
     list.innerHTML = "";
     if (!courses.length) {
-      list.innerHTML = `<div class="trend-empty">No courses tracked yet. Add a subject above to tap Present / Absent daily.</div>`;
+      list.innerHTML = `<div class="trend-empty">
+        <svg class="ico ico-calendar-check" aria-hidden="true"><use href="#ico-calendar-check"></use></svg>
+        <span>Add a course above to start tapping Present / Absent.</span>
+        <button type="button" class="btn btn-xs btn-primary" id="att-empty-cta">Add First Course</button>
+      </div>`;
+      list.querySelector("#att-empty-cta")?.addEventListener("click", () => {
+        document.getElementById("course-name-input")?.focus();
+      });
       return;
     }
     courses.forEach((c, idx) => {
       const res = c.total > 0 ? core.computeAttendance(c.attended, c.total, 75) : null;
       const pctText = res?.valid ? `${res.currentPct.toFixed(1)}%` : "--";
       const safe = res?.valid ? res.isSafe : true;
+      const absentCount = Math.max(0, c.total - c.attended);
       const hint = !res?.valid
         ? "No classes logged yet"
         : res.isSafe
@@ -1101,9 +1122,9 @@ function bootApp() {
       row.innerHTML = `<div class="course-info"><strong></strong><small>${c.attended} / ${c.total} &middot; ${hint}</small></div>
         <span class="course-pct ${safe ? "safe" : "risk"}">${pctText}</span>
         <div class="course-btns">
-          <button type="button" class="btn btn-xs" data-act="p">+ Present</button>
-          <button type="button" class="btn btn-xs btn-danger" data-act="a">+ Absent</button>
-          <button type="button" class="btn-icon del" data-act="d" title="Remove course"><svg class="ico ico-trash" aria-hidden="true"><use href="#ico-trash"></use></svg></button>
+          <button type="button" class="btn btn-xs btn-present" data-act="p">+ Present <span class="att-cnt">${c.attended}</span></button>
+          <button type="button" class="btn btn-xs btn-absent-subdued" data-act="a">+ Absent <span class="att-cnt">${absentCount}</span></button>
+          <button type="button" class="btn-icon del" data-act="d" title="Remove course" aria-label="Remove course"><svg class="ico ico-trash" aria-hidden="true"><use href="#ico-trash"></use></svg></button>
         </div>`;
       row.querySelector("strong").textContent = c.name;
       row.querySelector('[data-act="p"]').addEventListener("click", () => {
@@ -1345,16 +1366,19 @@ function bootApp() {
   const trustBody = document.getElementById("trust-body");
   function openTrustModal(kind) {
     if (!trustBackdrop || !trustTitle || !trustBody) return;
+    const verifiedDate = escapeHtml(core.POLICIES_LAST_VERIFIED || "");
+    const ver = escapeHtml(window.LPU_APP_VERSION || "");
     if (kind === "privacy") {
       trustTitle.textContent = "Privacy & Local Storage";
       trustBody.innerHTML = `<p><strong>100% browser-local:</strong> Your terms, marks, attendance logs, student name, registration number, and Analyzer entries are saved only in your browser&rsquo;s <code>localStorage</code>.</p>
         <p><strong>Zero uploads, zero login:</strong> This site has no backend, no database, and no analytics trackers. UMS paste text, PDF uploads, and screenshot OCR are processed entirely on your device.</p>
         <p><strong>Offline libraries:</strong> Icons are inline SVG and PDF export (<code>jsPDF</code>) is bundled locally for offline use.</p>`;
     } else {
-      trustTitle.textContent = "About This Tool";
-      trustBody.innerHTML = `<p><strong>Unofficial &amp; student-built:</strong> LPU CGPA Calculator is an independent, free academic utility maintained for Lovely Professional University students. It is not affiliated with or endorsed by LPU.</p>
-        <p><strong>Rule sources:</strong> Grading scale and passing rules reference circular <code>LPU/DOE/IC/220412/002</code>, transcript notes, and <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener noreferrer">LPU&rsquo;s Grading System Guide</a> (<strong>Last verified: December 29, 2026</strong>).</p>
-        <p><strong>Always verify on UMS:</strong> Actual grades may differ due to relative grading or updated circulars.</p>`;
+      trustTitle.textContent = `About LPU CGPA Calculator (${ver})`;
+      trustBody.innerHTML = `<p><strong>What it does:</strong> A fast, offline-ready student suite for TGPA &amp; CGPA calculation, attendance eligibility tracking, passing-rule checks, marks PDF analysis, and formatted A4 report export.</p>
+        <p><strong>Maintained by:</strong> <strong>LPU All Updates</strong> &mdash; unofficial and student-built, not affiliated with or endorsed by Lovely Professional University. View <a href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator" target="_blank" rel="noopener noreferrer">source code on GitHub</a>.</p>
+        <p><strong>Privacy promise:</strong> All entries stay in your browser; zero login, zero analytics, zero server storage.</p>
+        <p><strong>Policy verification:</strong> Grading scale and passing rules reference circular <code>LPU/DOE/IC/220412/002</code>, transcript notes, and <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener noreferrer">LPU&rsquo;s Grading System Guide</a> (<strong>Policies last verified: ${verifiedDate}</strong>). Always confirm final grades on UMS.</p>`;
     }
     trustBackdrop.classList.remove("hidden");
     document.getElementById("trust-ok-btn")?.focus();
@@ -1465,7 +1489,7 @@ function bootApp() {
     }
     if (res.alreadyGuaranteed) {
       out.className = "tool-output ok";
-      out.innerHTML = `Target already secured! Reachable range: <strong>${res.minPossibleCgpa.toFixed(2)} – ${res.maxPossibleCgpa.toFixed(2)}</strong> CGPA across ${res.remainingCredits} remaining credits.`;
+      out.innerHTML = `Target already secured. Reachable range: <strong>${res.minPossibleCgpa.toFixed(2)} – ${res.maxPossibleCgpa.toFixed(2)}</strong> CGPA across ${res.remainingCredits} remaining credits.`;
       return;
     }
     out.className = "tool-output ok";
@@ -1496,8 +1520,15 @@ function bootApp() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    const restoreLabel = document.getElementById("restore-backup-label");
+    setButtonBusy(restoreLabel, true, "Reading backup...");
     const reader = new FileReader();
+    reader.onerror = () => {
+      setButtonBusy(restoreLabel, false);
+      showToast("Could not read backup file.");
+    };
     reader.onload = async () => {
+      setButtonBusy(restoreLabel, false);
       let parsed;
       try {
         parsed = JSON.parse(String(reader.result || ""));
@@ -1507,7 +1538,7 @@ function bootApp() {
       }
       const check = core.validateBackupPayload(parsed);
       if (!check.valid) {
-        showToast(`Backup rejected: ${check.errors[0] || "invalid format"}`);
+        showToast(`Backup rejected: ${check.errors[0] || "invalid format"}.`);
         return;
       }
       const nextTerms = check.normalized.terms || [];
@@ -1639,6 +1670,51 @@ function bootApp() {
       dropdowns.forEach((menu) => menu.removeAttribute("open"));
     }
   });
+
+  // Single-source version & policy verification date hydration
+  const verLabel = document.getElementById("app-version-label");
+  if (verLabel) verLabel.textContent = window.LPU_APP_VERSION;
+  document.querySelectorAll("[data-policy-verified]").forEach((el) => {
+    el.textContent = core.POLICIES_LAST_VERIFIED || "";
+  });
+
+  // Accessible glossary tooltip popover (TGPA, MTE, ETE, CA, ETP)
+  const glossPop = document.getElementById("gloss-popover");
+  let activeGlossBtn = null;
+  function showGloss(btn) {
+    if (!glossPop || !btn) return;
+    const defId = btn.getAttribute("aria-describedby");
+    const defEl = defId ? document.getElementById(defId) : null;
+    if (!defEl) return;
+    activeGlossBtn = btn;
+    glossPop.textContent = defEl.textContent;
+    glossPop.classList.remove("hidden");
+    const r = btn.getBoundingClientRect();
+    const popW = Math.min(260, window.innerWidth - 24);
+    glossPop.style.maxWidth = `${popW}px`;
+    const left = Math.max(12, Math.min(window.innerWidth - popW - 12, r.left + r.width / 2 - popW / 2));
+    const pr = glossPop.getBoundingClientRect();
+    const top = r.top > pr.height + 14 ? r.top - pr.height - 8 : r.bottom + 8;
+    glossPop.style.left = `${left}px`;
+    glossPop.style.top = `${Math.max(8, top)}px`;
+  }
+  function hideGloss() {
+    activeGlossBtn = null;
+    glossPop?.classList.add("hidden");
+  }
+  document.querySelectorAll(".gloss-term").forEach((btn) => {
+    btn.addEventListener("pointerenter", () => showGloss(btn));
+    btn.addEventListener("pointerleave", () => { if (document.activeElement !== btn) hideGloss(); });
+    btn.addEventListener("focus", () => showGloss(btn));
+    btn.addEventListener("blur", hideGloss);
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (activeGlossBtn === btn && !glossPop?.classList.contains("hidden")) hideGloss();
+      else showGloss(btn);
+    });
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideGloss(); });
+  window.addEventListener("scroll", hideGloss, { passive: true });
 
   // ================= BOOT =================
   let saved = null;

@@ -10,6 +10,8 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
+  const POLICIES_LAST_VERIFIED = "December 29, 2026";
+
   const GRADE_META = [
     { grade: "O", points: 10, range: "90 - 100", cls: "gp-hi", color: "#0b7a57", desc: "Outstanding" },
     { grade: "A+", points: 9, range: "80 - 89", cls: "gp-hi", color: "#2eb88a", desc: "Excellent" },
@@ -850,6 +852,7 @@
   }
 
   return {
+    POLICIES_LAST_VERIFIED,
     GRADE_META,
     POINTS_TO_GRADE,
     parseGradeSelection,

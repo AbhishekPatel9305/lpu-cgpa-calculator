@@ -88,13 +88,13 @@ if (missing.length) throw new Error(`Missing IDs referenced in app.js: ${missing
 // 7. Cache-bust v=suite-26 + modules precache + assets + storage keys
 for (const [needle, hay] of [
   ["data:image/jpeg;base64,/9j/", html],
-  ["core.js?v=suite-30", html],
+  ["core.js?v=suite-31", html],
   ["analyzer.js?v=suite-37", html],
-  ["app.js?v=suite-34", html],
-  ["analyzer-ui.js?v=suite-40", html],
+  ["app.js?v=suite-35", html],
+  ["analyzer-ui.js?v=suite-41", html],
   ["tour.js?v=suite-30", html],
-  ["style.min.css?v=suite-36", html],
-  ["lpu-cgpa-suite-v45", swJs],
+  ["style.min.css?v=suite-37", html],
+  ["lpu-cgpa-suite-v46", swJs],
   ["./modules/dom.js", swJs],
   ["./modules/storage.js", swJs],
   ["./modules/charts.js", swJs],
@@ -102,9 +102,9 @@ for (const [needle, hay] of [
   ["./modules/import-parser.js", swJs],
   ["./vendor/jspdf.umd.min.js", swJs],
   ["./vendor/jspdf.plugin.autotable.min.js", swJs],
-  ["app.js?v=suite-34", swJs],
+  ["app.js?v=suite-35", swJs],
   ["analyzer.js?v=suite-37", swJs],
-  ["analyzer-ui.js?v=suite-40", swJs],
+  ["analyzer-ui.js?v=suite-41", swJs],
   ["tour.js?v=suite-30", swJs],
   ['id="confirm-backdrop"', html],
   ["skip-link", html],
@@ -113,6 +113,9 @@ for (const [needle, hay] of [
   ['id="replay-tour-btn"', html],
   ["lpu-tour-done-v1", fs.readFileSync(path.join(base, "tour.js"), "utf8")],
   ["LPU/DOE/IC/220412/002", html],
+  ["POLICIES_LAST_VERIFIED", coreJs],
+  ["data-policy-verified", html],
+  ["LPU_APP_VERSION", appJs],
   ["computeReappearRequirement", coreJs],
   ["refreshLPUAnalyzer", analyzerUiJs],
   ["lpu-analyzer-v1", analyzerUiJs],
@@ -134,7 +137,8 @@ if (/id="rp-[a-z-]+"[^>]*value="/.test(html)) {
 const visibleText = html
   .replace(/<script[\s\S]*?<\/script>/gi, " ")
   .replace(/<style[\s\S]*?<\/style>/gi, " ")
-  .replace(/<\/?(?:strong|em|code|span|a|i|b)\b[^>]*>/gi, "")
+  .replace(/<span[^>]*data-policy-verified[^>]*><\/span>/gi, "DATE")
+  .replace(/<\/?(?:strong|em|code|span|a|i|b|button)\b[^>]*>/gi, "")
   .replace(/<[^>]+>/g, " ")
   .replace(/\s+/g, " ");
 const punctMatches = visibleText.match(/.{0,20}(?: ,| \.(?![a-z0-9]{2,4}\b|\d)|,,|\.\.(?!\.)).{0,20}/gi);

@@ -3,7 +3,7 @@
  * Owns #view-checker inside the existing SPA without touching other routes.
  * Local storage key: lpu-analyzer-v1 (independent from CGPA calculator data).
  */
-import { escapeHtml as esc, fmt } from "./modules/dom.js";
+import { escapeHtml as esc, fmt, setButtonBusy } from "./modules/dom.js";
 import { readJson, writeJson } from "./modules/storage.js";
 import { extractTextFromPdf, extractTextFromImage } from "./modules/import-parser.js";
 
@@ -151,7 +151,7 @@ function initAnalyzerUI() {
     const pillsEl = document.getElementById("az-subject-pills");
     if (!pillsEl) return;
     if (!state.subjects.length) {
-      pillsEl.innerHTML = `<span class="az-empty-chip">No saved subjects yet &mdash; create one or import your LPU dashboard</span>`;
+      pillsEl.innerHTML = `<span class="az-empty-chip">Add a subject or import your LPU dashboard PDF.</span>`;
       return;
     }
     pillsEl.innerHTML = state.subjects
@@ -220,7 +220,7 @@ function initAnalyzerUI() {
               <input type="number" name="az-max-wt-${esc(c.id)}" step="any" min="0.5" inputmode="decimal" class="az-in" data-field="maxWeight" value="${esc(c.maxWeight)}" placeholder="Weightage" aria-label="Max weightage" />
             </div>
           </td>
-          <td data-label="Score" class="az-contrib-cell"></td>
+          <td data-label="Score" class="az-contrib-cell az-num-col"></td>
           <td class="az-act-cell">
             <button type="button" class="btn-icon del az-del-comp" title="Remove component" aria-label="Remove component">
               <svg class="ico ico-trash" aria-hidden="true"><use href="#ico-trash"></use></svg>
@@ -256,7 +256,7 @@ function initAnalyzerUI() {
               <tr>
                 <th style="width: 42%">Assessment Component</th>
                 <th style="width: 34%">Weightage (Obt / Max)</th>
-                <th style="width: 18%">Score</th>
+                <th class="az-num-col" style="width: 18%">Score</th>
                 <th style="width: 6%"></th>
               </tr>
             </thead>
@@ -689,7 +689,7 @@ function initAnalyzerUI() {
               <input type="number" name="az-rp-mw-${esc(c.id)}" step="any" min="0.5" inputmode="decimal" class="az-rp-in" data-field="maxWeight" value="${esc(c.maxWeight)}" placeholder="Weightage" aria-label="Max weightage" />
             </div>
           </td>
-          <td data-label="Score" class="az-rp-contrib-cell"></td>
+          <td data-label="Score" class="az-rp-contrib-cell az-num-col"></td>
           <td class="az-act-cell">
             <button type="button" class="btn-icon del az-rp-del-comp" title="Remove component" aria-label="Remove component">
               <svg class="ico ico-trash" aria-hidden="true"><use href="#ico-trash"></use></svg>
@@ -720,7 +720,7 @@ function initAnalyzerUI() {
               <tr>
                 <th style="width: 42%">Assessment Component</th>
                 <th style="width: 34%">Weightage (Obt / Max)</th>
-                <th style="width: 18%">Score</th>
+                <th class="az-num-col" style="width: 18%">Score</th>
                 <th style="width: 6%"></th>
               </tr>
             </thead>
@@ -1034,7 +1034,7 @@ function initAnalyzerUI() {
         <div class="controls-group">
           <button type="button" class="btn btn-sm btn-ghost" id="az-v-discard-btn">Discard</button>
           <button type="button" class="btn btn-sm btn-primary" id="az-v-confirm-btn">
-            <svg class="ico ico-check" aria-hidden="true"><use href="#ico-check"></use></svg> Import Selected
+            <svg class="ico ico-check" aria-hidden="true"><use href="#ico-check"></use></svg> Add ${verifyQueue.length} subject${verifyQueue.length > 1 ? "s" : ""}
           </button>
         </div>
       </div>
@@ -1128,6 +1128,8 @@ function initAnalyzerUI() {
 
     async function handleFile(file) {
       if (!file) return;
+      dropzone?.setAttribute("aria-busy", "true");
+      dropzone?.classList.add("is-busy");
       try {
         if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
           const txt = await extractTextFromPdf(file, (m) => setImportStatus(m));
@@ -1141,6 +1143,8 @@ function initAnalyzerUI() {
       } catch (err) {
         setImportStatus(`<svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg> ${esc(err?.message || "Failed to read file.")} You can also paste the text from UMS directly.`, "err");
       } finally {
+        dropzone?.removeAttribute("aria-busy");
+        dropzone?.classList.remove("is-busy");
         if (fileInput) fileInput.value = "";
       }
     }
@@ -1163,7 +1167,14 @@ function initAnalyzerUI() {
         setImportStatus(`<svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg> Paste your LPU Marks Details text first.`, "info");
         return;
       }
-      processExtractedText(txt, "pasted text");
+      setButtonBusy(pasteBtn, true, "Parsing...");
+      requestAnimationFrame(() => {
+        try {
+          processExtractedText(txt, "pasted text");
+        } finally {
+          setButtonBusy(pasteBtn, false);
+        }
+      });
     });
     clearBtn?.addEventListener("click", () => {
       if (pasteArea) pasteArea.value = "";
