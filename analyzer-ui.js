@@ -75,18 +75,18 @@ function initAnalyzerUI() {
           id: A.makeId("rc"),
           type: c.type,
           label: A.getReappearTypeLabel(c.type, rpMode),
-          obtMarks: isInternal ? String(c.obtMarks ?? "") : "",
-          maxMarks: String(c.maxMarks ?? A.getTypeMeta(c.type).defaultMaxMarks),
+          obtMarks: "",
+          maxMarks: "",
           obtWeight: isInternal ? String(c.obtWeight ?? "") : "",
           maxWeight: nextMaxW,
         });
       }
 
       if (!seeded.some((c) => c.type === "attendance")) {
-        seeded.unshift({ id: A.makeId("rc"), type: "attendance", label: "Attendance Marks", obtMarks: "", maxMarks: "5", obtWeight: "", maxWeight: "5" });
+        seeded.unshift({ id: A.makeId("rc"), type: "attendance", label: "Attendance Marks", obtMarks: "", maxMarks: "", obtWeight: "", maxWeight: "" });
       }
       if (!seeded.some((c) => c.type === "ca")) {
-        seeded.splice(1, 0, { id: A.makeId("rc"), type: "ca", label: "Continuous Assessment", obtMarks: "", maxMarks: "100", obtWeight: "", maxWeight: "" });
+        seeded.splice(1, 0, { id: A.makeId("rc"), type: "ca", label: "Continuous Assessment", obtMarks: "", maxMarks: "", obtWeight: "", maxWeight: "" });
       }
       if (!examAdded) {
         seeded.push({
@@ -94,9 +94,9 @@ function initAnalyzerUI() {
           type: "theory_ete",
           label: A.getReappearTypeLabel("theory_ete", rpMode),
           obtMarks: "",
-          maxMarks: "100",
+          maxMarks: "",
           obtWeight: "",
-          maxWeight: sumMteMaxW > 0 ? String(A.round2(40 + sumMteMaxW)) : "",
+          maxWeight: "",
         });
       }
 
@@ -111,10 +111,10 @@ function initAnalyzerUI() {
       code: "",
       name: "",
       components: [
-        { id: A.makeId("c"), type: "attendance", label: "Attendance Marks", obtMarks: "", maxMarks: "5", obtWeight: "", maxWeight: "5" },
-        { id: A.makeId("c"), type: "ca", label: "Continuous Assessment", obtMarks: "", maxMarks: "100", obtWeight: "", maxWeight: "" },
-        { id: A.makeId("c"), type: "obj_mte", label: "Objective Type Mid Term", obtMarks: "", maxMarks: "30", obtWeight: "", maxWeight: "20" },
-        { id: A.makeId("c"), type: "obj_ete", label: "Objective Type End Term", obtMarks: "", maxMarks: "60", obtWeight: "", maxWeight: "" },
+        { id: A.makeId("c"), type: "attendance", label: "Attendance Marks", obtMarks: "", maxMarks: "", obtWeight: "", maxWeight: "" },
+        { id: A.makeId("c"), type: "ca", label: "Continuous Assessment", obtMarks: "", maxMarks: "", obtWeight: "", maxWeight: "" },
+        { id: A.makeId("c"), type: "obj_mte", label: "Objective Type Mid Term", obtMarks: "", maxMarks: "", obtWeight: "", maxWeight: "" },
+        { id: A.makeId("c"), type: "obj_ete", label: "Objective Type End Term", obtMarks: "", maxMarks: "", obtWeight: "", maxWeight: "" },
       ],
     };
   }
@@ -207,22 +207,14 @@ function initAnalyzerUI() {
           <td data-label="Component">
             <select name="az-comp-type-${esc(c.id)}" class="az-comp-type" aria-label="Assessment type">${opts}</select>
           </td>
-          <td data-label="Marks (Obt / Max)">
-            <div class="az-pair">
-              <input type="number" name="az-obt-marks-${esc(c.id)}" step="any" min="0" inputmode="decimal" class="az-in" data-field="obtMarks" value="${esc(c.obtMarks)}" placeholder="Obt" aria-label="Obtained marks" />
-              <span class="az-slash">/</span>
-              <input type="number" name="az-max-marks-${esc(c.id)}" step="any" min="0.5" inputmode="decimal" class="az-in" data-field="maxMarks" value="${esc(c.maxMarks)}" placeholder="Max" aria-label="Max marks" />
-            </div>
-          </td>
           <td data-label="Weightage (Obt / Max)">
             <div class="az-pair">
-              <input type="number" name="az-obt-wt-${esc(c.id)}" step="any" min="0" inputmode="decimal" class="az-in" data-field="obtWeight" value="${esc(c.obtWeight)}" placeholder="Actual" aria-label="Obtained weightage" />
+              <input type="number" name="az-obt-wt-${esc(c.id)}" step="any" min="0" inputmode="decimal" class="az-in" data-field="obtWeight" value="${esc(c.obtWeight)}" placeholder="Obt" aria-label="Obtained weightage" />
               <span class="az-slash">/</span>
-              <input type="number" name="az-max-wt-${esc(c.id)}" step="any" min="0.5" inputmode="decimal" class="az-in" data-field="maxWeight" value="${esc(c.maxWeight)}" placeholder="Max Wt" aria-label="Max weightage" />
+              <input type="number" name="az-max-wt-${esc(c.id)}" step="any" min="0.5" inputmode="decimal" class="az-in" data-field="maxWeight" value="${esc(c.maxWeight)}" placeholder="Weightage" aria-label="Max weightage" />
             </div>
           </td>
-          <td data-label="Contribution" class="az-contrib-cell"></td>
-          <td data-label="Source" class="az-source-cell"></td>
+          <td data-label="Score" class="az-contrib-cell"></td>
           <td class="az-act-cell">
             <button type="button" class="btn-icon del az-del-comp" title="Remove component" aria-label="Remove component">
               <svg class="ico ico-trash" aria-hidden="true"><use href="#ico-trash"></use></svg>
@@ -256,12 +248,10 @@ function initAnalyzerUI() {
           <table class="az-table">
             <thead>
               <tr>
-                <th style="width: 28%">Assessment Component</th>
-                <th style="width: 22%">Marks (Obt / Max)</th>
-                <th style="width: 22%">Weightage (Obt / Max)</th>
-                <th style="width: 14%">Contribution</th>
-                <th style="width: 10%">Source</th>
-                <th style="width: 4%"></th>
+                <th style="width: 42%">Assessment Component</th>
+                <th style="width: 34%">Weightage (Obt / Max)</th>
+                <th style="width: 18%">Score</th>
+                <th style="width: 6%"></th>
               </tr>
             </thead>
             <tbody id="az-comp-tbody">${rowsHtml}</tbody>
@@ -275,7 +265,7 @@ function initAnalyzerUI() {
               <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg> Add Component
             </button>
           </div>
-          <span class="hint-sm">Leave <strong>Weightage Obtained</strong> blank to estimate from raw marks.</span>
+          <span class="hint-sm">Enter <strong>Obt</strong> and <strong>Weightage</strong> from UMS &rarr; View Marks.</span>
         </div>
       </div>
 
@@ -335,7 +325,6 @@ function initAnalyzerUI() {
         const meta = A.getTypeMeta(e.target.value);
         comp.type = meta.key;
         comp.label = meta.label;
-        if (!comp.maxMarks) comp.maxMarks = String(meta.defaultMaxMarks);
         saveState();
         updateRegularOutputs(sub);
         renderSubjectBar();
@@ -344,6 +333,8 @@ function initAnalyzerUI() {
       tr.querySelectorAll(".az-in").forEach((inp) => {
         inp.addEventListener("input", (e) => {
           comp[inp.dataset.field] = e.target.value;
+          comp.obtMarks = "";
+          comp.maxMarks = "";
           saveState();
           updateRegularOutputs(sub);
           renderSubjectBar();
@@ -366,7 +357,7 @@ function initAnalyzerUI() {
         type: meta.key,
         label: meta.label,
         obtMarks: "",
-        maxMarks: String(meta.defaultMaxMarks),
+        maxMarks: "",
         obtWeight: "",
         maxWeight: "",
       });
@@ -410,10 +401,13 @@ function initAnalyzerUI() {
     lines.push(title);
     lines.push("----------------------------------------");
     res.rows.forEach((r) => {
-      const rawTxt = r.obtMarks !== null && r.maxMarks !== null ? `${fmt(r.obtMarks)}/${fmt(r.maxMarks)}` : "--";
       const wtTxt = r.effectiveWeight !== null && r.maxWeight !== null ? `${fmt(r.effectiveWeight)}/${fmt(r.maxWeight)}` : `--/${fmt(r.maxWeight || 0)}`;
-      const tag = r.source === "actual" ? "Actual" : r.source === "estimated" ? "Estimated" : "Pending";
-      lines.push(`${r.label}: ${rawTxt} marks | ${wtTxt} wt (${tag})`);
+      if (r.obtMarks !== null && r.maxMarks !== null) {
+        const tag = r.source === "actual" ? "Actual" : r.source === "estimated" ? "Estimated" : "Pending";
+        lines.push(`${r.label}: ${fmt(r.obtMarks)}/${fmt(r.maxMarks)} marks | ${wtTxt} wt (${tag})`);
+      } else {
+        lines.push(`${r.label}: ${wtTxt} wt`);
+      }
     });
     lines.push("----------------------------------------");
     lines.push(`Final Score : ${res.totals.maxWeight > 0 ? `${fmt(res.totals.effectiveWeight)} / ${fmt(res.totals.maxWeight)}` : "--"}`);
@@ -481,33 +475,23 @@ function initAnalyzerUI() {
     const res = A.analyzeSubject(sub);
     const hasScored = res.rows.some((r) => r.effectiveWeight !== null);
 
-    // Per-row contribution & source badge
+    // Per-row score & status
     res.rows.forEach((r) => {
       const tr = document.querySelector(`#az-comp-tbody tr[data-comp-id="${CSS.escape(r.id)}"]`);
       if (!tr) return;
       tr.classList.toggle("az-row-err", r.rowErrors.length > 0);
       const contrib = tr.querySelector(".az-contrib-cell");
-      const src = tr.querySelector(".az-source-cell");
       if (contrib) {
-        if (r.effectiveWeight !== null && r.maxWeight !== null) {
-          const ceilHint =
-            r.source === "estimated" && r.ceilEstimate !== null && Math.abs(r.ceilEstimate - r.effectiveWeight) > 0.01
-              ? `<small class="az-sub">LPU ~${r.ceilEstimate}</small>`
-              : r.rawPct !== null
-                ? `<small class="az-sub">${r.rawPct.toFixed(1)}% raw</small>`
-                : "";
-          contrib.innerHTML = `<span class="mono"><strong>${fmt(r.effectiveWeight)}</strong> / ${fmt(r.maxWeight)}</span>${ceilHint}`;
+        if (r.rowErrors.length) {
+          contrib.innerHTML = `<span class="az-src-pill err" title="${esc(r.rowErrors.join(" "))}">Error</span>`;
+        } else if (r.effectiveWeight !== null && r.maxWeight !== null) {
+          const pct = r.maxWeight > 0 ? ((r.effectiveWeight / r.maxWeight) * 100).toFixed(0) : null;
+          contrib.innerHTML = `<span class="mono"><strong>${fmt(r.effectiveWeight)}</strong> / ${fmt(r.maxWeight)}</span>${pct !== null ? `<small class="az-sub">${pct}%</small>` : ""}`;
         } else if (r.maxWeight !== null) {
           contrib.innerHTML = `<span class="mono az-muted">-- / ${fmt(r.maxWeight)}</span>`;
         } else {
-          contrib.innerHTML = `<span class="mono az-muted">--</span>`;
+          contrib.innerHTML = `<span class="az-muted">--</span>`;
         }
-      }
-      if (src) {
-        if (r.rowErrors.length) src.innerHTML = `<span class="az-src-pill err" title="${esc(r.rowErrors.join(" "))}">Error</span>`;
-        else if (r.source === "actual") src.innerHTML = `<span class="az-src-pill ok">Actual</span>`;
-        else if (r.source === "estimated") src.innerHTML = `<span class="az-src-pill est">Estimated</span>`;
-        else src.innerHTML = `<span class="az-src-pill pend">Pending</span>`;
       }
     });
 
@@ -652,10 +636,8 @@ function initAnalyzerUI() {
     lines.push("----------------------------------------");
     res.rows.forEach((r) => {
       const label = A.getReappearTypeLabel(r.type, rpMode);
-      const rawTxt = r.obtMarks !== null && r.maxMarks !== null ? `${fmt(r.obtMarks)}/${fmt(r.maxMarks)}` : "--";
       const wtTxt = r.effectiveWeight !== null && r.maxWeight !== null ? `${fmt(r.effectiveWeight)}/${fmt(r.maxWeight)}` : `--/${fmt(r.maxWeight || 0)}`;
-      const tag = r.source === "actual" ? "Actual" : r.source === "estimated" ? "Estimated" : "Pending";
-      lines.push(`${label}: ${rawTxt} marks | ${wtTxt} wt (${tag})`);
+      lines.push(`${label}: ${wtTxt} wt`);
     });
     lines.push("----------------------------------------");
     lines.push(`Final Score : ${res.totals.maxWeight > 0 ? `${fmt(res.totals.effectiveWeight)} / ${fmt(res.totals.maxWeight)}` : "--"}`);
@@ -694,22 +676,14 @@ function initAnalyzerUI() {
           <td data-label="Component">
             <select name="az-rp-type-${esc(c.id)}" class="az-rp-type" aria-label="Assessment type">${opts}</select>
           </td>
-          <td data-label="Marks (Obt / Max)">
-            <div class="az-pair">
-              <input type="number" name="az-rp-om-${esc(c.id)}" step="any" min="0" inputmode="decimal" class="az-rp-in" data-field="obtMarks" value="${esc(c.obtMarks)}" placeholder="Obt" aria-label="Obtained marks" />
-              <span class="az-slash">/</span>
-              <input type="number" name="az-rp-mm-${esc(c.id)}" step="any" min="0.5" inputmode="decimal" class="az-rp-in" data-field="maxMarks" value="${esc(c.maxMarks)}" placeholder="Max" aria-label="Max marks" />
-            </div>
-          </td>
           <td data-label="Weightage (Obt / Max)">
             <div class="az-pair">
-              <input type="number" name="az-rp-ow-${esc(c.id)}" step="any" min="0" inputmode="decimal" class="az-rp-in" data-field="obtWeight" value="${esc(c.obtWeight)}" placeholder="Actual" aria-label="Obtained weightage" />
+              <input type="number" name="az-rp-ow-${esc(c.id)}" step="any" min="0" inputmode="decimal" class="az-rp-in" data-field="obtWeight" value="${esc(c.obtWeight)}" placeholder="Obt" aria-label="Obtained weightage" />
               <span class="az-slash">/</span>
-              <input type="number" name="az-rp-mw-${esc(c.id)}" step="any" min="0.5" inputmode="decimal" class="az-rp-in" data-field="maxWeight" value="${esc(c.maxWeight)}" placeholder="Max Wt" aria-label="Max weightage" />
+              <input type="number" name="az-rp-mw-${esc(c.id)}" step="any" min="0.5" inputmode="decimal" class="az-rp-in" data-field="maxWeight" value="${esc(c.maxWeight)}" placeholder="Weightage" aria-label="Max weightage" />
             </div>
           </td>
-          <td data-label="Contribution" class="az-rp-contrib-cell"></td>
-          <td data-label="Source" class="az-rp-source-cell"></td>
+          <td data-label="Score" class="az-rp-contrib-cell"></td>
           <td class="az-act-cell">
             <button type="button" class="btn-icon del az-rp-del-comp" title="Remove component" aria-label="Remove component">
               <svg class="ico ico-trash" aria-hidden="true"><use href="#ico-trash"></use></svg>
@@ -738,12 +712,10 @@ function initAnalyzerUI() {
           <table class="az-table">
             <thead>
               <tr>
-                <th style="width: 28%">Assessment Component</th>
-                <th style="width: 22%">Marks (Obt / Max)</th>
-                <th style="width: 22%">Weightage (Obt / Max)</th>
-                <th style="width: 14%">Contribution</th>
-                <th style="width: 10%">Source</th>
-                <th style="width: 4%"></th>
+                <th style="width: 42%">Assessment Component</th>
+                <th style="width: 34%">Weightage (Obt / Max)</th>
+                <th style="width: 18%">Score</th>
+                <th style="width: 6%"></th>
               </tr>
             </thead>
             <tbody id="az-rp-tbody">${rowsHtml}</tbody>
@@ -805,6 +777,8 @@ function initAnalyzerUI() {
       tr.querySelectorAll(".az-rp-in").forEach((inp) => {
         inp.addEventListener("input", (e) => {
           comp[inp.dataset.field] = e.target.value;
+          comp.obtMarks = "";
+          comp.maxMarks = "";
           updateReappearOutputs(sub);
         });
       });
@@ -823,7 +797,7 @@ function initAnalyzerUI() {
         type: meta.key,
         label: A.getReappearTypeLabel(meta.key, rpMode),
         obtMarks: "",
-        maxMarks: String(meta.defaultMaxMarks),
+        maxMarks: "",
         obtWeight: "",
         maxWeight: "",
       });
@@ -863,22 +837,17 @@ function initAnalyzerUI() {
       if (!tr) return;
       tr.classList.toggle("az-row-err", r.rowErrors.length > 0);
       const contrib = tr.querySelector(".az-rp-contrib-cell");
-      const src = tr.querySelector(".az-rp-source-cell");
       if (contrib) {
-        if (r.effectiveWeight !== null && r.maxWeight !== null) {
-          const hint = r.rawPct !== null ? `<small class="az-sub">${r.rawPct.toFixed(1)}% raw</small>` : "";
-          contrib.innerHTML = `<span class="mono"><strong>${fmt(r.effectiveWeight)}</strong> / ${fmt(r.maxWeight)}</span>${hint}`;
+        if (r.rowErrors.length) {
+          contrib.innerHTML = `<span class="az-src-pill err" title="${esc(r.rowErrors.join(" "))}">Error</span>`;
+        } else if (r.effectiveWeight !== null && r.maxWeight !== null) {
+          const pct = r.maxWeight > 0 ? ((r.effectiveWeight / r.maxWeight) * 100).toFixed(0) : null;
+          contrib.innerHTML = `<span class="mono"><strong>${fmt(r.effectiveWeight)}</strong> / ${fmt(r.maxWeight)}</span>${pct !== null ? `<small class="az-sub">${pct}%</small>` : ""}`;
         } else if (r.maxWeight !== null) {
           contrib.innerHTML = `<span class="mono az-muted">-- / ${fmt(r.maxWeight)}</span>`;
         } else {
-          contrib.innerHTML = `<span class="mono az-muted">--</span>`;
+          contrib.innerHTML = `<span class="az-muted">--</span>`;
         }
-      }
-      if (src) {
-        if (r.rowErrors.length) src.innerHTML = `<span class="az-src-pill err" title="${esc(r.rowErrors.join(" "))}">Error</span>`;
-        else if (r.source === "actual") src.innerHTML = `<span class="az-src-pill ok">Actual</span>`;
-        else if (r.source === "estimated") src.innerHTML = `<span class="az-src-pill est">Estimated</span>`;
-        else src.innerHTML = `<span class="az-src-pill pend">Pending</span>`;
       }
     });
 
