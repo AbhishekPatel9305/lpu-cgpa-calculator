@@ -20,9 +20,11 @@ function initAnalyzerUI() {
         subjects: raw.subjects,
         activeId: raw.activeId || (raw.subjects[0] ? raw.subjects[0].id : null),
         targetScore: Number.isFinite(Number(raw.targetScore)) ? Number(raw.targetScore) : 40,
+        rpConfig: raw.rpConfig && typeof raw.rpConfig === "object" ? raw.rpConfig : {},
+        rpMode: raw.rpMode === "improvement" ? "improvement" : "reappear",
       };
     }
-    return { subjects: [], activeId: null, targetScore: 40 };
+    return { subjects: [], activeId: null, targetScore: 40, rpConfig: {}, rpMode: "reappear" };
   }
 
   function saveState() {
@@ -30,13 +32,15 @@ function initAnalyzerUI() {
       subjects: state.subjects,
       activeId: state.activeId,
       targetScore: state.targetScore,
+      rpConfig,
+      rpMode,
     });
   }
 
   const state = loadState();
   let activeTab = "regular";
-  let rpMode = "reappear"; // "reappear" | "improvement"
-  let rpConfig = {}; // { [subId]: { customRetention, replacedIds, combinedPct, overrides } }
+  let rpMode = state.rpMode || "reappear"; // "reappear" | "improvement"
+  let rpConfig = state.rpConfig && typeof state.rpConfig === "object" ? state.rpConfig : {}; // persisted per subject
   let verifyQueue = []; // Parsed subjects awaiting user verification
 
   function getActiveSubject() {
@@ -101,6 +105,7 @@ function initAnalyzerUI() {
       }
 
       rpConfig[sub.id] = { components: seeded };
+      saveState();
     }
     return rpConfig[sub.id];
   }
@@ -760,6 +765,7 @@ function initAnalyzerUI() {
         rpSub.components.forEach((c) => {
           c.label = A.getReappearTypeLabel(c.type, rpMode);
         });
+        saveState();
         renderReappearTab();
       });
     });
@@ -772,6 +778,7 @@ function initAnalyzerUI() {
         const key = e.target.value;
         comp.type = key;
         comp.label = A.getReappearTypeLabel(key, rpMode);
+        saveState();
         updateReappearOutputs(sub);
       });
       tr.querySelectorAll(".az-rp-in").forEach((inp) => {
@@ -779,11 +786,13 @@ function initAnalyzerUI() {
           comp[inp.dataset.field] = e.target.value;
           comp.obtMarks = "";
           comp.maxMarks = "";
+          saveState();
           updateReappearOutputs(sub);
         });
       });
       tr.querySelector(".az-rp-del-comp")?.addEventListener("click", () => {
         rpSub.components = rpSub.components.filter((x) => x.id !== comp.id);
+        saveState();
         renderReappearTab();
       });
     });
@@ -801,11 +810,13 @@ function initAnalyzerUI() {
         obtWeight: "",
         maxWeight: "",
       });
+      saveState();
       renderReappearTab();
     });
 
     document.getElementById("az-rp-sync-btn")?.addEventListener("click", () => {
       delete rpConfig[sub.id];
+      saveState();
       renderReappearTab();
     });
 

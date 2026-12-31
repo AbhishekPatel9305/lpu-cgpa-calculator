@@ -293,11 +293,21 @@ function bootApp() {
     });
   }
 
-  function saveData() {
-    if (writeJson(STORAGE_KEY, serializeData())) {
-      const lbl = document.getElementById("last-saved-label");
+  let storageWarned = false;
+  function saveData(prefetchedTerms) {
+    const data = Array.isArray(prefetchedTerms) ? prefetchedTerms : serializeData();
+    const ok = writeJson(STORAGE_KEY, data);
+    const lbl = document.getElementById("last-saved-label");
+    if (ok) {
       if (lbl) lbl.textContent = `Saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    } else {
+      if (lbl) lbl.textContent = "Save failed";
+      if (!storageWarned) {
+        storageWarned = true;
+        showToast("Could not save — browser storage is blocked. Export a backup before closing this tab.");
+      }
     }
+    return ok;
   }
 
   function validateInput(input, min, max, label) {
@@ -395,14 +405,23 @@ function bootApp() {
       creditsInput.value = saved.credits ?? "";
     }
 
-    const onEdit = () => {
+    const errEl = card.querySelector(".quick-row-error");
+    const updateQuickErrors = () => {
       validateInput(tgpaInput, 0, 10, "TGPA");
       validateInput(creditsInput, 1, 60, "Credits");
-      recomputeAll();
-      saveData();
+      if (errEl) {
+        const msgs = [tgpaInput.validationMessage, creditsInput.validationMessage].filter(Boolean);
+        errEl.textContent = msgs.join(" · ");
+      }
+    };
+    const onEdit = () => {
+      updateQuickErrors();
+      const terms = recomputeAll();
+      saveData(terms);
     };
     tgpaInput.addEventListener("input", onEdit);
     creditsInput.addEventListener("input", onEdit);
+    updateQuickErrors();
     wireCardHeaderActions(card);
     semestersContainer.appendChild(card);
     renumberSemesters();
@@ -480,17 +499,16 @@ function bootApp() {
 
     [nameInput, creditInput, marksInput, gradeSelect].forEach((input) => {
       const handle = () => {
-        if (input === creditInput) validateInput(input, 0.5, 10, "Credits");
+        if (input === creditInput) validateInput(input, 0, 10, "Credits");
         if (input === marksInput) validateInput(input, 0, 100, "Marks");
         const errEl = row.querySelector(".row-error");
         if (errEl) {
           const msgs = [];
-          if (creditInput.getAttribute("aria-invalid") === "true") msgs.push("Credits: 0.5–10");
+          if (creditInput.getAttribute("aria-invalid") === "true") msgs.push("Credits: 0–10");
           if (typeSelector.value === "marks" && marksInput.getAttribute("aria-invalid") === "true") msgs.push("Marks: 0–100");
           errEl.textContent = msgs.join(" · ");
         }
-        recomputeAll();
-        saveData();
+        saveData(recomputeAll());
       };
       input.addEventListener("input", handle);
       input.addEventListener("change", handle);
@@ -641,6 +659,7 @@ function bootApp() {
 
     renderTrendChart(overall.termResults);
     renderGradeDistribution(overall.gradeCredits);
+    return terms;
   }
 
   function renderTrendChart(termResults) {
@@ -674,8 +693,25 @@ function bootApp() {
     recomputeAll();
   }
 
-  function loadSampleDemo() {
+  function hasUserContent(terms) {
+    return (Array.isArray(terms) ? terms : []).some((t) => {
+      if (t?.mode === "quick") return String(t.tgpa || "").trim() !== "" || String(t.credits || "").trim() !== "";
+      return (Array.isArray(t?.subjects) ? t.subjects : []).some(
+        (s) => String(s?.name || "").trim() !== "" || String(s?.credits || "").trim() !== "" || String(s?.marks || "").trim() !== ""
+      );
+    });
+  }
+
+  async function loadSampleDemo() {
     const snapshot = serializeData();
+    if (hasUserContent(snapshot)) {
+      const ok = await openConfirm(
+        "Load Sample Data",
+        "This will replace the terms you've entered with demo data.",
+        "Load Sample"
+      );
+      if (!ok) return;
+    }
     const sample = [
       { mode: "quick", collapsed: true, tgpa: "7.62", credits: "22" },
       { mode: "quick", collapsed: true, tgpa: "8.18", credits: "21" },
@@ -1334,8 +1370,9 @@ function bootApp() {
       else closeCmd();
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
       e.preventDefault();
-      saveData();
-      showToast("All entries are saved locally in your browser.");
+      const ok = saveData();
+      if (ok) showToast("All entries are saved locally in your browser.");
+      else showToast("Could not save — browser storage is blocked.");
     } else if (e.key === "Escape") {
       if (confirmBackdrop && !confirmBackdrop.classList.contains("hidden")) closeConfirm(false);
       if (trustBackdrop && !trustBackdrop.classList.contains("hidden")) closeTrustModal();
