@@ -34,6 +34,25 @@ export function copyWithFallback(text) {
   return Promise.resolve(fallbackExecCopy(text));
 }
 
+export function setButtonBusy(btn, busy, busyLabel = "Working...") {
+  if (!btn) return;
+  if (busy) {
+    if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+    if ("disabled" in btn) btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+    btn.classList.add("is-busy");
+    btn.innerHTML = `<svg class="ico ico-spinner ico-spin" aria-hidden="true"><use href="#ico-spinner"></use></svg><span>${escapeHtml(busyLabel)}</span>`;
+  } else {
+    if ("disabled" in btn) btn.disabled = false;
+    btn.removeAttribute("aria-busy");
+    btn.classList.remove("is-busy");
+    if (btn.dataset.origHtml) {
+      btn.innerHTML = btn.dataset.origHtml;
+      delete btn.dataset.origHtml;
+    }
+  }
+}
+
 export function loadScript(src, errorMessage) {
   return new Promise((resolve, reject) => {
     const existing = document.querySelector(`script[src="${src}"]`);

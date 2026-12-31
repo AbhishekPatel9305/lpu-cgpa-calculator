@@ -4,7 +4,14 @@ export function renderTrendChart(wrap, termResults, chartGoal) {
   const valid = termResults.filter((t) => t.valid);
 
   if (!valid.length) {
-    wrap.innerHTML = `<div class="trend-empty">Enter marks or click <strong>Load Sample</strong> to plot your TGPA trend.</div>`;
+    wrap.innerHTML = `<div class="trend-empty">
+      <svg class="ico ico-chart-line" aria-hidden="true"><use href="#ico-chart-line"></use></svg>
+      <span>Enter marks to plot your term-by-term TGPA trend.</span>
+      <button type="button" class="btn btn-xs" data-empty-sample="1">Load Sample</button>
+    </div>`;
+    wrap.querySelector("[data-empty-sample]")?.addEventListener("click", () => {
+      document.getElementById("hero-demo-btn")?.click();
+    });
     return;
   }
 
@@ -80,7 +87,10 @@ export function renderGradeDistribution(wrap, dist, gradeMeta) {
   const entries = gradeMeta.filter((g) => (dist[g.grade] || 0) > 0);
   const total = entries.reduce((sum, g) => sum + dist[g.grade], 0);
   if (!total) {
-    wrap.innerHTML = `<div class="trend-empty">Detailed subject grades appear here as a credit-weighted breakdown bar.</div>`;
+    wrap.innerHTML = `<div class="trend-empty">
+      <svg class="ico ico-table" aria-hidden="true"><use href="#ico-table"></use></svg>
+      <span>Detailed subject grades appear here as a credit-weighted breakdown bar.</span>
+    </div>`;
     return;
   }
   const bar = entries

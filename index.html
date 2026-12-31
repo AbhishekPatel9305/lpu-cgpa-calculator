@@ -53,7 +53,7 @@
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="style.min.css?v=suite-36" />
+    <link rel="stylesheet" href="style.min.css?v=suite-37" />
     <link
       rel="preload"
       as="style"
@@ -165,7 +165,7 @@
           <div>
             <span class="hero-kicker">Unofficial &middot; Student-Built for LPU</span>
             <h1>LPU <span class="hero-accent">CGPA</span> Calculator</h1>
-            <p class="hero-sub">TGPA, CGPA, and percentage calculation on LPU&rsquo;s 10-point scale. Not affiliated with LPU.</p>
+            <p class="hero-sub"><button type="button" class="gloss-term" aria-describedby="gloss-tgpa">TGPA</button>, CGPA, and percentage calculation on LPU&rsquo;s 10-point scale. Not affiliated with LPU.</p>
           </div>
           <div class="hero-actions no-print">
             <span class="header-credit">
@@ -231,17 +231,17 @@
                 </summary>
                 <div class="calc-more-popover" role="menu">
                   <div class="calc-more-group-label">Export</div>
-                  <button type="button" id="copy-summary-btn" class="calc-more-item" role="menuitem" title="Copy formatted subject-wise summary">
-                    <svg class="ico ico-copy" aria-hidden="true"><use href="#ico-copy"></use></svg><span>Copy Summary</span>
+                  <button type="button" id="copy-summary-btn" class="calc-more-item calc-more-item-desc" role="menuitem" title="Copy formatted subject-wise summary">
+                    <svg class="ico ico-copy" aria-hidden="true"><use href="#ico-copy"></use></svg><span><strong>Copy Summary</strong><small>Paste anywhere as text</small></span>
                   </button>
-                  <button type="button" id="export-pdf-btn" class="calc-more-item" role="menuitem" title="Download formatted A4 PDF report">
-                    <svg class="ico ico-file-pdf" aria-hidden="true"><use href="#ico-file-pdf"></use></svg><span>PDF Report</span>
+                  <button type="button" id="export-pdf-btn" class="calc-more-item calc-more-item-desc" role="menuitem" title="Download formatted A4 PDF report">
+                    <svg class="ico ico-file-pdf" aria-hidden="true"><use href="#ico-file-pdf"></use></svg><span><strong>PDF Report</strong><small>Download A4 PDF file</small></span>
                   </button>
-                  <button type="button" id="print-btn" class="calc-more-item" role="menuitem" title="Print formatted A4 report">
-                    <svg class="ico ico-print" aria-hidden="true"><use href="#ico-print"></use></svg><span>Print Report</span>
+                  <button type="button" id="print-btn" class="calc-more-item calc-more-item-desc" role="menuitem" title="Print formatted A4 report">
+                    <svg class="ico ico-print" aria-hidden="true"><use href="#ico-print"></use></svg><span><strong>Print Report</strong><small>Send to printer or Save PDF</small></span>
                   </button>
-                  <button type="button" id="open-info-btn" class="calc-more-item" role="menuitem" title="Add optional Name & Reg. No. for PDF and Print">
-                    <svg class="ico ico-id-card" aria-hidden="true"><use href="#ico-id-card"></use></svg><span>Report Details</span>
+                  <button type="button" id="open-info-btn" class="calc-more-item calc-more-item-desc" role="menuitem" title="Add optional Name & Reg. No. for PDF and Print">
+                    <svg class="ico ico-id-card" aria-hidden="true"><use href="#ico-id-card"></use></svg><span><strong>Report Details</strong><small>Optional name &amp; reg. no.</small></span>
                   </button>
 
                   <div class="calc-more-group-label">Plan</div>
@@ -256,7 +256,7 @@
                   <button type="button" id="export-json-btn" class="calc-more-item" role="menuitem" title="Download JSON backup of all saved data">
                     <svg class="ico ico-download" aria-hidden="true"><use href="#ico-download"></use></svg><span>Backup Data</span>
                   </button>
-                  <label for="import-json-input" class="calc-more-item" role="menuitem" title="Restore data from a JSON backup file">
+                  <label for="import-json-input" id="restore-backup-label" class="calc-more-item" role="menuitem" title="Restore data from a JSON backup file">
                     <svg class="ico ico-file-import" aria-hidden="true"><use href="#ico-file-import"></use></svg><span>Restore Backup</span>
                     <input type="file" id="import-json-input" accept=".json,application/json" class="sr-only" />
                   </label>
@@ -282,7 +282,7 @@
 
             <div class="disclaimer-box">
               <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
-              <p>Unofficial student-built tool &middot; LPU 10-point scale &middot; CGPA &times; 10 &middot; entries stay in your browser.</p>
+              <p>Unofficial student-built tool &mdash; not affiliated with LPU. Entries stay in your browser.</p>
             </div>
           </div>
 
@@ -421,16 +421,16 @@
         </div>
 
         <div class="tool-grid-asym">
-          <div class="panel" style="text-align: center">
+          <div class="panel att-hero-panel">
             <span class="section-kicker">Live Status</span>
-            <div class="gauge-wrap lg" style="margin-top: 8px">
+            <div class="gauge-wrap lg att-gauge-dominant">
               <svg class="gauge-svg" viewBox="0 0 140 140" aria-hidden="true">
                 <circle class="gauge-ticks" cx="70" cy="70" r="65"></circle>
                 <circle class="gauge-track" cx="70" cy="70" r="56"></circle>
                 <circle class="gauge-arc" id="att-gauge-arc" cx="70" cy="70" r="56"></circle>
               </svg>
-              <div class="gauge-center">
-                <span class="stat-val" id="att-dial-pct">--</span>
+              <div class="gauge-center" aria-live="polite">
+                <span class="stat-val att-hero-val" id="att-dial-pct">--</span>
                 <small id="att-dial-label">Enter data</small>
               </div>
             </div>
@@ -438,11 +438,11 @@
               <div class="att-bar-fill" id="att-bar-fill"></div>
             </div>
             <div class="att-meta-row">
-              <span class="att-zone-pill bonus" id="att-zone-pill">No data yet</span>
-              <span class="att-zone-pill bonus" id="att-bonus-pill">Bonus: —</span>
+              <span class="att-zone-pill att-zone-hero bonus" id="att-zone-pill">No data yet</span>
+              <span class="att-zone-pill bonus" id="att-bonus-pill">Bonus: &mdash;</span>
             </div>
-            <p class="criteria-note" style="margin-top: 8px">
-              <strong>65–74.9%</strong> requires approved Medical/DL condonation. *Indicative
+            <p class="criteria-note">
+              <strong>65&ndash;74.9%</strong> requires approved Medical/DL condonation. *Indicative
               attendance bonus tier (verify per course outline).
             </p>
           </div>
@@ -500,6 +500,11 @@
           </form>
           <div class="course-list" id="course-tracker-list"></div>
         </div>
+
+        <div class="disclaimer-box">
+          <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
+          <p>Unofficial student-built tool &mdash; not affiliated with LPU. Entries stay in your browser.</p>
+        </div>
       </section>
 
       <!-- ================================================================ -->
@@ -540,13 +545,13 @@
               <tbody>
                 <tr>
                   <td>Theory</td>
-                  <td data-label="Exam Minimum (Marks)">At least 30% in ETE, or 30% combined in MTE and ETE.</td>
-                  <td data-label="Overall Minimum">Attendance + CA + MTE + ETE &ge; 40.</td>
+                  <td data-label="Exam Minimum (Marks)">At least 30% in <button type="button" class="gloss-term" aria-describedby="gloss-ete">ETE</button>, or 30% combined in <button type="button" class="gloss-term" aria-describedby="gloss-mte">MTE</button> and ETE.</td>
+                  <td data-label="Overall Minimum">Attendance + <button type="button" class="gloss-term" aria-describedby="gloss-ca">CA</button> + MTE + ETE &ge; 40.</td>
                   <td data-label="Reappear Chances">5 chances</td>
                 </tr>
                 <tr>
                   <td>Theory + Practical</td>
-                  <td data-label="Exam Minimum (Marks)">30% in Theory ETE (or MTE + ETE) and 30% in End-Term Practical (ETP).</td>
+                  <td data-label="Exam Minimum (Marks)">30% in Theory ETE (or MTE + ETE) and 30% in End-Term Practical (<button type="button" class="gloss-term" aria-describedby="gloss-etp">ETP</button>).</td>
                   <td data-label="Overall Minimum">Attendance + CA + Theory + Practical &ge; 40.</td>
                   <td data-label="Reappear Chances">5 chances</td>
                 </tr>
@@ -624,8 +629,12 @@
         <p class="criteria-note" style="margin-top: 8px">
           Sources: Circular <code>LPU/DOE/IC/220412/002</code>, transcript notes, and
           <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener noreferrer">LPU Grading System Guide</a>.
-          <strong>Last verified: December 29, 2026</strong>. Always verify course-specific instructions on UMS.
+          <strong>Policies last verified: <span data-policy-verified></span></strong>. Always verify course-specific instructions on UMS.
         </p>
+        <div class="disclaimer-box">
+          <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
+          <p>Unofficial student-built tool &mdash; not affiliated with LPU. Entries stay in your browser.</p>
+        </div>
       </section>
 
       <!-- ================================================================ -->
@@ -663,13 +672,13 @@
         <!-- 3-Tab Editorial Workspace -->
         <div class="az-tabs" role="tablist" aria-label="Analyzer views">
           <button type="button" id="az-tabbtn-regular" class="az-tab active" role="tab" aria-selected="true" aria-controls="az-tab-regular" tabindex="0" data-az-tab="regular">
-            <svg class="ico ico-table-list" aria-hidden="true"><use href="#ico-table-list"></use></svg><span>Marks Analyzer</span>
+            <svg class="ico ico-table-list" aria-hidden="true"><use href="#ico-table-list"></use></svg><span>Result</span>
           </button>
           <button type="button" id="az-tabbtn-reappear" class="az-tab" role="tab" aria-selected="false" aria-controls="az-tab-reappear" tabindex="-1" data-az-tab="reappear">
-            <svg class="ico ico-rotate-right" aria-hidden="true"><use href="#ico-rotate-right"></use></svg><span>Reappear &amp; Improvement</span>
+            <svg class="ico ico-rotate-right" aria-hidden="true"><use href="#ico-rotate-right"></use></svg><span>Reappear</span>
           </button>
           <button type="button" id="az-tabbtn-import" class="az-tab" role="tab" aria-selected="false" aria-controls="az-tab-import" tabindex="-1" data-az-tab="import">
-            <svg class="ico ico-file-arrow-up" aria-hidden="true"><use href="#ico-file-arrow-up"></use></svg><span>Import PDF / Text</span>
+            <svg class="ico ico-file-arrow-up" aria-hidden="true"><use href="#ico-file-arrow-up"></use></svg><span>Import</span>
           </button>
         </div>
 
@@ -699,36 +708,44 @@
               You will always verify extracted rows before anything is saved.
             </p>
 
-            <div class="az-import-grid">
-              <label class="az-dropzone" id="az-dropzone" for="az-file-input">
-                <input type="file" id="az-file-input" accept=".pdf,image/png,image/jpeg,image/webp" class="sr-only" />
-                <svg class="ico ico-cloud-arrow-up" aria-hidden="true"><use href="#ico-cloud-arrow-up"></use></svg>
-                <strong>Upload PDF or Screenshot</strong>
-                <span>Supports LPU Dashboard .pdf, .png, .jpg, .webp</span>
-                <small>PDF text &amp; OCR run locally only when you upload a file.</small>
-              </label>
+            <div class="az-import-flow">
+              <div class="az-import-step">
+                <span class="az-step-badge">Step 1 &middot; Upload or Paste</span>
+                <label class="az-dropzone" id="az-dropzone" for="az-file-input">
+                  <input type="file" id="az-file-input" accept=".pdf,image/png,image/jpeg,image/webp" class="sr-only" />
+                  <svg class="ico ico-cloud-arrow-up" aria-hidden="true"><use href="#ico-cloud-arrow-up"></use></svg>
+                  <strong>Upload PDF or Screenshot</strong>
+                  <span>Supports LPU Dashboard .pdf, .png, .jpg, .webp</span>
+                  <small>PDF text &amp; OCR run locally only when you upload a file.</small>
+                </label>
 
-              <div class="az-paste-box">
-                <label for="az-paste-textarea">Or Paste Text from UMS Marks Details</label>
-                <textarea
-                  id="az-paste-textarea"
-                  class="ums-textarea"
-                  placeholder="Paste one or more subjects copied from Student Dashboard, e.g.:&#10;CHE110 : ENVIRONMENTAL STUDIES&#10;Attendance Marks 5/5 5/5&#10;Continuous Assessment 54/100 22/40&#10;Objective Type End Term 10/60 6/35"
-                ></textarea>
-                <div class="az-paste-actions">
-                  <button type="button" class="btn btn-sm btn-primary" id="az-parse-text-btn">
-                    <svg class="ico ico-wand-magic-sparkles" aria-hidden="true"><use href="#ico-wand-magic-sparkles"></use></svg> Parse &amp; Verify
-                  </button>
-                  <button type="button" class="btn btn-sm btn-ghost" id="az-clear-paste-btn">
-                    Clear
-                  </button>
+                <div class="az-paste-box">
+                  <label for="az-paste-textarea">Or paste text from UMS Marks Details</label>
+                  <textarea
+                    id="az-paste-textarea"
+                    class="ums-textarea"
+                    placeholder="Paste one or more subjects copied from Student Dashboard, e.g.:&#10;CHE110 : ENVIRONMENTAL STUDIES&#10;Attendance Marks 5/5 5/5&#10;Continuous Assessment 54/100 22/40&#10;Objective Type End Term 10/60 6/35"
+                  ></textarea>
+                  <div class="az-paste-actions">
+                    <button type="button" class="btn btn-sm btn-primary" id="az-parse-text-btn">
+                      <svg class="ico ico-wand-magic-sparkles" aria-hidden="true"><use href="#ico-wand-magic-sparkles"></use></svg><span>Parse &amp; Verify</span>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-ghost" id="az-clear-paste-btn">
+                      Clear
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div id="az-import-status" class="az-import-status hidden" role="status" aria-live="polite"></div>
-            <div id="az-verify-root" class="hidden" style="margin-top: 14px"></div>
+              <div id="az-import-status" class="az-import-status hidden" role="status" aria-live="polite"></div>
+              <div id="az-verify-root" class="az-import-step hidden"></div>
+            </div>
           </div>
+        </div>
+
+        <div class="disclaimer-box">
+          <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
+          <p>Unofficial student-built tool &mdash; not affiliated with LPU. Entries stay in your browser.</p>
         </div>
       </section>
 
@@ -784,7 +801,7 @@
             <p class="criteria-note">
               Published LPU grading scale (Ref. <code>LPU/DOE/IC/220412/002</code>).
               <strong>R</strong>, <strong>S</strong>, and <strong>U</strong> are excluded from CGPA.
-              Percentage conversion: <strong>CGPA &times; 10</strong>. <strong>Last verified: December 29, 2026</strong>.
+              Percentage conversion: <strong>CGPA &times; 10</strong>. <strong>Policies last verified: <span data-policy-verified></span></strong>.
             </p>
           </div>
 
@@ -871,22 +888,39 @@
           <h2>Frequently Asked Questions</h2>
           <div class="faq-grid">
             <div class="faq-card">
-              <strong>LPU Divisions (Transcript Note)</strong>
-              <p><strong>First with Distinction:</strong> 9.0+ CGPA (all courses passed on 1st attempt). <strong>First Division:</strong> 7.0 to &lt; 9.0 CGPA.</p>
+              <strong>What is the difference between TGPA and CGPA?</strong>
+              <p><strong>TGPA</strong> (Term Grade Point Average) measures one semester&rsquo;s credit-weighted average. <strong>CGPA</strong> (Cumulative Grade Point Average) combines all completed terms up to now.</p>
             </div>
             <div class="faq-card">
-              <strong>Minimum CGPA for Degree Award</strong>
-              <p><strong>5.0 or above</strong> for Regular Programmes and <strong>4.0 or above</strong> for Distance Education, with every course individually passed.</p>
+              <strong>What is relative grading and why can my grade vary?</strong>
+              <p>LPU uses a blended grading system where your final letter grade can depend on class performance distribution in that course. This calculator uses the published standard table as a baseline estimate.</p>
             </div>
             <div class="faq-card">
-              <strong>How are E, F, G, M, I, R, S/U handled?</strong>
-              <p><strong>E</strong> = Reappear, <strong>F</strong> = Fail / Backlog, <strong>G</strong> = Backlog (after 5 chances, max A), <strong>M</strong> = Mapped, <strong>I</strong> = Incomplete, <strong>R</strong> = Resubmission, <strong>S/U</strong> = Zero-credit only.</p>
+              <strong>How does a reappear (E) affect my CGPA?</strong>
+              <p>An <strong>E</strong> (Reappear) grade carries <strong>0 grade points</strong> and pulls down your CGPA until you clear it. Once passed, the updated grade replaces it.</p>
             </div>
             <div class="faq-card">
-              <strong>How does LPU convert CGPA to percentage?</strong>
-              <p>LPU&rsquo;s published transcript note specifies <code>Percentage = CGPA × 10</code>. All calculations stay strictly in your browser&rsquo;s local storage.</p>
+              <strong>How many reappear chances do I get before a G backlog?</strong>
+              <p>You get <strong>5 reappear chances</strong> for both theory and practical courses (Ref. <code>LPU/DOE/IC/220412/002</code>). Missed chances count toward the 5-chance limit before conversion to a <strong>G</strong> backlog (max grade A).</p>
+            </div>
+            <div class="faq-card">
+              <strong>What percentage is an 8.5 CGPA?</strong>
+              <p><strong>85%</strong>. LPU&rsquo;s transcript note defines the conversion as <code>Percentage = CGPA &times; 10</code> (so 8.5 &times; 10 = 85%).</p>
+            </div>
+            <div class="faq-card">
+              <strong>What CGPA is required for divisions &amp; degree award?</strong>
+              <p><strong>First with Distinction:</strong> 9.0+ (all courses cleared on 1st attempt). <strong>First Division:</strong> 7.0&ndash;8.99. Minimum for degree: <strong>5.0</strong> (Regular) or <strong>4.0</strong> (Distance).</p>
             </div>
           </div>
+          <p class="criteria-note" style="margin-top: 10px">
+            Sources: Circular <code>LPU/DOE/IC/220412/002</code> &amp;
+            <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener noreferrer">LPU Grading System Guide</a>.
+          </p>
+        </div>
+
+        <div class="disclaimer-box">
+          <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
+          <p>Unofficial student-built tool &mdash; not affiliated with LPU. Entries stay in your browser.</p>
         </div>
       </section>
 
@@ -916,10 +950,10 @@
               ><svg class="ico ico-book" aria-hidden="true"><use href="#ico-book"></use></svg> Grading Guide</a
             >
             <a
-              href="https://github.com/AbhishekPatel9305"
+              href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator"
               target="_blank"
               rel="noopener noreferrer"
-              ><svg class="ico ico-github" aria-hidden="true"><use href="#ico-github"></use></svg> GitHub</a
+              ><svg class="ico ico-github" aria-hidden="true"><use href="#ico-github"></use></svg> Source</a
             >
             <a
               href="https://www.linkedin.com/in/abhishekkumar9305/"
@@ -933,8 +967,9 @@
               rel="noopener noreferrer"
               ><svg class="ico ico-instagram" aria-hidden="true"><use href="#ico-instagram"></use></svg> Instagram</a
             >
+            <span class="footer-ver mono" id="app-version-label" aria-label="App version"></span>
           </div>
-          <p class="copyright">Unofficial, student-built tool for LPU students (not affiliated with LPU) &middot; All data stays in your browser.</p>
+          <p class="copyright">Unofficial student-built tool &mdash; not affiliated with LPU. Entries stay in your browser. &middot; Policies last verified: <span data-policy-verified></span></p>
         </div>
       </footer>
     </main>
@@ -1308,12 +1343,22 @@
       </div>
     </div>
 
+    <!-- Accessible Glossary Tooltip Registry (TGPA, MTE, ETE, CA, ETP) -->
+    <div id="glossary-defs" class="sr-only" aria-hidden="true">
+      <span id="gloss-tgpa">Term Grade Point Average — credit-weighted grade average for a single semester.</span>
+      <span id="gloss-mte">Mid-Term Examination — mid-semester test contributing to the course weightage.</span>
+      <span id="gloss-ete">End-Term Examination — final semester exam (minimum 30% alone or combined with MTE).</span>
+      <span id="gloss-ca">Continuous Assessment — assignments, quizzes, tests, and class evaluations during the term.</span>
+      <span id="gloss-etp">End-Term Practical — final lab/practical examination (minimum 30% to pass).</span>
+    </div>
+    <div id="gloss-popover" class="gloss-popover hidden" role="tooltip"></div>
+
     <!-- Dedicated Formatted A4 Print Marksheet (mirrors PDF export) -->
     <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
-    <script defer src="core.js?v=suite-30"></script>
+    <script defer src="core.js?v=suite-31"></script>
     <script defer src="analyzer.js?v=suite-37"></script>
-    <script type="module" src="app.js?v=suite-34"></script>
-    <script type="module" src="analyzer-ui.js?v=suite-40"></script>
+    <script type="module" src="app.js?v=suite-35"></script>
+    <script type="module" src="analyzer-ui.js?v=suite-41"></script>
     <script defer src="tour.js?v=suite-30"></script>
   </body>
 </html>
