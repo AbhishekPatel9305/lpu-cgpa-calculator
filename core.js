@@ -232,7 +232,9 @@
     const hasData = totalCredits > 0;
     const cgpa = hasData ? totalPoints / totalCredits : 0;
     const lastValid = [...termResults].reverse().find((r) => r.valid);
-    const tgpa = lastValid ? lastValid.tgpa : null;
+    const tgpa = lastValid && !(termResults.length && termResults[termResults.length - 1].invalid)
+      ? lastValid.tgpa
+      : null;
     const percentage = hasData ? cgpaToPercentage(cgpa) : 0;
     const standing = getStanding(cgpa, hasData, totalBacklogs + totalFails > 0);
 
@@ -625,7 +627,7 @@
     lines.push(`Percentage (×10)   : ${overall.hasData ? overall.percentage.toFixed(1) + "%" : "--"}`);
     lines.push(`Total Credits      : ${overall.hasData ? overall.totalCredits : 0}`);
     lines.push(`Academic Standing  : ${overall.standing.label}`);
-    if (overall.totalBacklogs > 0) lines.push(`Backlogs (F)       : ${overall.totalBacklogs}`);
+    if (overall.totalBacklogs > 0) lines.push(`Backlogs (F/G/M)   : ${overall.totalBacklogs}`);
     if (overall.totalFails > 0) lines.push(`Reappear / Inc     : ${overall.totalFails}`);
     lines.push(rule);
     lines.push("LPU CGPA Calculator  ·  lpu-cgpa-calculator-nu.vercel.app");

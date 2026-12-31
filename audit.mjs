@@ -10,11 +10,11 @@ const appJs = fs.readFileSync(path.join(base, "app.js"), "utf8");
 const css = fs.readFileSync(path.join(base, "style.css"), "utf8");
 const swJs = fs.readFileSync(path.join(base, "sw.js"), "utf8");
 
-// 1. Confirm kept planning features are present and removed clutter elements are gone
-for (const id of ["ete-target-grade"]) {
-  if (!html.includes(`id="${id}"`)) throw new Error(`Missing planner element: ${id}`);
+// 1. Confirm planning & backup features are present and removed clutter elements stay gone
+for (const id of ["open-planner-btn", "planner-backdrop", "target-cgpa-input", "target-rem-credits", "export-json-btn", "import-json-input", "ete-target-grade"]) {
+  if (!html.includes(`id="${id}"`)) throw new Error(`Missing required element: ${id}`);
 }
-for (const removed of ["whatif-toggle-btn", "export-json-btn", "import-json-input", "rp-mte-w", "rp-ete-w", "rp-output", "target-cgpa-input", "target-rem-credits"]) {
+for (const removed of ["whatif-toggle-btn", "rp-mte-w", "rp-ete-w", "rp-output"]) {
   if (html.includes(`id="${removed}"`)) throw new Error(`Removed element still present: ${removed}`);
 }
 
@@ -88,13 +88,13 @@ if (missing.length) throw new Error(`Missing IDs referenced in app.js: ${missing
 // 7. Cache-bust v=suite-26 + modules precache + assets + storage keys
 for (const [needle, hay] of [
   ["data:image/jpeg;base64,/9j/", html],
-  ["core.js?v=suite-29", html],
-  ["analyzer.js?v=suite-36", html],
-  ["app.js?v=suite-32", html],
-  ["analyzer-ui.js?v=suite-39", html],
+  ["core.js?v=suite-30", html],
+  ["analyzer.js?v=suite-37", html],
+  ["app.js?v=suite-33", html],
+  ["analyzer-ui.js?v=suite-40", html],
   ["tour.js?v=suite-30", html],
-  ["style.min.css?v=suite-34", html],
-  ["lpu-cgpa-suite-v43", swJs],
+  ["style.min.css?v=suite-35", html],
+  ["lpu-cgpa-suite-v44", swJs],
   ["./modules/dom.js", swJs],
   ["./modules/storage.js", swJs],
   ["./modules/charts.js", swJs],
@@ -102,9 +102,9 @@ for (const [needle, hay] of [
   ["./modules/import-parser.js", swJs],
   ["./vendor/jspdf.umd.min.js", swJs],
   ["./vendor/jspdf.plugin.autotable.min.js", swJs],
-  ["app.js?v=suite-32", swJs],
-  ["analyzer.js?v=suite-36", swJs],
-  ["analyzer-ui.js?v=suite-39", swJs],
+  ["app.js?v=suite-33", swJs],
+  ["analyzer.js?v=suite-37", swJs],
+  ["analyzer-ui.js?v=suite-40", swJs],
   ["tour.js?v=suite-30", swJs],
   ['id="confirm-backdrop"', html],
   ["skip-link", html],

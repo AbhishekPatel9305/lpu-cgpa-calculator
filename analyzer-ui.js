@@ -139,6 +139,7 @@ function initAnalyzerUI() {
       const on = btn.dataset.azTab === tab;
       btn.classList.toggle("active", on);
       btn.setAttribute("aria-selected", on ? "true" : "false");
+      btn.setAttribute("tabindex", on ? "0" : "-1");
     });
     document.querySelectorAll(".az-panel-view").forEach((p) => {
       p.classList.toggle("hidden", p.id !== `az-tab-${tab}`);
@@ -753,6 +754,7 @@ function initAnalyzerUI() {
           </div>
           <div id="az-rp-verdict-box" aria-live="polite"></div>
           <div id="az-rp-kpi-strip" class="az-kpi-strip"></div>
+          <div id="az-rp-min-box"></div>
           <div id="az-rp-error-box"></div>
           <div id="az-rp-checks-box" class="check-list" style="margin-top: 10px"></div>
           <div id="az-rp-contrib-bars" class="az-contrib-bars"></div>
@@ -896,6 +898,21 @@ function initAnalyzerUI() {
         <div class="az-kpi"><small>Percentage</small><strong class="mono">${res.totals.overallPct !== null ? `${res.totals.overallPct.toFixed(1)}%` : "--"}</strong></div>
         <div class="az-kpi"><small>Internal</small><strong class="mono">${res.totals.internalMax > 0 ? `${fmt(res.totals.internalObt)} / ${fmt(res.totals.internalMax)}` : "--"}</strong></div>
         <div class="az-kpi"><small>${fourthLabel}</small><strong class="mono">${fourthVal}</strong></div>`;
+    }
+
+    const minBox = document.getElementById("az-rp-min-box");
+    if (minBox) {
+      const rpCalc = A.analyzeReappearOrImprovement({ code: sub.code, name: sub.name, components: rpSub.components }, rpMode);
+      const modeName = rpMode === "improvement" ? "improvement" : "reappear";
+      if (rpCalc.examPoolMax > 0 && rpCalc.retainedMax + rpCalc.examPoolMax > 0) {
+        if (rpCalc.achievable) {
+          minBox.innerHTML = `<div class="tool-output" style="margin-top:10px">Minimum you need on the ${modeName} exam: <strong>${rpCalc.minRequiredPct.toFixed(1)}%</strong> (${fmt(rpCalc.minRequiredWeighted)} / ${fmt(rpCalc.examPoolMax)} weightage).<br/><span class="hint-sm">${esc(rpCalc.ruleBasis)} &middot; Retained internal: ${fmt(rpCalc.retainedWeight)} / ${fmt(rpCalc.retainedMax)} &middot; 30% exam min: ${fmt(rpCalc.minExam30)} &middot; 40% overall min: ${fmt(rpCalc.minForOverall40)}.</span></div>`;
+        } else {
+          minBox.innerHTML = `<div class="tool-output bad" style="margin-top:10px">Even scoring full <strong>${fmt(rpCalc.examPoolMax)} / ${fmt(rpCalc.examPoolMax)}</strong> on the ${modeName} exam gives only <strong>${fmt(rpCalc.retainedWeight + rpCalc.examPoolMax)}</strong> / ${fmt(rpCalc.totalMax)} overall (below 40%). Consider voluntary <strong>E &rarr; F conversion</strong> to repeat internals.</div>`;
+        }
+      } else {
+        minBox.innerHTML = "";
+      }
     }
 
     const errEl = document.getElementById("az-rp-error-box");
@@ -1164,8 +1181,21 @@ function initAnalyzerUI() {
   function init() {
     if (!document.getElementById("view-checker")) return;
 
-    document.querySelectorAll(".az-tab").forEach((btn) => {
+    const azTabs = [...document.querySelectorAll(".az-tab")];
+    azTabs.forEach((btn, idx) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.azTab));
+      btn.addEventListener("keydown", (e) => {
+        let next = -1;
+        if (e.key === "ArrowRight") next = (idx + 1) % azTabs.length;
+        else if (e.key === "ArrowLeft") next = (idx - 1 + azTabs.length) % azTabs.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = azTabs.length - 1;
+        if (next >= 0) {
+          e.preventDefault();
+          switchTab(azTabs[next].dataset.azTab);
+          azTabs[next].focus();
+        }
+      });
     });
 
     document.getElementById("az-jump-import-btn")?.addEventListener("click", () => switchTab("import"));
@@ -1186,6 +1216,19 @@ function initAnalyzerUI() {
   }
 
   window.refreshLPUAnalyzer = function () {
+    renderSubjectBar();
+    renderActiveTab();
+  };
+
+  window.restoreLPUAnalyzerState = function (next) {
+    const src = next && typeof next === "object" ? next : loadState();
+    state.subjects = Array.isArray(src.subjects) ? src.subjects : [];
+    state.activeId = src.activeId || (state.subjects[0] ? state.subjects[0].id : null);
+    state.targetScore = Number.isFinite(Number(src.targetScore)) ? Number(src.targetScore) : 40;
+    rpConfig = src.rpConfig && typeof src.rpConfig === "object" ? src.rpConfig : {};
+    rpMode = src.rpMode === "improvement" ? "improvement" : "reappear";
+    ensureActiveSubject();
+    saveState();
     renderSubjectBar();
     renderActiveTab();
   };

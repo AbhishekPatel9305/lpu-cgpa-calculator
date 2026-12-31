@@ -161,7 +161,7 @@ test("buildFormattedSummary produces clean subject-wise transcript", () => {
   assert.ok(txt.includes("F (Fail/Backlog)"));
   assert.ok(txt.includes("I (Incomplete)"));
   assert.ok(txt.includes("Percentage (×10)"));
-  assert.ok(txt.includes("Backlogs (F)       : 1"));
+  assert.ok(txt.includes("Backlogs (F/G/M)   : 1"));
 });
 
 test("Attendance 65% condonation zone & indicative bonus marks tiers", () => {
