@@ -342,4 +342,50 @@ test("computeEteForTargetGrade estimates ETE % with 30% passing rule and flags i
   assert.ok(Math.abs(o.maxPossible - 85) < 1e-9);
 });
 
+test("computeTermMetrics skips invalid rows without zeroing valid ones & tolerates 0-credit courses", () => {
+  const term = core.computeTermMetrics({
+    subjects: [
+      { name: "CSE306", credits: "4", type: "marks", marks: "84" },
+      { name: "BAD101", credits: "4", type: "marks", marks: "105" },
+      { name: "AUD101", credits: "0", type: "marks", marks: "75" },
+      { name: "PEL100", credits: "0", type: "grade", grade: "S" },
+    ],
+  });
+  assert.equal(term.valid, true);
+  assert.equal(term.invalid, true);
+  assert.equal(term.invalidRows, 1);
+  assert.equal(term.credits, 4);
+  assert.equal(term.points, 36);
+  assert.equal(term.tgpa, 9);
+
+  const overall = core.computeOverall([
+    {
+      mode: "detailed",
+      subjects: [
+        { name: "CSE306", credits: "4", type: "marks", marks: "84" },
+        { name: "BAD101", credits: "abc", type: "marks", marks: "80" },
+      ],
+    },
+  ]);
+  assert.equal(overall.hasData, true);
+  assert.equal(overall.skippedInvalidRows, 1);
+  assert.ok(overall.insight.includes("1 invalid row(s) skipped"));
+});
+
+test("parseUmsPasteDetailed accepts 0-credit S/U/R and counts skipped unparseable lines", () => {
+  const raw = [
+    "Course Code\tCourse Name\tCredits\tGrade",
+    "CSE306\tDBMS\t4\tA+",
+    "PEL100\tSports\t0\tS",
+    "MTH999\tWeirdRowNoGrade",
+    "JustNoise",
+  ].join("\n");
+  const res = core.parseUmsPasteDetailed(raw);
+  assert.equal(res.rows.length, 2);
+  assert.equal(res.rows[1].name, "PEL100");
+  assert.equal(res.rows[1].credits, "0");
+  assert.equal(res.rows[1].grade, "S");
+  assert.equal(res.skipped, 2);
+});
+
 console.log(`\nALL ${passed} TEST SUITES PASSED!`);

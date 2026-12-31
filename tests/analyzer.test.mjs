@@ -322,4 +322,114 @@ test("Reappear & Improvement labels have NO Mid Term / End Term wording", () => 
   assert.ok(!/end term|\bmte\b|\bete\b|\betp\b/i.test(formatted[1].detail));
 });
 
+test("Mid-term only subject passes without false REAPPEAR (E) & full pass-rule matrix", () => {
+  // Bug #1: Att 5/5, CA 20/20, Theory MTE 25/25 (total 50 wt, no end-term row)
+  const midOnly = analyzer.analyzeSubject({
+    code: "TST101",
+    components: [
+      { id: "a", type: "attendance", obtWeight: "5", maxWeight: "5" },
+      { id: "b", type: "ca", obtWeight: "20", maxWeight: "20" },
+      { id: "c", type: "theory_mte", obtWeight: "25", maxWeight: "25" },
+    ],
+  });
+  assert.equal(midOnly.checks.some((ch) => ch.key === "exam_30"), false);
+  // Also with 100 total wt (Att 5/5, CA 45/45, MTE 50/50) -> PASS
+  const midOnly100 = analyzer.analyzeSubject({
+    code: "TST102",
+    components: [
+      { id: "a", type: "attendance", obtWeight: "5", maxWeight: "5" },
+      { id: "b", type: "ca", obtWeight: "45", maxWeight: "45" },
+      { id: "c", type: "theory_mte", obtWeight: "50", maxWeight: "50" },
+    ],
+  });
+  assert.equal(midOnly100.status, "pass");
+  assert.equal(midOnly100.statusLabel, "PASS");
+
+  // Full pass-rule matrix
+  const ete30 = analyzer.analyzeSubject({
+    code: "MX1",
+    components: [
+      { id: "a", type: "attendance", obtWeight: "5", maxWeight: "5" },
+      { id: "b", type: "ca", obtWeight: "20", maxWeight: "45" },
+      { id: "c", type: "theory_ete", obtWeight: "15", maxWeight: "50" }, // exactly 30.0%
+    ],
+  });
+  assert.equal(ete30.status, "pass");
+
+  const ete286 = analyzer.analyzeSubject({
+    code: "MX2",
+    components: [
+      { id: "a", type: "attendance", obtWeight: "5", maxWeight: "5" },
+      { id: "b", type: "ca", obtWeight: "25", maxWeight: "25" },
+      { id: "c", type: "theory_ete", obtWeight: "20", maxWeight: "70" }, // 28.57% alone -> fail
+    ],
+  });
+  assert.equal(ete286.status, "fail");
+
+  const combined = analyzer.analyzeSubject({
+    code: "MX3",
+    components: [
+      { id: "a", type: "attendance", obtWeight: "5", maxWeight: "5" },
+      { id: "b", type: "ca", obtWeight: "15", maxWeight: "20" },
+      { id: "c", type: "theory_mte", obtWeight: "15", maxWeight: "25" }, // strong MTE
+      { id: "d", type: "theory_ete", obtWeight: "14.3", maxWeight: "50" }, // 28.6% ETE, combined 29.3/75 = 39.1% -> PASS
+    ],
+  });
+  assert.equal(combined.status, "pass");
+
+  const etp29 = analyzer.analyzeSubject({
+    code: "MX4",
+    components: [
+      { id: "a", type: "attendance", obtWeight: "5", maxWeight: "5" },
+      { id: "b", type: "ca", obtWeight: "35", maxWeight: "45" },
+      { id: "c", type: "prac_ete", obtWeight: "14.5", maxWeight: "50" }, // 29.0% -> fail
+    ],
+  });
+  assert.equal(etp29.status, "fail");
+
+  const pendingEte = analyzer.analyzeSubject({
+    code: "MX5",
+    components: [
+      { id: "a", type: "attendance", obtWeight: "5", maxWeight: "5" },
+      { id: "b", type: "ca", obtWeight: "20", maxWeight: "45" },
+      { id: "c", type: "theory_ete", obtWeight: "", maxWeight: "50" },
+    ],
+  });
+  assert.equal(pendingEte.status, "in_progress");
+  assert.equal(pendingEte.statusLabel, "In Progress");
+});
+
+test("parseDashboardText merges duplicate-page components & reads 3-line wrapped pairs", () => {
+  // Bug #5: union across duplicate pages
+  const dupPages = `
+    CSE999 : TEST SUBJECT
+    Attendance Marks 5/5 5/5
+    Continuous Assessment 80/100 20/25
+    CSE999 : TEST SUBJECT
+    Attendance Marks 5/5 5/5
+    Theory End Term 40/70 28/50
+  `;
+  const merged = analyzer.parseDashboardText(dupPages);
+  assert.equal(merged.length, 1);
+  const types = merged[0].components.map((c) => c.type);
+  assert.ok(types.includes("attendance"));
+  assert.ok(types.includes("ca"));
+  assert.ok(types.includes("theory_ete"));
+
+  // Bug #6: 3-line wrapped layout (label / marks / weightage)
+  const threeLine = `
+    PHY888 : WRAPPED TEST
+    Attendance Marks
+    5/5
+    5/5
+  `;
+  const wrapped = analyzer.parseDashboardText(threeLine);
+  assert.equal(wrapped.length, 1);
+  assert.equal(wrapped[0].components[0].obtMarks, "5");
+  assert.equal(wrapped[0].components[0].maxMarks, "5");
+  assert.equal(wrapped[0].components[0].obtWeight, "5");
+  assert.equal(wrapped[0].components[0].maxWeight, "5");
+  assert.equal(wrapped[0].components[0].uncertain, false);
+});
+
 console.log(`\nALL ${passed} ANALYZER TEST SUITES PASSED!`);

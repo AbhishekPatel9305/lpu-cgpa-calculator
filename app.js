@@ -1174,6 +1174,7 @@ function bootApp() {
   const umsCountLabel = document.getElementById("ums-count-label");
   const umsImportBtn = document.getElementById("ums-import-btn");
   let umsParsedRows = [];
+  let umsSkippedCount = 0;
 
   function openUmsModal() {
     umsBackdrop.classList.remove("hidden");
@@ -1184,8 +1185,15 @@ function bootApp() {
     umsBackdrop.classList.add("hidden");
   }
   function updateUmsPreview() {
-    umsParsedRows = core.parseUmsPaste(umsTextarea.value);
-    umsCountLabel.textContent = `${umsParsedRows.length} subject${umsParsedRows.length === 1 ? "" : "s"} detected`;
+    const detailed = typeof core.parseUmsPasteDetailed === "function"
+      ? core.parseUmsPasteDetailed(umsTextarea.value)
+      : { rows: core.parseUmsPaste(umsTextarea.value), skipped: 0 };
+    umsParsedRows = detailed.rows;
+    umsSkippedCount = detailed.skipped;
+    const baseTxt = `${umsParsedRows.length} subject${umsParsedRows.length === 1 ? "" : "s"} detected`;
+    umsCountLabel.textContent = detailed.skipped > 0
+      ? `${baseTxt} · ${detailed.skipped} line${detailed.skipped === 1 ? "" : "s"} skipped`
+      : baseTxt;
     umsImportBtn.disabled = umsParsedRows.length === 0;
     if (!umsParsedRows.length) {
       umsPreviewWrap.classList.add("hidden");
@@ -1217,10 +1225,15 @@ function bootApp() {
     recomputeAll();
     saveData();
     const count = umsParsedRows.length;
+    const skipped = umsSkippedCount;
     umsTextarea.value = "";
     updateUmsPreview();
     closeUmsModal();
-    showToast(`Imported ${count} subject${count === 1 ? "" : "s"} as a new term.`);
+    showToast(
+      skipped > 0
+        ? `Imported ${count} subject${count === 1 ? "" : "s"} · ${skipped} line${skipped === 1 ? "" : "s"} skipped.`
+        : `Imported ${count} subject${count === 1 ? "" : "s"} as a new term.`
+    );
   });
 
   let cmdIndex = 0;

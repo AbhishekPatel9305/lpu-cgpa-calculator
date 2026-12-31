@@ -91,33 +91,33 @@
 
   function computeTermMetrics(term) {
     if (!term || typeof term !== "object") {
-      return { valid: false, invalid: false, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+      return { valid: false, invalid: false, invalidRows: 0, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
     }
 
     if (term.mode === "quick") {
       const rawT = term.tgpa === undefined || term.tgpa === null ? "" : String(term.tgpa).trim();
       const rawC = term.credits === undefined || term.credits === null ? "" : String(term.credits).trim();
       if (rawT === "" && rawC === "") {
-        return { valid: false, invalid: false, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+        return { valid: false, invalid: false, invalidRows: 0, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
       }
       const tgpa = rawT === "" ? null : Number(rawT);
       const credits = rawC === "" ? null : Number(rawC);
       const invalidT = rawT !== "" && (!Number.isFinite(tgpa) || tgpa < 0 || tgpa > 10);
       const invalidC = rawC !== "" && (!Number.isFinite(credits) || credits < 1 || credits > 60);
       if (invalidT || invalidC) {
-        return { valid: false, invalid: true, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+        return { valid: false, invalid: true, invalidRows: 1, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
       }
       if (tgpa === null || credits === null) {
-        return { valid: false, invalid: false, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+        return { valid: false, invalid: false, invalidRows: 0, credits: 0, points: 0, tgpa: null, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
       }
       const pts = tgpa * credits;
-      return { valid: true, invalid: false, credits, points: pts, tgpa, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
+      return { valid: true, invalid: false, invalidRows: 0, credits, points: pts, tgpa, failCount: 0, backlogCount: 0, dist: {}, topSubject: null };
     }
 
     const subjects = Array.isArray(term.subjects) ? term.subjects : [];
     let credits = 0;
     let points = 0;
-    let invalid = false;
+    let invalidRows = 0;
     let failCount = 0;
     let backlogCount = 0;
     let topSubject = null;
@@ -131,9 +131,11 @@
 
       const rawC = s.credits === undefined || s.credits === null ? "" : String(s.credits).trim();
       const cVal = rawC === "" ? null : Number(rawC);
+      // Legitimate 0-credit courses (audit/non-credit) are non-contributing, never invalidating
+      if (rawC !== "" && Number.isFinite(cVal) && cVal === 0) continue;
       const cInvalid = rawC !== "" && (!Number.isFinite(cVal) || cVal < 0.5 || cVal > 10);
       if (cInvalid) {
-        invalid = true;
+        invalidRows += 1;
         continue;
       }
 
@@ -146,7 +148,7 @@
         if (rawM !== "") {
           const mVal = Number(rawM);
           if (!Number.isFinite(mVal) || mVal < 0 || mVal > 100) {
-            invalid = true;
+            invalidRows += 1;
             continue;
           }
           pts = getPointsFromMarks(mVal);
@@ -180,17 +182,19 @@
       }
     }
 
-    const valid = credits > 0 && !invalid;
+    const invalid = invalidRows > 0;
+    const valid = credits > 0;
     return {
       valid,
       invalid,
-      credits: invalid ? 0 : credits,
-      points: invalid ? 0 : points,
+      invalidRows,
+      credits,
+      points,
       tgpa: valid ? points / credits : null,
-      failCount: invalid ? 0 : failCount,
-      backlogCount: invalid ? 0 : backlogCount,
-      dist: invalid ? {} : dist,
-      topSubject: invalid ? null : topSubject,
+      failCount,
+      backlogCount,
+      dist,
+      topSubject,
     };
   }
 
@@ -206,10 +210,12 @@
     let totalPoints = 0;
     let totalFails = 0;
     let totalBacklogs = 0;
+    let skippedInvalidRows = 0;
     let topOpportunity = null;
     const gradeCredits = {};
 
     for (const r of termResults) {
+      skippedInvalidRows += r.invalidRows || 0;
       if (!r.valid) continue;
       totalCredits += r.credits;
       totalPoints += r.points;
@@ -238,6 +244,10 @@
     } else if (topOpportunity && hasData && cgpa < 9.5) {
       insight = `${standing.insight} Highest improvement weight: Term ${topOpportunity.term} · ${topOpportunity.name} (${topOpportunity.credits} cr, ${topOpportunity.grade}).`;
     }
+    if (skippedInvalidRows > 0) {
+      const warn = `${skippedInvalidRows} invalid row(s) skipped (out-of-range credits/marks) and excluded from this CGPA. Fix them for an exact result.`;
+      insight = hasData ? `${warn} ${insight}` : warn;
+    }
 
     return {
       hasData,
@@ -245,6 +255,7 @@
       totalPoints,
       totalFails,
       totalBacklogs,
+      skippedInvalidRows,
       cgpa,
       tgpa,
       percentage,
@@ -402,6 +413,7 @@
     };
     const lines = String(rawText || "").split(/\r?\n/);
     const parsed = [];
+    let skipped = 0;
 
     for (const rawLine of lines) {
       const line = rawLine.trim();
@@ -409,7 +421,10 @@
       // Split on tabs, commas, pipes, or 2+ spaces; fall back to single space
       let tokens = line.split(/\t|,|\||\s{2,}/).map((t) => t.trim()).filter(Boolean);
       if (tokens.length < 2) tokens = line.split(/\s+/).filter(Boolean);
-      if (tokens.length < 2) continue;
+      if (tokens.length < 2) {
+        skipped += 1;
+        continue;
+      }
 
       // Skip common header lines
       const lower = line.toLowerCase();
@@ -465,14 +480,16 @@
         }
       }
 
-      // Determine credits (0.5 - 10) and optional marks (0 - 100)
+      // Determine credits (0 for S/U/R, otherwise 0.5 - 10) and optional marks (0 - 100)
+      const isExcludedGrade = gradeToken === "S" || gradeToken === "U" || gradeToken === "R";
+      const minCr = isExcludedGrade ? 0 : 0.5;
       let credits = null;
       let marks = null;
 
       if (gradeToken) {
         // Prefer the last valid credit number appearing before the grade token
-        const beforeGrade = numEntries.filter((e) => e.idx < gradeIdx && e.val >= 0.5 && e.val <= 10);
-        const fallback = numEntries.filter((e) => e.val >= 0.5 && e.val <= 10);
+        const beforeGrade = numEntries.filter((e) => e.idx < gradeIdx && e.val >= minCr && e.val <= 10);
+        const fallback = numEntries.filter((e) => e.val >= minCr && e.val <= 10);
         if (beforeGrade.length) credits = beforeGrade[beforeGrade.length - 1].val;
         else if (fallback.length) credits = fallback[0].val;
       } else if (numEntries.length >= 2) {
@@ -488,15 +505,39 @@
         }
       }
 
-      if (credits === null) continue;
+      if (credits === null) {
+        skipped += 1;
+        continue;
+      }
       if (gradeToken) {
         parsed.push({ name, credits: String(credits), type: "grade", marks: "", grade: gradeToValue[gradeToken] });
       } else if (marks !== null) {
         parsed.push({ name, credits: String(credits), type: "marks", marks: String(marks), grade: "10" });
+      } else {
+        skipped += 1;
       }
     }
 
     return parsed;
+  }
+
+  function parseUmsPasteDetailed(rawText) {
+    const validGrades = new Set(["O", "A+", "A", "B+", "B", "C", "D", "E", "F", "G", "M", "I", "R", "S", "U"]);
+    const rows = parseUmsPaste(rawText);
+    const lines = String(rawText || "").split(/\r?\n/);
+    let candidateLines = 0;
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      const lower = line.toLowerCase();
+      if (/(course\s*code|subject\s*name|sr\.?\s*no|term\s*id|grade\s*point)/.test(lower) && !/\b[a-z]{2,4}\s*-?\d{3}\b/i.test(line)) {
+        continue;
+      }
+      // Count every non-empty, non-header line so skipped accurately reflects dropped entries
+      if (line.length > 0 || validGrades.size > 0) candidateLines += 1;
+    }
+    const skipped = Math.max(0, candidateLines - rows.length);
+    return { rows, skipped };
   }
 
   function buildFormattedSummary(terms, overall, dateLabel) {
@@ -820,6 +861,7 @@
     getPlacementReference,
     computeReappearRequirement,
     parseUmsPaste,
+    parseUmsPasteDetailed,
     buildFormattedSummary,
     computeTargetCgpa,
     validateBackupPayload,
