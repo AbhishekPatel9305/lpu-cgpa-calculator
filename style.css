@@ -432,6 +432,15 @@ input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
 textarea { min-height: 120px; padding: 10px 12px; resize: vertical; line-height: 1.5; }
 
 /* ================= CALCULATOR SCREEN ================= */
+.calc-empty-line {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  padding: var(--space-3) 0 var(--space-4);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
 .calc-hero-stat {
   display: flex;
   flex-wrap: wrap;
@@ -525,10 +534,13 @@ textarea { min-height: 120px; padding: 10px 12px; resize: vertical; line-height:
   position: relative;
   z-index: 20;
 }
+.calc-actions:has(.menu-drop[open]),
+.calc-actions.menu-open { z-index: 80; }
 .calc-actions > * { min-width: 0; }
 .calc-actions > .btn-primary,
 .calc-actions > #calc-more-menu { grid-column: 1 / -1; }
 .menu-drop { position: relative; min-width: 0; }
+.menu-drop[open] { z-index: 82; }
 .menu-drop > summary {
   list-style: none;
   width: 100%;
@@ -549,13 +561,16 @@ textarea { min-height: 120px; padding: 10px 12px; resize: vertical; line-height:
   min-width: 0;
   width: min(240px, calc(100vw - 32px));
   max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 150px);
+  overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 6px;
   display: grid;
   gap: 2px;
-  z-index: 45;
+  z-index: 85;
+  box-shadow: 0 8px 20px rgba(16, 21, 32, 0.14);
 }
 .menu-popover.align-right,
 #share-menu > .menu-popover { left: auto; right: 0; }
@@ -635,10 +650,11 @@ textarea { min-height: 120px; padding: 10px 12px; resize: vertical; line-height:
 }
 .semester-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
-  padding: 6px var(--space-3);
+  gap: 4px var(--space-2);
+  padding: 6px var(--space-2);
   background: var(--surface-header);
   border-bottom: 1px solid var(--border);
 }
@@ -648,10 +664,18 @@ textarea { min-height: 120px; padding: 10px 12px; resize: vertical; line-height:
 .accordion-inner { overflow: hidden; min-height: 0; }
 .semester-card.is-collapsed .accordion-inner { visibility: hidden; }
 
+.term-head-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
 .term-title-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  min-width: 36px;
   min-height: 44px;
   border: none;
   background: transparent;
@@ -660,6 +684,19 @@ textarea { min-height: 120px; padding: 10px 12px; resize: vertical; line-height:
   font-size: 0.94rem;
   font-weight: 700;
   cursor: pointer;
+  flex-shrink: 0;
+}
+.term-select {
+  width: auto;
+  min-width: 112px;
+  max-width: 140px;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-color: var(--border-input);
+  background: var(--surface);
+  color: var(--ink);
 }
 .term-chevron { font-size: 0.78rem; color: var(--ink-muted); }
 .semester-card.is-collapsed .term-chevron { transform: rotate(-90deg); }
@@ -1620,9 +1657,11 @@ tbody td:nth-child(3) { font-variant-numeric: tabular-nums; font-weight: 600; co
   .calc-actions > #calc-more-menu { grid-column: auto; }
   .calc-actions > .menu-drop > summary { width: auto; white-space: nowrap; padding-inline: 14px; }
   .menu-popover,
-  #calc-more-menu > .menu-popover { min-width: 220px; width: auto; max-width: none; }
+  #calc-more-menu > .menu-popover { min-width: 220px; width: auto; max-width: none; max-height: none; overflow-y: visible; }
   #share-menu > .menu-popover { left: 0; right: auto; }
   #calc-more-menu > .menu-popover { left: auto; right: 0; }
+  .semester-header { flex-wrap: nowrap; padding: 6px var(--space-3); }
+  .term-select { max-width: 160px; }
   .tools-tabs { display: flex; flex-wrap: nowrap; gap: 4px; }
   .tools-tab { padding: 0 14px; font-size: 0.88rem; white-space: nowrap; }
 

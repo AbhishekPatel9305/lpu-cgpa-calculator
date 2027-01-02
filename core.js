@@ -200,10 +200,53 @@
     };
   }
 
+  function normalizeTermNumber(raw) {
+    if (raw === undefined || raw === null || raw === "") return null;
+    const s = String(raw).trim();
+    if (!/^[1-8]$/.test(s)) return null;
+    return Number(s);
+  }
+
+  function resolveTermLabels(terms) {
+    const list = Array.isArray(terms) ? terms : [];
+    const unnamedTotal = list.reduce(
+      (n, t) => (normalizeTermNumber(t?.termNumber) === null ? n + 1 : n),
+      0
+    );
+    let unnamedIdx = 0;
+    return list.map((t) => {
+      const num = normalizeTermNumber(t?.termNumber);
+      if (num !== null) {
+        return { termNumber: num, label: `Term ${num}`, short: `T${num}` };
+      }
+      unnamedIdx += 1;
+      if (unnamedTotal === 1) {
+        return { termNumber: null, label: "Term", short: "Term" };
+      }
+      return { termNumber: null, label: `Term (${unnamedIdx})`, short: `Term (${unnamedIdx})` };
+    });
+  }
+
+  function detectExplicitTermNumber(rawText) {
+    const text = String(rawText || "");
+    if (!text.trim()) return null;
+    const found = new Set();
+    const re = /\b(?:term|semester|sem)\s*[:#\-]?\s*([1-8])\b/gi;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      found.add(Number(m[1]));
+    }
+    return found.size === 1 ? [...found][0] : null;
+  }
+
   function computeOverall(terms) {
     const list = Array.isArray(terms) ? terms : [];
+    const labels = resolveTermLabels(list);
     const termResults = list.map((t, i) => ({
       index: i + 1,
+      termNumber: labels[i].termNumber,
+      label: labels[i].label,
+      shortLabel: labels[i].short,
       mode: t?.mode === "quick" ? "quick" : "detailed",
       ...computeTermMetrics(t),
     }));
@@ -224,7 +267,7 @@
       totalFails += r.failCount;
       totalBacklogs += r.backlogCount;
       if (r.topSubject && r.topSubject.lost > 0 && (!topOpportunity || r.topSubject.lost > topOpportunity.lost)) {
-        topOpportunity = { ...r.topSubject, term: r.index };
+        topOpportunity = { ...r.topSubject, term: r.index, termLabel: r.label };
       }
       for (const [k, v] of Object.entries(r.dist)) {
         gradeCredits[k] = (gradeCredits[k] || 0) + v;
@@ -233,10 +276,23 @@
 
     const hasData = totalCredits > 0;
     const cgpa = hasData ? totalPoints / totalCredits : 0;
-    const lastValid = [...termResults].reverse().find((r) => r.valid);
-    const tgpa = lastValid && !(termResults.length && termResults[termResults.length - 1].invalid)
-      ? lastValid.tgpa
+
+    // Latest term: highest selected termNumber if any exist, otherwise last card
+    const selectedTerms = termResults.filter((r) => r.termNumber !== null);
+    let latestTerm = null;
+    let latestValid = null;
+    if (selectedTerms.length > 0) {
+      latestTerm = [...selectedTerms].sort((a, b) => b.termNumber - a.termNumber)[0];
+      const validSelected = selectedTerms.filter((r) => r.valid).sort((a, b) => b.termNumber - a.termNumber);
+      latestValid = validSelected[0] || [...termResults].reverse().find((r) => r.valid) || null;
+    } else {
+      latestTerm = termResults.length ? termResults[termResults.length - 1] : null;
+      latestValid = [...termResults].reverse().find((r) => r.valid) || null;
+    }
+    const tgpa = latestValid && !(latestTerm && latestTerm.invalid)
+      ? latestValid.tgpa
       : null;
+    const isLatestEmpty = Boolean(latestTerm && !latestTerm.valid && !latestTerm.invalid && tgpa !== null);
     const percentage = hasData ? cgpaToPercentage(cgpa) : 0;
     const standing = getStanding(cgpa, hasData, totalBacklogs + totalFails > 0);
 
@@ -246,7 +302,7 @@
     } else if (totalFails > 0) {
       insight = `${totalFails} Reappear/Incomplete (E/I) course${totalFails > 1 ? "s" : ""} recorded. Completing them will raise your cumulative average.`;
     } else if (topOpportunity && hasData && cgpa < 9.5) {
-      insight = `${standing.insight} Highest improvement weight: Term ${topOpportunity.term} · ${topOpportunity.name} (${topOpportunity.credits} cr, ${topOpportunity.grade}).`;
+      insight = `${standing.insight} Highest improvement weight: ${topOpportunity.termLabel} · ${topOpportunity.name} (${topOpportunity.credits} cr, ${topOpportunity.grade}).`;
     }
     if (skippedInvalidRows > 0) {
       const warn = `${skippedInvalidRows} invalid row(s) skipped (out-of-range credits/marks) and excluded from this CGPA. Fix them for an exact result.`;
@@ -262,6 +318,7 @@
       skippedInvalidRows,
       cgpa,
       tgpa,
+      isLatestEmpty,
       percentage,
       standing,
       insight,
@@ -553,11 +610,13 @@
     lines.push("");
 
     const list = Array.isArray(terms) ? terms : [];
+    const fallbackLabels = resolveTermLabels(list);
     overall.termResults.forEach((tr, idx) => {
       const t = list[idx] || {};
+      const termLabel = tr.label || fallbackLabels[idx]?.label || `Term ${tr.index}`;
       if (tr.mode === "quick") {
         const tgpaTxt = tr.valid ? tr.tgpa.toFixed(2) : "--";
-        lines.push(`Term ${tr.index} (Completed Term Summary)`);
+        lines.push(`${termLabel} (Completed Term Summary)`);
         lines.push(`  TGPA: ${tgpaTxt}   |   Credits: ${tr.credits || 0}`);
         lines.push("");
         return;
@@ -565,7 +624,7 @@
 
       const subjects = Array.isArray(t.subjects) ? t.subjects : [];
       const tgpaTxt = tr.valid ? tr.tgpa.toFixed(2) : "--";
-      lines.push(`Term ${tr.index}  ·  TGPA: ${tgpaTxt}  ·  Credits: ${tr.credits || 0}`);
+      lines.push(`${termLabel}  ·  TGPA: ${tgpaTxt}  ·  Credits: ${tr.credits || 0}`);
       let rowCount = 0;
       subjects.forEach((s, sIdx) => {
         const crRaw = String(s.credits ?? "").trim();
@@ -694,11 +753,23 @@
 
     const allowedGrades = new Set(["10", "9", "8", "7", "6", "5", "4", "0", "E", "F", "G", "M", "I", "R", "S", "U"]);
     const normalizedTerms = [];
+    const seenTermNumbers = new Set();
 
     rawTerms.forEach((t, ti) => {
       if (!t || typeof t !== "object") {
         errors.push(`Term ${ti + 1}: must be an object.`);
         return;
+      }
+      const hasTermNum = t.termNumber !== undefined && t.termNumber !== null && String(t.termNumber).trim() !== "";
+      const termNumber = hasTermNum ? normalizeTermNumber(t.termNumber) : null;
+      if (hasTermNum && termNumber === null) {
+        errors.push(`Term ${ti + 1}: termNumber must be an integer between 1 and 8.`);
+      } else if (termNumber !== null) {
+        if (seenTermNumbers.has(termNumber)) {
+          errors.push(`Term ${ti + 1}: duplicate termNumber (${termNumber}).`);
+        } else {
+          seenTermNumbers.add(termNumber);
+        }
       }
       if (t.mode === "quick") {
         const tgpaStr = t.tgpa === undefined || t.tgpa === null ? "" : String(t.tgpa).trim();
@@ -711,7 +782,9 @@
           const cv = Number(crStr);
           if (!Number.isFinite(cv) || cv < 1 || cv > 60) errors.push(`Term ${ti + 1}: credits must be between 1 and 60.`);
         }
-        normalizedTerms.push({ mode: "quick", tgpa: tgpaStr, credits: crStr });
+        const qEntry = { mode: "quick", tgpa: tgpaStr, credits: crStr };
+        if (termNumber !== null) qEntry.termNumber = termNumber;
+        normalizedTerms.push(qEntry);
         return;
       }
 
@@ -750,7 +823,9 @@
           grade: allowedGrades.has(gStr) ? gStr : "10",
         });
       });
-      normalizedTerms.push({ mode: "detailed", subjects: subs });
+      const dEntry = { mode: "detailed", subjects: subs };
+      if (termNumber !== null) dEntry.termNumber = termNumber;
+      normalizedTerms.push(dEntry);
     });
 
     if (errors.length) {
@@ -860,6 +935,9 @@
     getGradeLabel,
     cgpaToPercentage,
     getStanding,
+    normalizeTermNumber,
+    resolveTermLabels,
+    detectExplicitTermNumber,
     computeTermMetrics,
     computeOverall,
     computeAttendance,

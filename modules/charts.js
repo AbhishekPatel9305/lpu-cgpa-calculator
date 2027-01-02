@@ -19,7 +19,14 @@ export function renderTrendChart(wrap, termResults, chartGoal) {
   const yFor = (val) => padT + innerH * (1 - Math.min(10, Math.max(0, val)) / 10);
   const xFor = (idx) => padL + (innerW * idx) / (valid.length - 1);
 
-  const pts = valid.map((t, i) => ({ x: xFor(i), y: yFor(t.tgpa), val: t.tgpa, idx: t.index }));
+  const pts = valid.map((t, i) => ({
+    x: xFor(i),
+    y: yFor(t.tgpa),
+    val: t.tgpa,
+    label: t.label || `Term ${t.index}`,
+    shortLabel: t.shortLabel || `T${t.index}`,
+    credits: t.credits ?? 0,
+  }));
   const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
   const goalY = Number(yFor(chartGoal).toFixed(1));
 
@@ -34,9 +41,9 @@ export function renderTrendChart(wrap, termResults, chartGoal) {
   const dots = pts
     .map(
       (p) =>
-        `<circle class="trend-dot" data-term="${p.idx}" data-tgpa="${p.val.toFixed(2)}" data-cr="${valid.find((v) => v.index === p.idx)?.credits ?? 0}" data-px="${((p.x / W) * 100).toFixed(2)}" data-py="${((p.y / H) * 100).toFixed(2)}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"></circle>
+        `<circle class="trend-dot" data-label="${String(p.label).replace(/"/g, "&quot;")}" data-tgpa="${p.val.toFixed(2)}" data-cr="${p.credits}" data-px="${((p.x / W) * 100).toFixed(2)}" data-py="${((p.y / H) * 100).toFixed(2)}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2"></circle>
          <text x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700" font-family="Public Sans, sans-serif">${p.val.toFixed(2)}</text>
-         <text x="${p.x.toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5" font-family="Public Sans, sans-serif">T${p.idx}</text>`
+         <text x="${p.x.toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5" font-family="Public Sans, sans-serif">${String(p.shortLabel).replace(/</g, "&lt;")}</text>`
     )
     .join("");
 
@@ -55,7 +62,7 @@ export function renderTrendChart(wrap, termResults, chartGoal) {
   const tip = wrap.querySelector("#trend-tooltip");
   wrap.querySelectorAll(".trend-dot").forEach((dot) => {
     dot.addEventListener("pointerenter", () => {
-      tip.textContent = `Term ${dot.dataset.term} · ${dot.dataset.tgpa} TGPA · ${dot.dataset.cr} cr`;
+      tip.textContent = `${dot.dataset.label} · ${dot.dataset.tgpa} TGPA · ${dot.dataset.cr} cr`;
       tip.style.left = `${dot.dataset.px}%`;
       tip.style.top = `${dot.dataset.py}%`;
       tip.classList.remove("hidden");

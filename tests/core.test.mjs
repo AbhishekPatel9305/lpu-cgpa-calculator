@@ -154,7 +154,8 @@ test("buildFormattedSummary produces clean subject-wise transcript", () => {
   const overall = core.computeOverall(terms);
   const txt = core.buildFormattedSummary(terms, overall, "29 Dec 2026");
   assert.ok(txt.includes("LPU CGPA CALCULATOR"));
-  assert.ok(txt.includes("Term 1 (Completed Term Summary)"));
+  assert.ok(txt.includes("Term (1) (Completed Term Summary)"));
+  assert.ok(txt.includes("Term (2)"));
   assert.ok(txt.includes("CSE306"));
   assert.ok(txt.includes("84/100"));
   assert.ok(txt.includes("A+ (9)"));
@@ -386,6 +387,100 @@ test("parseUmsPasteDetailed accepts 0-credit S/U/R and counts skipped unparseabl
   assert.equal(res.rows[1].credits, "0");
   assert.equal(res.rows[1].grade, "S");
   assert.equal(res.skipped, 2);
+});
+
+test("resolveTermLabels handles single unnamed, multiple unnamed, selected, and mixed cards", () => {
+  assert.deepEqual(core.resolveTermLabels([{ mode: "detailed" }]).map((l) => l.label), ["Term"]);
+  assert.deepEqual(
+    core.resolveTermLabels([{ mode: "detailed" }, { mode: "quick" }]).map((l) => l.label),
+    ["Term (1)", "Term (2)"]
+  );
+  assert.deepEqual(
+    core.resolveTermLabels([
+      { mode: "quick", termNumber: 3 },
+      { mode: "detailed" },
+      { mode: "detailed", termNumber: 1 },
+    ]).map((l) => ({ label: l.label, short: l.short })),
+    [
+      { label: "Term 3", short: "T3" },
+      { label: "Term", short: "Term" },
+      { label: "Term 1", short: "T1" },
+    ]
+  );
+  assert.deepEqual(
+    core.resolveTermLabels([
+      { mode: "quick", termNumber: 5 },
+      { mode: "detailed" },
+      { mode: "detailed" },
+    ]).map((l) => l.label),
+    ["Term 5", "Term (1)", "Term (2)"]
+  );
+});
+
+test("CGPA is independent of termNumber/card order and Term TGPA uses highest selected term", () => {
+  const ordered = [
+    { mode: "quick", termNumber: 1, tgpa: "7.00", credits: "20" },
+    { mode: "quick", termNumber: 3, tgpa: "9.00", credits: "20" },
+  ];
+  const reversed = [ordered[1], ordered[0]];
+  const r1 = core.computeOverall(ordered);
+  const r2 = core.computeOverall(reversed);
+  assert.equal(r1.cgpa, r2.cgpa);
+  assert.equal(r1.cgpa, 8.0);
+  assert.equal(r1.tgpa, 9.0);
+  assert.equal(r2.tgpa, 9.0);
+  assert.equal(r1.isLatestEmpty, false);
+
+  // Highest selected term is empty -> keeps prior valid TGPA and sets isLatestEmpty = true
+  const withEmptyLatest = [
+    { mode: "quick", termNumber: 2, tgpa: "8.25", credits: "20" },
+    { mode: "detailed", termNumber: 4, subjects: [] },
+  ];
+  const r3 = core.computeOverall(withEmptyLatest);
+  assert.equal(r3.tgpa, 8.25);
+  assert.equal(r3.isLatestEmpty, true);
+
+  // Copy summary uses chosen term labels
+  const txt = core.buildFormattedSummary(reversed, r2, "02 Jan 2027");
+  assert.ok(txt.includes("Term 3"));
+  assert.ok(txt.includes("Term 1"));
+});
+
+test("validateBackupPayload supports optional termNumber, preserves legacy backups, and rejects duplicates/out-of-range", () => {
+  const withTerms = core.validateBackupPayload({
+    schemaVersion: 1,
+    terms: [
+      { mode: "quick", termNumber: 2, tgpa: "8.1", credits: "20" },
+      { mode: "detailed", subjects: [{ name: "CSE111", credits: "4", type: "marks", marks: "80", grade: "9" }] },
+    ],
+  });
+  assert.equal(withTerms.valid, true);
+  assert.equal(withTerms.normalized.terms[0].termNumber, 2);
+  assert.equal("termNumber" in withTerms.normalized.terms[1], false);
+
+  const dup = core.validateBackupPayload({
+    terms: [
+      { mode: "quick", termNumber: 3, tgpa: "8", credits: "20" },
+      { mode: "quick", termNumber: 3, tgpa: "7", credits: "20" },
+    ],
+  });
+  assert.equal(dup.valid, false);
+  assert.ok(dup.errors.some((e) => /duplicate/i.test(e)));
+
+  const badRange = core.validateBackupPayload({
+    terms: [{ mode: "quick", termNumber: 9, tgpa: "8", credits: "20" }],
+  });
+  assert.equal(badRange.valid, false);
+});
+
+test("detectExplicitTermNumber fills only unambiguous Term/Semester 1-8 mentions and never guesses", () => {
+  assert.equal(core.detectExplicitTermNumber("Term 3\nCSE306\tDBMS\t4\tA+"), 3);
+  assert.equal(core.detectExplicitTermNumber("Semester: 6\nMTH166 4 82"), 6);
+  assert.equal(core.detectExplicitTermNumber("SEM-2 Result"), 2);
+  assert.equal(core.detectExplicitTermNumber("CSE306\tDBMS\t4\tA+"), null);
+  assert.equal(core.detectExplicitTermNumber("Term 1\nTerm 2\nCSE306 4 A+"), null);
+  assert.equal(core.detectExplicitTermNumber("Semester 9\nCSE306 4 A+"), null);
+  assert.equal(core.detectExplicitTermNumber("Term 10\nCSE306 4 A+"), null);
 });
 
 console.log(`\nALL ${passed} TEST SUITES PASSED!`);

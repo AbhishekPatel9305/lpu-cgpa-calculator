@@ -5,7 +5,7 @@ import { exportFormattedPdfDoc } from "./modules/pdf-export.js";
 
 function bootApp() {
   const core = window.LPUCore;
-  window.LPU_APP_VERSION = "v2.2";
+  window.LPU_APP_VERSION = "v2.3";
   const STORAGE_KEY = "lpu-cgpa-calculator-v3";
   const THEME_KEY = "lpu-cgpa-theme";
   const COURSES_KEY = "lpu-attendance-v1";
@@ -321,15 +321,19 @@ function bootApp() {
   function serializeData() {
     return [...semestersContainer.querySelectorAll(".semester-card")].map((card) => {
       const collapsed = card.classList.contains("is-collapsed");
+      const rawTn = card.querySelector(".term-select")?.value;
+      const termNumber = core.normalizeTermNumber(rawTn);
       if (card.dataset.mode === "quick") {
-        return {
+        const entry = {
           mode: "quick",
           collapsed,
           tgpa: card.querySelector(".quick-tgpa").value,
           credits: card.querySelector(".quick-credits").value,
         };
+        if (termNumber !== null) entry.termNumber = termNumber;
+        return entry;
       }
-      return {
+      const entry = {
         mode: "detailed",
         collapsed,
         subjects: [...card.querySelectorAll(".subject-row")].map((row) => ({
@@ -340,6 +344,8 @@ function bootApp() {
           grade: row.querySelector(".grade-select").value,
         })),
       };
+      if (termNumber !== null) entry.termNumber = termNumber;
+      return entry;
     });
   }
 
@@ -377,13 +383,40 @@ function bootApp() {
     }
   }
 
+  function syncTermSelectOptions() {
+    const cards = [...semestersContainer.querySelectorAll(".semester-card")];
+    const used = new Map();
+    cards.forEach((card, i) => {
+      const sel = card.querySelector(".term-select");
+      const n = core.normalizeTermNumber(sel?.value);
+      if (n !== null) used.set(n, i);
+    });
+    cards.forEach((card, i) => {
+      const sel = card.querySelector(".term-select");
+      if (!sel) return;
+      [...sel.options].forEach((opt) => {
+        if (!opt.value) {
+          opt.disabled = false;
+          return;
+        }
+        const n = Number(opt.value);
+        const owner = used.get(n);
+        opt.disabled = owner !== undefined && owner !== i;
+      });
+    });
+  }
+
   function renumberSemesters() {
-    const cards = semestersContainer.querySelectorAll(".semester-card");
+    const cards = [...semestersContainer.querySelectorAll(".semester-card")];
+    const terms = serializeData();
+    const labels = core.resolveTermLabels(terms);
     const jump = document.getElementById("term-jump-strip");
     cards.forEach((card, i) => {
       card.id = `term-card-${i + 1}`;
-      card.querySelector(".semester-number").textContent = String(i + 1);
+      const numEl = card.querySelector(".semester-number");
+      if (numEl) numEl.textContent = labels[i]?.label || `Term ${i + 1}`;
     });
+    syncTermSelectOptions();
     document.getElementById("live-terms").textContent = String(cards.length);
     if (jump) {
       jump.classList.toggle("hidden", cards.length < 2);
@@ -396,7 +429,7 @@ function bootApp() {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "jump-chip";
-          btn.textContent = `T${i + 1}`;
+          btn.textContent = labels[i]?.short || `T${i + 1}`;
           btn.addEventListener("click", () => {
             card.classList.remove("is-collapsed");
             card.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -416,6 +449,23 @@ function bootApp() {
       saveData();
     });
 
+    const termSel = card.querySelector(".term-select");
+    if (termSel) {
+      termSel.addEventListener("change", () => {
+        const val = core.normalizeTermNumber(termSel.value);
+        if (val !== null) {
+          const cards = [...semestersContainer.querySelectorAll(".semester-card")];
+          const conflict = cards.some((other) => other !== card && core.normalizeTermNumber(other.querySelector(".term-select")?.value) === val);
+          if (conflict) {
+            termSel.value = "";
+            showToast(`Term ${val} is already selected on another card.`);
+          }
+        }
+        renumberSemesters();
+        saveData(recomputeAll());
+      });
+    }
+
     const dupBtn = card.querySelector(".duplicate-semester");
     if (dupBtn) {
       dupBtn.addEventListener("click", () => {
@@ -423,10 +473,11 @@ function bootApp() {
         const idx = [...semestersContainer.querySelectorAll(".semester-card")].indexOf(card);
         const copy = JSON.parse(JSON.stringify(snapshot[idx]));
         copy.collapsed = false;
+        delete copy.termNumber; // prevent duplicate term selection
         snapshot.splice(idx + 1, 0, copy);
         restoreFromData(snapshot);
         saveData();
-        showToast(`Duplicated Term ${idx + 1}.`);
+        showToast("Term duplicated.");
       });
     }
 
@@ -447,6 +498,10 @@ function bootApp() {
     const card = quickTermTemplate.content.cloneNode(true).querySelector(".semester-card");
     card.dataset.mode = "quick";
     if (saved?.collapsed) card.classList.add("is-collapsed");
+
+    const termSel = card.querySelector(".term-select");
+    const savedTn = core.normalizeTermNumber(saved?.termNumber);
+    if (termSel && savedTn !== null) termSel.value = String(savedTn);
 
     const tgpaInput = card.querySelector(".quick-tgpa");
     const creditsInput = card.querySelector(".quick-credits");
@@ -478,10 +533,14 @@ function bootApp() {
     return card;
   }
 
-  function addSemester(subjects = null, collapsed = false) {
+  function addSemester(subjects = null, collapsed = false, termNumber = null) {
     const card = semesterTemplate.content.cloneNode(true).querySelector(".semester-card");
     card.dataset.mode = "detailed";
     if (collapsed) card.classList.add("is-collapsed");
+
+    const termSel = card.querySelector(".term-select");
+    const validTn = core.normalizeTermNumber(termNumber);
+    if (termSel && validTn !== null) termSel.value = String(validTn);
 
     const listEl = card.querySelector(".subjects-list");
     card.querySelector(".add-subject-btn").addEventListener("click", () => {
@@ -647,10 +706,8 @@ function bootApp() {
       cgpaEl.classList.add("stat-pop");
     }
     tweenNumber(document.getElementById("live-tgpa"), overall.tgpa !== null ? overall.tgpa : null, 2);
-    const newestTerm = overall.termResults[overall.termResults.length - 1];
-    const isNewestEmpty = Boolean(newestTerm && !newestTerm.valid && !newestTerm.invalid && overall.tgpa !== null);
     const liveTgpaLabel = document.getElementById("live-tgpa-label");
-    if (liveTgpaLabel) liveTgpaLabel.textContent = isNewestEmpty ? "Last valid TGPA" : "Term TGPA";
+    if (liveTgpaLabel) liveTgpaLabel.textContent = overall.isLatestEmpty ? "Last valid TGPA" : "Term TGPA";
     tweenNumber(document.getElementById("live-pct"), has ? overall.percentage : null, 1, "%");
     document.getElementById("live-credits").textContent = has ? String(overall.totalCredits) : "--";
     const mobChip = document.getElementById("mob-cgpa-chip");
@@ -685,10 +742,14 @@ function bootApp() {
       celebratedDistinction = false;
     }
 
-    // Show "Load sample data" only when empty; show "View insights" only from 2 valid terms
+    // Change 1: hide stats block & -- / 10 until valid data exists; show one clear line when empty
+    const emptyLine = document.getElementById("calc-empty-line");
+    const statsWrap = document.getElementById("calc-stats-wrap");
     const emptyNote = document.getElementById("calc-empty-note");
     const insightsDisclosure = document.getElementById("insights-disclosure");
     const validTermCount = overall.termResults.filter((t) => t.valid).length;
+    emptyLine?.classList.toggle("hidden", has);
+    statsWrap?.classList.toggle("hidden", !has);
     emptyNote?.classList.toggle("hidden", has);
     if (insightsDisclosure) {
       insightsDisclosure.classList.toggle("hidden", validTermCount < 2);
@@ -725,7 +786,7 @@ function bootApp() {
     } else {
       data.forEach((term) => {
         if (term?.mode === "quick") addQuickTerm(term);
-        else addSemester(Array.isArray(term?.subjects) ? term.subjects : [], Boolean(term?.collapsed));
+        else addSemester(Array.isArray(term?.subjects) ? term.subjects : [], Boolean(term?.collapsed), term?.termNumber ?? null);
       });
     }
     renumberSemesters();
@@ -892,9 +953,10 @@ function bootApp() {
       .map((tr, idx) => {
         const term = terms[idx] || {};
         const headRight = `TGPA: ${tr.valid ? tr.tgpa.toFixed(2) : "--"}  ·  ${tr.credits || 0} cr`;
+        const termLabel = tr.label || `Term ${tr.index}`;
         if (tr.mode === "quick") {
           return `<div class="ps-term">
-            <div class="ps-term-head"><div>Term ${tr.index} — Quick Entry</div><span>${headRight}</span></div>
+            <div class="ps-term-head"><div>${escapeHtml(termLabel)} — Quick Entry</div><span>${headRight}</span></div>
             <table class="ps-table"><tbody><tr><td>Previous term summary entered directly via TGPA &amp; total credits.</td><td class="ps-num" style="text-align:right">${headRight}</td></tr></tbody></table>
           </div>`;
         }
@@ -914,7 +976,7 @@ function bootApp() {
           : `<tr><td colspan="5" style="color:#6b7280">No subjects entered for this term.</td></tr>`;
 
         return `<div class="ps-term">
-          <div class="ps-term-head"><div>Term ${tr.index}</div><span>${headRight}</span></div>
+          <div class="ps-term-head"><div>${escapeHtml(termLabel)}</div><span>${headRight}</span></div>
           <table class="ps-table">
             <thead><tr><th style="width:38%">Subject Code / Name</th><th style="width:12%">Credits</th><th style="width:18%">Marks / Mode</th><th style="width:20%">Grade</th><th style="width:12%">Points</th></tr></thead>
             <tbody>${body}</tbody>
@@ -1312,7 +1374,18 @@ function bootApp() {
   });
   umsImportBtn.addEventListener("click", () => {
     if (!umsParsedRows.length) return;
-    addSemester(umsParsedRows, false);
+    const rawUms = umsTextarea.value;
+    const detectedTn = typeof core.detectExplicitTermNumber === "function"
+      ? core.detectExplicitTermNumber(rawUms)
+      : null;
+    const taken = new Set(
+      serializeData()
+        .map((t) => core.normalizeTermNumber(t?.termNumber))
+        .filter((n) => n !== null)
+    );
+    const assignTn = detectedTn !== null && !taken.has(detectedTn) ? detectedTn : null;
+    addSemester(umsParsedRows, false, assignTn);
+    renumberSemesters();
     recomputeAll();
     saveData();
     const count = umsParsedRows.length;
@@ -1544,6 +1617,7 @@ function bootApp() {
 
   function collectUnclearedCourses() {
     const terms = serializeData();
+    const labels = core.resolveTermLabels(terms);
     const list = [];
     terms.forEach((term, tIdx) => {
       if (term?.mode === "quick") return;
@@ -1565,7 +1639,7 @@ function bootApp() {
           gradeLetter = parsed.letter;
         }
         const name = String(s.name ?? "").trim() || `Course ${sIdx + 1}`;
-        list.push({ term: tIdx + 1, name, credits: cr, gradeLetter });
+        list.push({ termLabel: labels[tIdx]?.label || `Term ${tIdx + 1}`, name, credits: cr, gradeLetter });
       });
     });
     return list;
@@ -1602,7 +1676,7 @@ function bootApp() {
     controls?.classList.toggle("hidden", !hasCourses);
     if (backlogCourseSelect) {
       backlogCourseSelect.innerHTML = backlogCourses
-        .map((c, i) => `<option value="${i}">Term ${c.term} · ${escapeHtml(c.name)} (${c.credits} cr, ${c.gradeLetter})</option>`)
+        .map((c, i) => `<option value="${i}">${escapeHtml(c.termLabel)} · ${escapeHtml(c.name)} (${c.credits} cr, ${c.gradeLetter})</option>`)
         .join("");
     }
     updateBacklogImpactUI();
@@ -1772,7 +1846,18 @@ function bootApp() {
   const shareMenu = document.getElementById("share-menu");
   const calcMoreMenu = document.getElementById("calc-more-menu");
   const dropdowns = [addTermMenu, shareMenu, calcMoreMenu].filter(Boolean);
+  const actionsWrap = document.querySelector(".calc-actions");
   dropdowns.forEach((menu) => {
+    menu.addEventListener("toggle", () => {
+      if (actionsWrap) {
+        actionsWrap.classList.toggle("menu-open", dropdowns.some((d) => d.hasAttribute("open")));
+      }
+      if (menu.hasAttribute("open")) {
+        dropdowns.forEach((other) => {
+          if (other !== menu) other.removeAttribute("open");
+        });
+      }
+    });
     menu.querySelectorAll(".menu-item, .calc-more-item").forEach((btn) => {
       btn.addEventListener("click", () => menu.removeAttribute("open"));
     });

@@ -93,7 +93,8 @@ export async function exportFormattedPdfDoc({ terms, overall, dateLabel, student
       y = 18;
     }
     const term = terms[idx] || {};
-    const title = tr.mode === "quick" ? `Term ${tr.index} (Quick Entry)` : `Term ${tr.index}`;
+    const termLabel = tr.label || `Term ${tr.index}`;
+    const title = tr.mode === "quick" ? `${termLabel} (Quick Entry)` : termLabel;
     const rightTxt = `TGPA: ${tr.valid ? tr.tgpa.toFixed(2) : "--"}   |   Credits: ${tr.credits || 0}`;
 
     doc.setFillColor(24, 24, 27);
