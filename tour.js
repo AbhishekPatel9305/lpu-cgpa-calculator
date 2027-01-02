@@ -1,6 +1,5 @@
 /*
- * First-Visit Interactive Tour Guide (v3)
- * Updated for redesigned single-font, 5-route layout (Calculator, Attendance, Analyzer, Rules, Tools).
+ * Interactive Tour Guide (v4 — manual trigger only, mobile-browser safe)
  */
 (function () {
   "use strict";
@@ -10,34 +9,34 @@
   const STEPS = [
     {
       title: "Welcome to LPU CGPA Calculator",
-      body: "A quick tour of how to calculate CGPA, track attendance, analyze your marks, and check exam rules.",
+      body: "A quick tour of how to calculate CGPA, track attendance, analyze marks, and check exam rules.",
       target: null,
       icon: "compass",
     },
     {
       title: "Five focused sections",
-      body: "Switch between Calculator, Attendance, Analyzer, Rules, and Tools (grade table, marks simulator, and ETE estimator).",
+      body: "Switch between Calculator, Attendance, Analyzer, Rules, and Tools.",
       target: () => (window.innerWidth <= 680 ? document.querySelector(".mobile-nav") : document.getElementById("route-nav")),
       route: "calculator",
       icon: "grip",
     },
     {
-      title: "Start with Paste from UMS or Add term",
+      title: "Paste from UMS or add a term",
       body: "Paste rows straight from UMS, add a new subject term, or add a previous term from inside Add term.",
       target: () => document.querySelector(".calc-actions"),
       route: "calculator",
       icon: "plus",
     },
     {
-      title: "Export, plan, and backup",
-      body: "Open More to copy a summary, export an A4 PDF report, plan a target CGPA, or save a local JSON backup.",
+      title: "More tools and backups",
+      body: "Open More for Target planner, Backlog impact, Backup, Restore, or Clear all.",
       target: () => document.getElementById("calc-more-menu"),
       route: "calculator",
       icon: "file-pdf",
     },
     {
-      title: "Analyze marks from PDF or screenshot",
-      body: "Use Analyzer to upload your LPU Marks PDF/screenshot or paste text, then check regular or reappear results locally.",
+      title: "Marks Analyzer",
+      body: "Upload a PDF or screenshot, or enter marks manually to check your regular or reappear result.",
       target: () =>
         window.innerWidth <= 680
           ? document.querySelector('.mobile-nav a[data-route="checker"]')
@@ -49,23 +48,22 @@
 
   let stepIdx = 0;
   let active = false;
+  let lastTrigger = null;
   let backdropEl = null;
   let ringEl = null;
   let popEl = null;
   let settleTimer = null;
 
-  function isDone() {
-    try {
-      return localStorage.getItem(TOUR_KEY) === "1";
-    } catch {
-      return true;
-    }
-  }
-
   function markDone() {
     try {
       localStorage.setItem(TOUR_KEY, "1");
     } catch {}
+  }
+
+  function getViewport() {
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = window.visualViewport?.height || window.innerHeight;
+    return { vw, vh, isMobile: vw <= 680 };
   }
 
   function isElementVisible(el) {
@@ -100,21 +98,29 @@
     if (!el) return;
     const isFixed = Boolean(el.closest(".topbar, .mobile-nav")) || window.getComputedStyle(el).position === "fixed";
     if (isFixed) return;
+    const { vh, isMobile } = getViewport();
     const r = el.getBoundingClientRect();
-    const isMobile = window.innerWidth <= 680;
-    const headerH = 68;
-    const safeBottom = isMobile ? window.innerHeight - 230 : window.innerHeight - 40;
+    if (isMobile) {
+      // Keep target comfortably visible below the 56px header and above the bottom tour sheet + nav
+      const headerSafe = 72;
+      const bottomSafe = Math.max(headerSafe + 100, vh - 310);
+      if (r.top < headerSafe || r.bottom > bottomSafe) {
+        const y = Math.max(0, window.scrollY + r.top - headerSafe - 8);
+        window.scrollTo({ top: y, behavior: "auto" });
+      }
+      return;
+    }
+    const headerH = 72;
+    const safeBottom = vh - 40;
     if (r.top < headerH || r.bottom > safeBottom) {
-      const targetDocTop = window.scrollY + r.top - (isMobile ? headerH + 12 : Math.max(headerH + 16, (window.innerHeight - Math.min(r.height, 420)) / 2));
-      window.scrollTo({ top: Math.max(0, targetDocTop), behavior: "auto" });
+      const y = Math.max(0, window.scrollY + r.top - Math.max(headerH + 16, (vh - Math.min(r.height, 420)) / 2));
+      window.scrollTo({ top: y, behavior: "auto" });
     }
   }
 
   function positionStep(step) {
     const el = typeof step.target === "function" ? step.target() : null;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const isMobile = vw <= 680;
+    const { vw, vh, isMobile } = getViewport();
 
     if (!isElementVisible(el)) {
       ringEl.classList.add("hidden");
@@ -145,13 +151,15 @@
       popEl.classList.add("is-sheet");
       popEl.style.top = "";
       popEl.style.left = "";
-      popEl.classList.toggle("is-sheet-top", ry + rh / 2 > vh * 0.52);
+      // Dock sheet below header when target is in the lower half (e.g. bottom nav), otherwise above bottom nav
+      const targetMid = ry + rh / 2;
+      popEl.classList.toggle("is-sheet-top", targetMid > vh * 0.5);
       return;
     }
 
     popEl.classList.remove("is-sheet", "is-sheet-top");
     const popRect = popEl.getBoundingClientRect();
-    const popW = popRect.width || Math.min(350, vw - 28);
+    const popW = popRect.width || Math.min(360, vw - 28);
     const popH = popRect.height || 185;
     const gap = 14;
     const margin = 14;
@@ -174,8 +182,9 @@
     const step = STEPS[stepIdx];
     const isFirst = stepIdx === 0;
     const isLast = stepIdx === STEPS.length - 1;
+    const needsRouteSwitch = Boolean(step.route && window.location.hash !== `#/${step.route}`);
 
-    if (step.route && window.location.hash !== `#/${step.route}`) {
+    if (needsRouteSwitch) {
       window.location.hash = `#/${step.route}`;
     }
 
@@ -189,20 +198,32 @@
       <p>${step.body}</p>
       <div class="tour-dots" aria-hidden="true">${dots}</div>
       <div class="tour-foot">
-        <button type="button" class="btn btn-sm btn-ghost" id="tour-skip-btn">${isLast ? "Close" : "Skip"}</button>
+        <button type="button" class="btn btn-ghost" id="tour-skip-btn">${isLast ? "Close" : "Skip"}</button>
         <div class="tour-nav-btns">
-          ${!isFirst ? `<button type="button" class="btn btn-sm" id="tour-back-btn">Back</button>` : ""}
-          <button type="button" class="btn btn-sm btn-primary" id="tour-next-btn">${isFirst ? "Start Tour" : isLast ? "Done" : "Next"}</button>
+          ${!isFirst ? `<button type="button" class="btn" id="tour-back-btn">Back</button>` : ""}
+          <button type="button" class="btn btn-primary" id="tour-next-btn">${isFirst ? "Start tour" : isLast ? "Done" : "Next"}</button>
         </div>
       </div>`;
 
-    const el = typeof step.target === "function" ? step.target() : null;
-    scrollTargetIntoSafeZone(el);
+    const sync = () => {
+      if (!active) return;
+      const el = typeof step.target === "function" ? step.target() : null;
+      scrollTargetIntoSafeZone(el);
+      positionStep(step);
+    };
 
     clearTimeout(settleTimer);
-    positionStep(step);
-    requestAnimationFrame(() => { if (active) positionStep(STEPS[stepIdx]); });
-    settleTimer = setTimeout(() => { if (active) positionStep(STEPS[stepIdx]); }, 180);
+    if (needsRouteSwitch) {
+      // Wait for hashchange route render before measuring bounding rect on mobile browsers
+      settleTimer = setTimeout(() => {
+        sync();
+        requestAnimationFrame(() => { if (active) positionStep(step); });
+      }, 90);
+    } else {
+      sync();
+      requestAnimationFrame(() => { if (active) positionStep(step); });
+      settleTimer = setTimeout(() => { if (active) positionStep(step); }, 180);
+    }
 
     document.getElementById("tour-skip-x")?.addEventListener("click", () => close(true));
     document.getElementById("tour-skip-btn")?.addEventListener("click", () => close(true));
@@ -232,7 +253,8 @@
   }
 
   function start(force = false) {
-    if (!force && isDone()) return;
+    if (!force) return;
+    if (document.activeElement instanceof HTMLElement) lastTrigger = document.activeElement;
     ensureDom();
     stepIdx = 0;
     active = true;
@@ -242,6 +264,7 @@
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResizeOrScroll);
     window.addEventListener("scroll", onResizeOrScroll, { passive: true });
+    window.visualViewport?.addEventListener("resize", onResizeOrScroll);
   }
 
   function close(save = true) {
@@ -256,6 +279,12 @@
     window.removeEventListener("keydown", onKey);
     window.removeEventListener("resize", onResizeOrScroll);
     window.removeEventListener("scroll", onResizeOrScroll);
+    window.visualViewport?.removeEventListener("resize", onResizeOrScroll);
+    if (lastTrigger && document.contains(lastTrigger)) {
+      const el = lastTrigger;
+      lastTrigger = null;
+      requestAnimationFrame(() => el.focus({ preventScroll: true }));
+    }
   }
 
   function init() {
