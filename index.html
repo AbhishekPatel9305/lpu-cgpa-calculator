@@ -52,7 +52,7 @@
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="style.min.css?v=suite-52" />
+    <link rel="stylesheet" href="style.min.css?v=suite-53" />
     <link
       rel="preload"
       as="style"
@@ -150,7 +150,9 @@
       <!-- ================================================================ -->
       <section class="page-view" id="view-calculator" data-view="calculator" aria-label="CGPA Calculator">
         <div class="page-panel">
-          <div class="calc-hero-stat">
+          <div class="calc-empty-line" id="calc-empty-line">Add your subjects or paste from UMS to see your CGPA.</div>
+
+          <div class="calc-hero-stat hidden" id="calc-stats-wrap">
             <div class="calc-cgpa-block">
               <span class="calc-cgpa-label">CGPA</span>
               <div aria-live="polite">
@@ -776,10 +778,23 @@
     <template id="semester-template">
       <div class="semester-card">
         <div class="semester-header">
-          <button type="button" class="term-title-btn" aria-expanded="true" aria-label="Toggle term">
-            <svg class="ico ico-chevron-down term-chevron" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
-            <span>Term <span class="semester-number">1</span></span>
-          </button>
+          <div class="term-head-left">
+            <button type="button" class="term-title-btn" aria-expanded="true" aria-label="Toggle term">
+              <svg class="ico ico-chevron-down term-chevron" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
+            </button>
+            <select class="term-select" aria-label="Select term">
+              <option value="">Select term</option>
+              <option value="1">Term 1</option>
+              <option value="2">Term 2</option>
+              <option value="3">Term 3</option>
+              <option value="4">Term 4</option>
+              <option value="5">Term 5</option>
+              <option value="6">Term 6</option>
+              <option value="7">Term 7</option>
+              <option value="8">Term 8</option>
+            </select>
+            <span class="semester-number sr-only">Term</span>
+          </div>
           <div class="semester-actions">
             <span class="term-meta"></span>
             <span class="semester-sgpa">TGPA <strong class="sgpa-value">--</strong></span>
@@ -816,11 +831,24 @@
     <template id="quick-term-template">
       <div class="semester-card">
         <div class="semester-header">
-          <button type="button" class="term-title-btn" aria-expanded="true" aria-label="Toggle term">
-            <svg class="ico ico-chevron-down term-chevron" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
-            <span>Term <span class="semester-number">1</span></span>
+          <div class="term-head-left">
+            <button type="button" class="term-title-btn" aria-expanded="true" aria-label="Toggle term">
+              <svg class="ico ico-chevron-down term-chevron" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
+            </button>
+            <select class="term-select" aria-label="Select term">
+              <option value="">Select term</option>
+              <option value="1">Term 1</option>
+              <option value="2">Term 2</option>
+              <option value="3">Term 3</option>
+              <option value="4">Term 4</option>
+              <option value="5">Term 5</option>
+              <option value="6">Term 6</option>
+              <option value="7">Term 7</option>
+              <option value="8">Term 8</option>
+            </select>
+            <span class="semester-number sr-only">Term</span>
             <span class="term-tag">Previous</span>
-          </button>
+          </div>
           <div class="semester-actions">
             <span class="term-meta"></span>
             <span class="semester-sgpa">TGPA <strong class="sgpa-value">--</strong></span>
@@ -1027,9 +1055,9 @@
 
     <!-- A4 Print Marksheet -->
     <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
-    <script defer src="core.js?v=suite-31"></script>
+    <script defer src="core.js?v=suite-53"></script>
     <script defer src="analyzer.js?v=suite-37"></script>
-    <script type="module" src="app.js?v=suite-50"></script>
+    <script type="module" src="app.js?v=suite-53"></script>
     <script type="module" src="analyzer-ui.js?v=suite-49"></script>
     <script defer src="tour.js?v=suite-52"></script>
   </body>
