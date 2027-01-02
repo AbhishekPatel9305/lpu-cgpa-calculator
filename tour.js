@@ -54,6 +54,14 @@
   let popEl = null;
   let settleTimer = null;
 
+  function isDone() {
+    try {
+      return localStorage.getItem(TOUR_KEY) === "1";
+    } catch {
+      return true;
+    }
+  }
+
   function markDone() {
     try {
       localStorage.setItem(TOUR_KEY, "1");
@@ -253,7 +261,7 @@
   }
 
   function start(force = false) {
-    if (!force) return;
+    if (!force && isDone()) return;
     if (document.activeElement instanceof HTMLElement) lastTrigger = document.activeElement;
     ensureDom();
     stepIdx = 0;
@@ -291,6 +299,13 @@
     document.getElementById("replay-tour-btn")?.addEventListener("click", () => {
       start(true);
     });
+
+    // Auto-open automatically once for first-time visitors
+    if (!isDone() && !window.matchMedia?.("print").matches) {
+      setTimeout(() => {
+        if (!active && !isDone()) start(false);
+      }, 600);
+    }
   }
 
   window.startLPUTour = () => start(true);

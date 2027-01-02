@@ -102,11 +102,11 @@ for (const [needle, hay] of [
   ["data:image/jpeg;base64,/9j/", html],
   ["core.js?v=suite-53", html],
   ["analyzer.js?v=suite-37", html],
-  ["app.js?v=suite-53", html],
-  ["analyzer-ui.js?v=suite-49", html],
-  ["tour.js?v=suite-52", html],
+  ["app.js?v=suite-54", html],
+  ["analyzer-ui.js?v=suite-54", html],
+  ["tour.js?v=suite-54", html],
   ["style.min.css?v=suite-53", html],
-  ["lpu-cgpa-suite-v53", swJs],
+  ["lpu-cgpa-suite-v54", swJs],
   ["./modules/dom.js", swJs],
   ["./modules/storage.js", swJs],
   ["./modules/charts.js", swJs],
@@ -114,10 +114,10 @@ for (const [needle, hay] of [
   ["./modules/import-parser.js", swJs],
   ["./vendor/jspdf.umd.min.js", swJs],
   ["./vendor/jspdf.plugin.autotable.min.js", swJs],
-  ["app.js?v=suite-53", swJs],
+  ["app.js?v=suite-54", swJs],
   ["analyzer.js?v=suite-37", swJs],
-  ["analyzer-ui.js?v=suite-49", swJs],
-  ["tour.js?v=suite-52", swJs],
+  ["analyzer-ui.js?v=suite-54", swJs],
+  ["tour.js?v=suite-54", swJs],
   ['id="calc-empty-line"', html],
   ["Add your subjects or paste from UMS to see your CGPA.", html],
   ['id="calc-stats-wrap"', html],
@@ -160,6 +160,9 @@ const visibleText = html
 const punctMatches = visibleText.match(/.{0,20}(?: ,| \.(?![a-z0-9]{2,4}\b|\d)|,,|\.\.(?!\.)).{0,20}/gi);
 if (punctMatches) throw new Error(`Punctuation issues: ${JSON.stringify(punctMatches)}`);
 
+if (/>Source<\/a>/i.test(html) || /source code on GitHub/i.test(appJs)) {
+  throw new Error("Source link must be removed from HTML and About modal!");
+}
 console.log("AUDIT_V15_PASS", {
   routes: 5,
   analyzerEngineClean: true,

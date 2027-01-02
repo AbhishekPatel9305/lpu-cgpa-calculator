@@ -5,7 +5,7 @@ import { exportFormattedPdfDoc } from "./modules/pdf-export.js";
 
 function bootApp() {
   const core = window.LPUCore;
-  window.LPU_APP_VERSION = "v2.3";
+  window.LPU_APP_VERSION = "v2.4";
   const STORAGE_KEY = "lpu-cgpa-calculator-v3";
   const THEME_KEY = "lpu-cgpa-theme";
   const COURSES_KEY = "lpu-attendance-v1";
@@ -1126,7 +1126,7 @@ function bootApp() {
     const reqTxt = `${res.requiredPct.toFixed(0)}%`;
     if (res.isSafe) {
       attOut.className = "tool-output ok";
-      attOut.textContent = `You are at ${pctTxt} (above ${reqTxt}) and can safely skip ${res.canMiss} more class${res.canMiss === 1 ? "" : "es"}.`;
+      attOut.textContent = `You are at ${pctTxt} (at or above ${reqTxt}) and can safely skip ${res.canMiss} more class${res.canMiss === 1 ? "" : "es"}.`;
     } else {
       attOut.className = "tool-output bad";
       attOut.textContent = `You are at ${pctTxt} (below ${reqTxt}) and need to attend the next ${res.needConsecutive} class${res.needConsecutive === 1 ? "" : "es"} in a row.`;
@@ -1481,7 +1481,7 @@ function bootApp() {
     } else {
       trustTitle.textContent = `About LPU CGPA Calculator (${ver})`;
       trustBody.innerHTML = `<p><strong>What it does:</strong> A fast, offline-ready student tool for TGPA &amp; CGPA calculation, attendance tracking, marks analysis, passing rules, and A4 PDF export.</p>
-        <p><strong>Built by:</strong> <strong>LPU All Updates</strong> &mdash; unofficial and student-built, not affiliated with or endorsed by Lovely Professional University. View <a href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator" target="_blank" rel="noopener noreferrer">source code on GitHub</a>.</p>
+        <p><strong>Built by:</strong> <strong>LPU All Updates</strong> &mdash; unofficial and student-built, not affiliated with or endorsed by Lovely Professional University.</p>
         <p><strong>Privacy:</strong> All entries stay in your browser; zero login, zero tracking, zero server storage.</p>
         <p><strong>Policy verification:</strong> References circular <code>LPU/DOE/IC/220412/002</code> and <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener noreferrer">LPU&rsquo;s Grading System Guide</a> (last verified: <strong>${verifiedDate}</strong>). Always confirm final grades on UMS.</p>`;
     }
@@ -1827,14 +1827,15 @@ function bootApp() {
       return;
     }
     if (!res.achievable) {
-      out.innerHTML = `<span class="fail-indicator">${res.targetLetter} (${res.targetScore}+) is not reachable with current internal scores</span>
-        <span class="hint-sm">Max possible total: <strong>${res.maxPossible.toFixed(1)} / 100</strong>. ${escapeHtml(res.estimateNote)}</span>`;
+      out.className = "tool-output bad";
+      out.innerHTML = `<strong style="display:block;margin-bottom:4px">${res.targetLetter} (${res.targetScore}+) is not reachable with current internal scores.</strong><span class="hint-sm" style="display:block">Max possible total: <strong>${res.maxPossible.toFixed(1)} / 100</strong>. ${escapeHtml(res.estimateNote)}</span>`;
       return;
     }
     const bound = res.boundBy === "exam-30" ? " (governed by 30% exam passing rule)" : "";
-    out.innerHTML = `<span class="hint-sm">Estimated ETE needed for <strong>${res.targetLetter} (${res.targetScore}+)</strong>${bound}:</span>
-      <span class="mono" style="font-size:1.15rem;font-weight:700;color:var(--accent)">${res.requiredEtePct.toFixed(1)}% in ETE (${res.requiredEteWeighted.toFixed(1)} / ${Number(eteWEl.value).toFixed(1)} wt)</span>
-      <span class="hint-sm">${escapeHtml(res.estimateNote)}</span>`;
+    out.className = "tool-output";
+    out.innerHTML = `<span class="hint-sm" style="display:block">Estimated ETE needed for <strong>${res.targetLetter} (${res.targetScore}+)</strong>${bound}:</span>
+      <strong style="display:block;font-size:1.15rem;margin:4px 0;color:var(--ink);font-variant-numeric:tabular-nums">${res.requiredEtePct.toFixed(1)}% in ETE (${res.requiredEteWeighted.toFixed(1)} / ${Number(eteWEl.value).toFixed(1)} wt)</strong>
+      <span class="hint-sm" style="display:block">${escapeHtml(res.estimateNote)}</span>`;
   }
   ["ete-target-grade", "ete-ca-w", "ete-att-w", "ete-mte-w", "ete-mte-pct", "ete-ete-w"].forEach((id) => {
     document.getElementById(id)?.addEventListener("input", updateEteTargetUI);
