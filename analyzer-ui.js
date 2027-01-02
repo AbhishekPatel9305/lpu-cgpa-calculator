@@ -3,7 +3,7 @@
  * Owns #view-checker inside the existing SPA without touching other routes.
  * Local storage key: lpu-analyzer-v1 (independent from CGPA calculator data).
  */
-import { escapeHtml as esc, fmt, setButtonBusy } from "./modules/dom.js";
+import { escapeHtml as esc, fmt, setButtonBusy, copyWithFallback } from "./modules/dom.js";
 import { readJson, writeJson } from "./modules/storage.js";
 import { extractTextFromPdf, extractTextFromImage, validateImportFile } from "./modules/import-parser.js";
 
@@ -374,27 +374,17 @@ function initAnalyzerUI() {
 
     document.getElementById("az-copy-result-btn")?.addEventListener("click", () => {
       const text = buildResultReportText(sub, A.analyzeSubject(sub));
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).catch(() => {});
-      } else {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); } catch {}
-        ta.remove();
-      }
-      const btn = document.getElementById("az-copy-result-btn");
-      if (btn) {
-        const prev = btn.innerHTML;
-        btn.innerHTML = `<svg class="ico ico-check" aria-hidden="true"><use href="#ico-check"></use></svg> Copied`;
-        setTimeout(() => { btn.innerHTML = prev; }, 1600);
-      }
-      if (typeof window.showLPUToast === "function") {
-        window.showLPUToast("Subject result summary copied.");
-      }
+      copyWithFallback(text).then(() => {
+        const btn = document.getElementById("az-copy-result-btn");
+        if (btn) {
+          const prev = btn.innerHTML;
+          btn.innerHTML = `<svg class="ico ico-check" aria-hidden="true"><use href="#ico-check"></use></svg> Copied`;
+          setTimeout(() => { btn.innerHTML = prev; }, 1600);
+        }
+        if (typeof window.showLPUToast === "function") {
+          window.showLPUToast("Subject result summary copied.");
+        }
+      });
     });
 
     updateRegularOutputs(sub);
@@ -825,10 +815,9 @@ function initAnalyzerUI() {
     document.getElementById("az-rp-copy-result-btn")?.addEventListener("click", () => {
       const evalSub = { code: sub.code, name: sub.name, components: rpSub.components };
       const text = buildRpReportText(evalSub, rpSub, A.analyzeSubject(evalSub));
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).catch(() => {});
-      }
-      if (typeof window.showLPUToast === "function") window.showLPUToast("Result copied.");
+      copyWithFallback(text).then(() => {
+        if (typeof window.showLPUToast === "function") window.showLPUToast("Result copied.");
+      });
     });
 
     updateReappearOutputs(sub);

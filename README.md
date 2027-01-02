@@ -1,65 +1,54 @@
-# LPU CGPA Calculator — Unofficial Student Academic Suite
+# LPU CGPA Calculator
 
-An unofficial, student-built, client-side, 5-route web suite for **Lovely Professional University (LPU)** students. Calculate TGPA & CGPA on the 10-point scale (`CGPA × 10`), track attendance eligibility, review cited passing policies, analyze subject-wise marks directly from your LPU Student Dashboard PDF or screenshot, and export offline A4 PDF marksheets.
+A fast, simple, student-built web app for **Lovely Professional University (LPU)** students. Calculate CGPA & TGPA on the 10-point scale (`CGPA × 10`), track attendance eligibility, analyze subject marks from your LPU Student Dashboard PDF or screenshot, review passing rules, preview backlog impact, and export offline A4 PDF reports — all 100% locally in your browser.
 
-> **Disclaimer:** This project is **unofficial and student-built** — it is **not affiliated with or endorsed by Lovely Professional University**. Calculations follow LPU's published grade table and examination circulars (`LPU/DOE/IC/220412/002`, [LPU Grading System Guide](https://happenings.lpu.in/understanding-the-grading-system-in-lpu/) — **Last verified: December 29, 2026**). Final grades may vary due to relative grading or updated university circulars. Always verify results on UMS.
+> **Disclaimer:** Student-built and **not affiliated with or endorsed by Lovely Professional University**. Calculations follow LPU's published grade table and examination circulars (`LPU/DOE/IC/220412/002`, [LPU Grading System Guide](https://happenings.lpu.in/understanding-the-grading-system-in-lpu/) — **Last verified: December 29, 2026**). Final grades may vary due to relative grading or updated university circulars. Always verify results on UMS.
 
 **[Open the Live Website](https://lpu-cgpa-calculator-nu.vercel.app/)**
 
 ---
 
-## Key Features
+## Features
 
-### 1. CGPA & TGPA Calculator (`#/calculator`)
-- **Multiple terms & quick entry:** Add subject-wise terms (**Add Term**) or previous completed terms via TGPA & total credits (**Previous Term**).
-- **Bulk UMS import:** Paste rows directly from UMS, Excel, or CSV (**Paste UMS**) — ignores leading serial numbers, supports decimal credits, accepts 0-credit `S/U/R` courses, handles marks `≤ 10` accurately, and reports any skipped unparseable lines.
-- **Target CGPA Planner (under `More ▾`):** Enter your target CGPA and remaining credits to calculate the average TGPA needed, reachable CGPA range, and detect mathematically impossible targets.
-- **Validated JSON Backup & Restore (under `More ▾`):** Export all terms, attendance courses, analyzer data, and report profile to a local JSON file, and restore with strict validation, count preview, confirmation, and Undo support.
-- **Live academic analytics:** Animated CGPA dial, LPU percentage (`CGPA × 10`), proportional milestone meter, TGPA trend chart with adjustable goal line, and credit-weighted grade distribution.
-- **Mobile-first ergonomics:** Sticky live `CGPA / TGPA / Credits` strip while entering subjects, `44px` minimum tap targets, numeric/decimal mobile keyboards (`inputmode`), and `320px–430px` clean layout.
-- **Offline export suite:** Add optional Name / Reg No. (**Details**), **Copy** a formatted subject-wise summary, download a vector **A4 PDF** report (lazy-loaded **vendored `jsPDF`** + `jspdf-autotable` for full offline use), or **Print** an A4 marksheet.
-- **Zero fake data:** Starts clean; **Load Sample** is strictly opt-in.
+### 1. Calculator (`#/calculator`)
+- **Clean empty state:** Shows `"Add your subjects or paste from UMS to see your CGPA."` until valid data is entered, keeping action buttons and the term form immediately ready. `Load sample data` appears only when empty.
+- **Optional term selector (`Term 1`–`Term 8`):** Label each card from `Select term`, preventing duplicate selections across cards. Unnamed cards display `Term` (single) or `Term (1)`, `Term (2)` (multiple). Chosen labels appear across jump chips, charts, Copy, PDF, Print, and Backlog impact.
+- **Order-independent CGPA & smart TGPA:** `CGPA` stays strictly credit-weighted across all valid terms regardless of selection or card order. `Term TGPA` tracks the highest selected term (or last card when unselected), switching to `Last valid TGPA` if that term is empty.
+- **Primary actions:**
+  - **Paste from UMS:** Bulk-import rows from UMS, Excel, or CSV (handles decimal credits, 0-credit `S/U/R`, marks `≤ 10`, and skipped unparseable lines). Pre-fills the term dropdown only when the pasted text explicitly states a single `Term`/`Semester`/`Sem` `1`–`8`.
+  - **Add term:** Add a subject-wise term or a **Previous term** (`TGPA + credits`).
+  - **Share or download:** **Copy** formatted text summary, export an offline **A4 PDF** report (vendored `jsPDF` + `jspdf-autotable`), **Print** an A4 marksheet, or add optional **Report details** (Name / Reg No.).
+  - **More:** **Target planner**, **Backlog impact** (non-destructive preview of clearing an `E`/`F`/`G`/`M`/`I` or `< 40` course, capping `G` backlogs at `A / 8 pts`), **Backup** & **Restore** (strict JSON validation, preview counts, confirmation, Undo), **Collapse all terms**, and **Clear all** (with Undo).
+- **View insights:** Collapsed by default and shown automatically once you have 2+ valid terms, containing the **TGPA trend** chart (with adjustable goal line) and credit-weighted **Grade mix**.
 
-### 2. Attendance Eligibility Tracker (`#/attendance`)
-- **Dynamic threshold math:** Safe-skip & recovery calculations strictly follow your configured required % (`50–99%`) instead of hardcoding `75%`.
-- **Separate condonation guidance:** LPU's `65%` Medical/DL condonation floor is explained cleanly alongside custom required percentages.
-- **Course-wise daily tracker:** Add subjects and tap **+ Present / + Absent** (auto-saved locally).
+### 2. Attendance (`#/attendance`)
+- Simple two-input calculator (**Classes attended**, **Total classes held**) with a plain-sentence eligibility result.
+- Expandable options to customize required percentage (`50–99%`) and preview skipping the next 1–5 classes.
+- Auto-saved **My subjects** log with quick **+ Present / + Absent** buttons.
 
-### 3. Passing Rules (`#/guidelines`)
-- Active course-wise passing standards (**Theory**, **Theory + Practical**, **Practical Only**) rendered as a table on desktop and stacked cards on mobile.
-- Concise policy reference covering the 5 reappear chances, unified 30% exam / 40 overall thresholds, reappear weightage & exam pattern rules, backlog registration (`F`, `G`, `M`), cited source links with **Last verified** date, and Division of Examination contacts (`Ref. LPU/DOE/IC/220412/002`).
+### 3. Marks Analyzer (`#/checker`)
+- Three numbered steps:
+  1. **Upload or paste marks** — upload your LPU Student Dashboard PDF (lazy-loaded `pdf.js`) or screenshot (lazy-loaded `tesseract.js`), or paste text from `UMS → Marks Details`. Includes file type/size (`15 MB`) validation, offline checks, progress bar, cancel control, and mandatory verification before saving.
+  2. **Manual entry & result** — dynamic weightage-based assessment table with pass/reappear verdict, estimated grade, criteria breakdown, and reliable clipboard copy fallback.
+  3. **Reappear check** — Attendance + CA + exam-type tables with minimum required reappear/improvement score calculation.
 
-### 4. LPU Academic Performance Analyzer (`#/checker`)
-- **Dynamic assessment engine:** Data-driven support for Objective (MCQ), Theory, Practical (ETP), Lab, Assignment, Quiz, Viva, Project, and Mixed patterns.
-- **Simplified weightage-only tables:** Direct `Obt` / `Weightage` boxes with zero pre-filled fake numbers — clean 3-column layout on desktop and compact cards on mobile.
-- **Clear Result Summary:** Verdict Hero Card (**PASS** / **REAPPEAR (E)** / **In Progress**), estimated grade & points tile, 4-box metric strip, explicit `PASS` / `FAIL` criteria breakdown, and one-click **Copy Result**.
-- **Reappear & Improvement:** Clean Attendance + CA + exam-type tables (`Reappear` / `Improvement` Objective, Theory, Practical) with **minimum required exam score calculation** (`analyzeReappearOrImprovement`), persisted across reloads.
-- **PDF / Screenshot / Text Import:** Upload your LPU Student Dashboard PDF (lazy-loaded `pdf.js`) or screenshot (lazy-loaded `tesseract.js`), or paste UMS text directly. Deduplicates repeated pages and requires verification before importing.
+### 4. Rules (`#/guidelines`)
+- Single clean course-wise passing table (**Theory**, **Theory + Practical**, **Practical only**), short reappear note, and direct link to the official LPU Grading System Guide.
+- Expandable details covering reappear weightage & patterns, backlog rules (`F`, `G`, `M`), voluntary `E → F` conversion, divisions, and Division of Examination contacts (`Ref. LPU/DOE/IC/220412/002`).
 
-### 5. Grade Point Reference (`#/grades`)
-- Complete grading scale (`O`, `A+`, `A`, `B+`, `B`, `C`, `D`, `E`, `F`, `G`, `M`, `I`, `R`, `S/U`) with an interactive marks-to-grade slider and FAQs.
-- **ETE Marks Needed for a Target Grade:** Estimate the ETE % required for `D` through `O` given your internal weightages and MTE score (clearly labelled as an **estimate** — relative grading may vary).
-
-### Privacy, Accessibility & Offline Support
-- **100% browser-local storage:** Zero login, zero backend, zero analytics, zero data sent anywhere.
-- **Inline SVG icon sprite:** Zero Font Awesome CDN dependency — works completely offline.
-- **Vendored offline PDF libraries:** Pinned `jsPDF 2.5.1` and `jspdf-autotable 3.8.2` stored in `vendor/` with MIT license files, lazy-loaded only on PDF click and precached by the Service Worker.
-- **Trust & support:** Footer **About**, **Privacy**, **Tour Guide**, and **Report a bug** links.
-- **Accessibility:** Skip link, `aria-current`, live regions (`aria-live`), custom confirmation dialog, keyboard quick jump (`Ctrl + K`), `Ctrl + S` local save toast, high-contrast WCAG AA muted tokens in light and dark modes, and `prefers-reduced-motion` support.
+### 5. Tools (`#/tools`, alias `#/grades`)
+- Three single-row tabs even on `360px` phones:
+  - **End-term estimator** — estimate the ETE % needed for a target grade from your weighted internals.
+  - **Marks simulator** — interactive slider mapping `0–100` marks to the standard grade table.
+  - **Grade table** — complete LPU scale (`O` through `S/U`) with expandable FAQ.
 
 ---
 
-## Screenshots
-
-### Desktop (Dark & Light)
-| Dark Mode | Light Mode |
-| :---: | :---: |
-| ![LPU CGPA Calculator — Desktop Dark](screenshots/desktop-dark.png) | ![LPU CGPA Calculator — Desktop Light](screenshots/desktop-light.png) |
-
-### Mobile (`390px`)
-<p align="center">
-  <img src="screenshots/mobile-390.png" alt="LPU CGPA Calculator — Mobile 390px" width="320" />
-</p>
+## Design & Privacy
+- **Typography & palette:** Single font (**Public Sans** `400`, `600`, `700`, cached offline by the Service Worker) with `tabular-nums`, flat surfaces, single centered panel (`max-width: 880px`), light & dark modes, and `≥ 44px` touch targets across `320px–1366px`.
+- **Guided tour:** Opens automatically once for first-time visitors (stored in `lpu-tour-done-v1`) and stays replayable from the footer **Tour** button.
+- **100% client-side:** Zero login, zero server uploads, zero analytics trackers. All saved data lives in your browser's `localStorage` (`lpu-cgpa-calculator-v3`, `lpu-attendance-v1`, `lpu-analyzer-v1`, `lpu-report-profile-v1`, `lpu-cgpa-theme`, `lpu-tour-done-v1`).
+- **Offline ready:** Service Worker (`lpu-cgpa-suite-v54`) caches the app shell, modules, vendored PDF libraries, and `Public Sans` fonts.
 
 ---
 
@@ -75,12 +64,12 @@ An unofficial, student-built, client-side, 5-route web suite for **Lovely Profes
 | 45–49 | C | 5 | Average |
 | 40–44 | D | 4 | Marginal (Pass) |
 | Below 40 | E | 0 | Reappear (5 chances) |
-| — | F | 0 | Fail / Backlog (Attendance or UMC) |
-| — | G | 0 | Backlog (5 chances exhausted; max A) |
-| — | M | 0 | Mapped (unstudied / provisional) |
-| — | I | 0 | Incomplete (result pending) |
+| — | F | 0 | Fail / Backlog |
+| — | G | 0 | Backlog (max A) |
+| — | M | 0 | Mapped (provisional) |
+| — | I | 0 | Incomplete (pending) |
 | — | R | — | Resubmission (excluded from CGPA) |
-| — | S / U | — | Satisfactory / Unsatisfactory (0-cr; excluded) |
+| — | S / U | — | 0-credit (excluded from CGPA) |
 
 ## Calculation Formulas
 
@@ -94,54 +83,50 @@ An unofficial, student-built, client-side, 5-route web suite for **Lovely Profes
 
 ```text
 index.html                  # 5-route SPA shell, inline SVG sprite & templates
-style.css                   # Light/Dark Swiss-Editorial design system & A4 print CSS
-core.js                     # Pure UMD calculation engine (CGPA, attendance, UMS parser, target CGPA, backup validator, ETE estimator)
-analyzer.js                 # Pure UMD dynamic assessment pattern, weightage & reappear engine
-app.js                      # ES module: router, calculator, attendance, modals, planner & backup/restore
-analyzer-ui.js              # ES module: Marks Analyzer, Verdict Card, Reappear/Improvement & import UI
-tour.js                     # One-time first-visit interactive spotlight tour
-sw.js                       # Offline Service Worker (caches only 200 OK index HTML + precached modules & vendor PDF libs)
+style.css                   # Mobile-first Public Sans design system & A4 print CSS
+style.min.css               # Minified stylesheet built via build_css.mjs
+core.js                     # Pure UMD calculation, term label, parser & backup engine
+analyzer.js                 # Pure UMD dynamic assessment & reappear engine
+app.js                      # ES module: router, calculator, attendance, tools & modals
+analyzer-ui.js              # ES module: Marks Analyzer, reappear & import UI
+tour.js                     # First-visit & replayable mobile-safe tour guide
+sw.js                       # Offline Service Worker (lpu-cgpa-suite-v54)
 modules/
   dom.js                    # escapeHtml, fmt, copyWithFallback, loadScript
   storage.js                # Safe JSON localStorage helpers & file download
-  charts.js                 # SVG TGPA trend chart & grade distribution bar
+  charts.js                 # Flat SVG TGPA trend chart & grade distribution bar
   pdf-export.js             # Lazy loader & A4 PDF marksheet builder
   import-parser.js          # Lazy PDF.js & Tesseract.js text extractors
 vendor/
   jspdf.umd.min.js          # Pinned jsPDF 2.5.1 (MIT)
-  jspdf.LICENSE
   jspdf.plugin.autotable.min.js  # Pinned jspdf-autotable 3.8.2 (MIT)
-  jspdf-autotable.LICENSE
 tests/
-  core.test.mjs             # Core calculation, parser, backup & target tests
+  core.test.mjs             # Core calculation, term selector, parser & backup tests
   analyzer.test.mjs         # Real PDF subject & pattern tests
-  sw.test.mjs               # Service worker error-page caching tests
+  sw.test.mjs               # Service worker caching tests
   icons.test.mjs            # Inline SVG symbol & offline asset checks
-.github/workflows/ci.yml    # GitHub Actions syntax, unit tests & audit workflow
-audit.mjs                   # Structural, ID binding, CSS brace & punctuation audit
+audit.mjs                   # Structural, ID binding, CSS brace, copy & punctuation audit
+build_css.mjs               # CSS minifier
+.github/workflows/ci.yml    # GitHub Actions syntax, tests & audit workflow
 ```
 
 ## Run Locally & Test
 
 ```bash
-git clone https://github.com/AbhishekPatel9305/lpu-cgpa-calculator.git
-cd lpu-cgpa-calculator
-node tests/core.test.mjs
-node tests/analyzer.test.mjs
-node tests/sw.test.mjs
-node tests/icons.test.mjs
+node build_css.mjs
+node --test tests/*.mjs
 node audit.mjs
 ```
 
-Serve the folder over HTTP (e.g., VS Code Live Server or `npx serve`) so ES modules (`type="module"`) and the Service Worker load properly.
+Serve the folder over HTTP (e.g. VS Code Live Server or `npx serve`) so ES modules and the Service Worker load properly.
 
 ---
 
 ## Third-Party Licenses
 
-- **`jsPDF` 2.5.1** — MIT License (see [`vendor/jspdf.LICENSE`](vendor/jspdf.LICENSE))
-- **`jspdf-autotable` 3.8.2** — MIT License (see [`vendor/jspdf-autotable.LICENSE`](vendor/jspdf-autotable.LICENSE))
-- **Fonts:** [Inter](https://fonts.google.com/specimen/Inter), [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono)
+- **`jsPDF` 2.5.1** — MIT License (`vendor/jspdf.LICENSE`)
+- **`jspdf-autotable` 3.8.2** — MIT License (`vendor/jspdf-autotable.LICENSE`)
+- **Font:** [Public Sans](https://fonts.google.com/specimen/Public+Sans)
 
 ---
 
@@ -149,8 +134,8 @@ Serve the folder over HTTP (e.g., VS Code Live Server or `npx serve`) so ES modu
 
 - **Live Website:** https://lpu-cgpa-calculator-nu.vercel.app/
 - **Report a Bug:** https://github.com/AbhishekPatel9305/lpu-cgpa-calculator/issues/new
-- **GitHub:** https://github.com/AbhishekPatel9305
+- **WhatsApp Channel:** https://whatsapp.com/channel/0029VbAg5sKFy72FtpxgY22V
 - **LinkedIn:** https://www.linkedin.com/in/abhishekkumar9305/
 - **Instagram:** https://www.instagram.com/abhishek.patel_45
 
-Maintained independently for LPU students by the **LPU All Updates** team.
+Student-built. Not affiliated with LPU.

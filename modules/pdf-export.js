@@ -166,7 +166,7 @@ export async function exportFormattedPdfDoc({ terms, overall, dateLabel, student
   doc.setTextColor(107, 114, 128);
   const alertNote =
     overall.totalBacklogs > 0 || overall.totalFails > 0
-      ? ` | Alerts: ${overall.totalBacklogs} Backlog (F), ${overall.totalFails} Reappear/Inc (E/I)`
+      ? ` | Alerts: ${overall.totalBacklogs} Backlog (F/G/M), ${overall.totalFails} Reappear/Inc (E/I)`
       : "";
   doc.text(
     `Estimate based on LPU standard grade table; actual grades may vary due to relative grading.${alertNote}`,
