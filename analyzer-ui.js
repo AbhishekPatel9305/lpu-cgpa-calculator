@@ -5,7 +5,7 @@
  */
 import { escapeHtml as esc, fmt, setButtonBusy } from "./modules/dom.js";
 import { readJson, writeJson } from "./modules/storage.js";
-import { extractTextFromPdf, extractTextFromImage } from "./modules/import-parser.js";
+import { extractTextFromPdf, extractTextFromImage, validateImportFile } from "./modules/import-parser.js";
 
 const AZ_STORAGE_KEY = "lpu-analyzer-v1";
 const A = window.LPUAnalyzer;
@@ -958,12 +958,46 @@ function initAnalyzerUI() {
   }
 
   // ==================== TAB 4: IMPORT (PDF / IMAGE / TEXT) ====================
-  function setImportStatus(msg, kind = "info") {
+  let importAbort = null;
+
+  function setImportStatus(msg, kind = "info", opts = {}) {
     const el = document.getElementById("az-import-status");
     if (!el) return;
     el.className = `az-import-status ${kind}`;
-    el.innerHTML = msg;
+    const icon =
+      kind === "ok"
+        ? "circle-check"
+        : kind === "err"
+          ? "triangle-exclamation"
+          : kind === "loading"
+            ? "spinner"
+            : "circle-info";
+    const spinCls = kind === "loading" ? " ico-spin" : "";
+    const progressHtml =
+      kind === "loading" && Number.isFinite(opts.progress)
+        ? `<div class="az-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(opts.progress)}"><div class="az-progress-fill" style="width:${Math.max(4, Math.min(100, Math.round(opts.progress)))}%"></div></div>`
+        : "";
+    const actionHtml = opts.cancellable
+      ? `<button type="button" class="btn btn-xs btn-ghost" id="az-cancel-import-btn">Cancel</button>`
+      : opts.retryPaste
+        ? `<button type="button" class="btn btn-xs btn-ghost" id="az-focus-paste-btn">Paste text instead</button>`
+        : "";
+    el.innerHTML = `<div style="flex:1;min-width:180px">
+      <div class="az-status-msg"><svg class="ico ico-${icon}${spinCls}" aria-hidden="true"><use href="#ico-${icon}"></use></svg><span>${msg}</span></div>
+      ${progressHtml}
+    </div>${actionHtml}`;
     el.classList.remove("hidden");
+
+    if (opts.cancellable) {
+      el.querySelector("#az-cancel-import-btn")?.addEventListener("click", () => {
+        importAbort?.abort();
+      });
+    }
+    if (opts.retryPaste) {
+      el.querySelector("#az-focus-paste-btn")?.addEventListener("click", () => {
+        document.getElementById("az-paste-textarea")?.focus();
+      });
+    }
   }
 
   function renderVerificationTable() {
@@ -1106,14 +1140,15 @@ function initAnalyzerUI() {
       verifyQueue = [];
       renderVerificationTable();
       setImportStatus(
-        `<svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg> Could not detect LPU subject mark tables from ${esc(sourceLabel)}. Try copying text directly from <code>UMS &rarr; Student Dashboard &rarr; Marks Details</code> or add components manually.`,
-        "err"
+        `Could not detect LPU mark tables from ${esc(sourceLabel)}. Copy text from <code>UMS &rarr; Marks Details</code> or add components manually.`,
+        "err",
+        { retryPaste: true }
       );
       return;
     }
     verifyQueue = parsed;
     setImportStatus(
-      `<svg class="ico ico-circle-check" aria-hidden="true"><use href="#ico-circle-check"></use></svg> Detected <strong>${parsed.length}</strong> unique subject${parsed.length > 1 ? "s" : ""} from ${esc(sourceLabel)}. Highlighted cells need verification before importing.`,
+      `Detected <strong>${parsed.length}</strong> unique subject${parsed.length > 1 ? "s" : ""} from ${esc(sourceLabel)}. Check highlighted cells before importing.`,
       "ok"
     );
     renderVerificationTable();
@@ -1128,23 +1163,42 @@ function initAnalyzerUI() {
 
     async function handleFile(file) {
       if (!file) return;
+      const check = validateImportFile(file);
+      if (!check.ok) {
+        setImportStatus(esc(check.message), "err", { retryPaste: true });
+        if (fileInput) fileInput.value = "";
+        return;
+      }
+
+      importAbort?.abort();
+      importAbort = new AbortController();
+      const { signal } = importAbort;
+
       dropzone?.setAttribute("aria-busy", "true");
       dropzone?.classList.add("is-busy");
+      setImportStatus(`Preparing ${esc(file.name)}...`, "loading", { progress: 4, cancellable: true });
+
       try {
-        if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
-          const txt = await extractTextFromPdf(file, (m) => setImportStatus(m));
-          processExtractedText(txt, file.name);
-        } else if (/^image\//.test(file.type)) {
-          const txt = await extractTextFromImage(file, (m) => setImportStatus(m));
-          processExtractedText(txt, file.name);
-        } else {
-          setImportStatus(`<svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg> Unsupported file type. Upload a .pdf, .png, .jpg, or .webp file.`, "err");
-        }
+        const onProgress = (msg, pct) => setImportStatus(esc(msg), "loading", { progress: pct, cancellable: true });
+        const txt =
+          check.kind === "pdf"
+            ? await extractTextFromPdf(file, onProgress, signal)
+            : await extractTextFromImage(file, onProgress, signal);
+        if (!signal.aborted) processExtractedText(txt, file.name);
       } catch (err) {
-        setImportStatus(`<svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg> ${esc(err?.message || "Failed to read file.")} You can also paste the text from UMS directly.`, "err");
+        if (err?.name === "AbortError") {
+          setImportStatus("Import cancelled. Upload another file or paste text below.", "info", { retryPaste: true });
+        } else {
+          setImportStatus(
+            `${esc(err?.message || "Could not read file.")}`,
+            "err",
+            { retryPaste: true }
+          );
+        }
       } finally {
         dropzone?.removeAttribute("aria-busy");
         dropzone?.classList.remove("is-busy");
+        importAbort = null;
         if (fileInput) fileInput.value = "";
       }
     }
@@ -1164,7 +1218,8 @@ function initAnalyzerUI() {
     pasteBtn?.addEventListener("click", () => {
       const txt = pasteArea?.value || "";
       if (!txt.trim()) {
-        setImportStatus(`<svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg> Paste your LPU Marks Details text first.`, "info");
+        setImportStatus("Paste your LPU Marks Details text first.", "info");
+        pasteArea?.focus();
         return;
       }
       setButtonBusy(pasteBtn, true, "Parsing...");
@@ -1177,6 +1232,7 @@ function initAnalyzerUI() {
       });
     });
     clearBtn?.addEventListener("click", () => {
+      importAbort?.abort();
       if (pasteArea) pasteArea.value = "";
       verifyQueue = [];
       renderVerificationTable();

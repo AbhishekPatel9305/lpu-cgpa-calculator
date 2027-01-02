@@ -1,8 +1,6 @@
 /*
- * First-Visit Interactive Tour Guide (v2)
- * Shows ONCE automatically for new visitors (localStorage: lpu-tour-done-v1).
- * Fixes fixed-element visibility detection (offsetParent === null), tall-target
- * side placement on desktop, and collision-free top/bottom sheet on mobile.
+ * First-Visit Interactive Tour Guide (v3)
+ * Updated for redesigned single-font, 5-route layout (Calculator, Attendance, Analyzer, Rules, Tools).
  */
 (function () {
   "use strict";
@@ -12,41 +10,34 @@
   const STEPS = [
     {
       title: "Welcome to LPU CGPA Calculator",
-      body: "A quick 30-second tour to show you how to calculate CGPA, check 75% attendance, read passing rules, and analyze your marks.",
+      body: "A quick tour of how to calculate CGPA, track attendance, analyze your marks, and check exam rules.",
       target: null,
       icon: "compass",
     },
     {
-      title: "Switch Between 5 Tools",
-      body: "Jump anytime between Calculator, Attendance (75% tracker), Passing Rules, Analyzer (PDF/Text marks check), and the Grade Table.",
+      title: "Five focused sections",
+      body: "Switch between Calculator, Attendance, Analyzer, Rules, and Tools (grade table, marks simulator, and ETE estimator).",
       target: () => (window.innerWidth <= 680 ? document.querySelector(".mobile-nav") : document.getElementById("route-nav")),
       route: "calculator",
       icon: "grip",
     },
     {
-      title: "Add Marks in Seconds",
-      body: "Tap Add Term for subject-wise marks, Previous Term for older TGPA & credits, Paste UMS to bulk import, or Load Sample to preview.",
-      target: () => document.querySelector(".controls-primary"),
+      title: "Start with Add Term or Paste UMS",
+      body: "Enter subjects row by row, add a previous completed term from the caret menu, or paste rows straight from UMS.",
+      target: () => document.querySelector(".calc-toolbar-3"),
       route: "calculator",
       icon: "plus",
     },
     {
-      title: "Live CGPA, LPU % & Trend",
-      body: "Your CGPA dial, LPU percentage (CGPA × 10), grade mix, and TGPA trend update live as you type. Everything saves locally.",
-      target: () => document.getElementById("summary-card"),
-      route: "calculator",
-      icon: "chart-line",
-    },
-    {
-      title: "Copy, PDF & Print Marksheet",
-      body: "Add optional Name / Reg. No. via Details, copy a clean subject-wise summary, or export an A4 PDF report for your records.",
-      target: () => document.querySelector(".controls-actions"),
+      title: "Export, plan, and backup",
+      body: "Open More to copy a summary, export an A4 PDF report, plan a target CGPA, or save a local JSON backup.",
+      target: () => document.getElementById("calc-more-menu"),
       route: "calculator",
       icon: "file-pdf",
     },
     {
-      title: "Marks Analyzer & Reappear Check",
-      body: "Open Analyzer to upload your LPU Marks PDF or screenshot, detect exact course patterns (Objective, Theory, Practical, Mixed), and check Reappear requirements.",
+      title: "Analyze marks from PDF or screenshot",
+      body: "Use Analyzer to upload your LPU Marks PDF/screenshot or paste text, then check regular or reappear results locally.",
       target: () =>
         window.innerWidth <= 680
           ? document.querySelector('.mobile-nav a[data-route="checker"]')
@@ -100,7 +91,7 @@
     popEl.className = "tour-popover hidden no-print";
     popEl.setAttribute("role", "dialog");
     popEl.setAttribute("aria-modal", "true");
-    popEl.setAttribute("aria-label", "Website Tour Guide");
+    popEl.setAttribute("aria-label", "Tour Guide");
 
     document.body.append(backdropEl, ringEl, popEl);
   }
@@ -109,13 +100,10 @@
     if (!el) return;
     const isFixed = Boolean(el.closest(".topbar, .mobile-nav")) || window.getComputedStyle(el).position === "fixed";
     if (isFixed) return;
-
     const r = el.getBoundingClientRect();
     const isMobile = window.innerWidth <= 680;
-    const headerH = 66;
+    const headerH = 68;
     const safeBottom = isMobile ? window.innerHeight - 230 : window.innerHeight - 40;
-
-    // Only scroll if target is outside the comfortable visible band
     if (r.top < headerH || r.bottom > safeBottom) {
       const targetDocTop = window.scrollY + r.top - (isMobile ? headerH + 12 : Math.max(headerH + 16, (window.innerHeight - Math.min(r.height, 420)) / 2));
       window.scrollTo({ top: Math.max(0, targetDocTop), behavior: "auto" });
@@ -135,8 +123,6 @@
       popEl.classList.add("is-centered");
       popEl.style.top = "";
       popEl.style.left = "";
-      popEl.style.right = "";
-      popEl.style.bottom = "";
       return;
     }
 
@@ -155,53 +141,28 @@
     ringEl.style.height = `${Math.max(24, rh)}px`;
 
     popEl.classList.remove("is-centered");
-    popEl.style.right = "";
-    popEl.style.bottom = "";
-
     if (isMobile) {
       popEl.classList.add("is-sheet");
       popEl.style.top = "";
       popEl.style.left = "";
-      // Dock sheet at the TOP whenever the target occupies the lower half of the phone screen
-      const targetMid = ry + rh / 2;
-      popEl.classList.toggle("is-sheet-top", targetMid > vh * 0.52);
+      popEl.classList.toggle("is-sheet-top", ry + rh / 2 > vh * 0.52);
       return;
     }
 
-    // Desktop smart placement: prefer below, then above, then side (for tall cards like #summary-card)
     popEl.classList.remove("is-sheet", "is-sheet-top");
     const popRect = popEl.getBoundingClientRect();
     const popW = popRect.width || Math.min(350, vw - 28);
-    const popH = popRect.height || 195;
+    const popH = popRect.height || 185;
     const gap = 14;
     const margin = 14;
 
-    const spaceBelow = vh - (ry + rh);
-    const spaceAbove = ry;
-    const spaceLeft = rx;
-    const spaceRight = vw - (rx + rw);
-
-    let top = 0;
-    let left = 0;
-
-    if (spaceBelow >= popH + gap + margin) {
-      top = ry + rh + gap;
-      left = rx + rw / 2 - popW / 2;
-    } else if (spaceAbove >= popH + gap + margin) {
+    let top = ry + rh + gap;
+    let left = rx + rw / 2 - popW / 2;
+    if (vh - (ry + rh) < popH + gap + margin && ry >= popH + gap + margin) {
       top = ry - popH - gap;
-      left = rx + rw / 2 - popW / 2;
-    } else if (spaceLeft >= popW + gap + margin) {
-      left = rx - popW - gap;
-      top = Math.max(margin, Math.min(vh - popH - margin, ry + Math.min(rh, vh - ry) / 2 - popH / 2));
-    } else if (spaceRight >= popW + gap + margin) {
-      left = rx + rw + gap;
-      top = Math.max(margin, Math.min(vh - popH - margin, ry + Math.min(rh, vh - ry) / 2 - popH / 2));
-    } else {
-      // Fallback: clean bottom-center within viewport
+    } else if (vh - (ry + rh) < popH + gap + margin) {
       top = Math.max(margin, vh - popH - margin);
-      left = (vw - popW) / 2;
     }
-
     top = Math.max(margin, Math.min(vh - popH - margin, top));
     left = Math.max(margin, Math.min(vw - popW - margin, left));
 
@@ -219,7 +180,6 @@
     }
 
     const dots = STEPS.map((_, i) => `<span class="tour-dot ${i === stepIdx ? "active" : i < stepIdx ? "done" : ""}"></span>`).join("");
-
     popEl.innerHTML = `
       <div class="tour-head">
         <span class="tour-step-tag"><svg class="ico" aria-hidden="true"><use href="#ico-${step.icon}"></use></svg> Step ${stepIdx + 1} of ${STEPS.length}</span>
@@ -239,30 +199,19 @@
     const el = typeof step.target === "function" ? step.target() : null;
     scrollTargetIntoSafeZone(el);
 
-    // Measure after DOM layout settles
     clearTimeout(settleTimer);
     positionStep(step);
-    requestAnimationFrame(() => {
-      if (active) positionStep(STEPS[stepIdx]);
-    });
-    settleTimer = setTimeout(() => {
-      if (active) positionStep(STEPS[stepIdx]);
-    }, 180);
+    requestAnimationFrame(() => { if (active) positionStep(STEPS[stepIdx]); });
+    settleTimer = setTimeout(() => { if (active) positionStep(STEPS[stepIdx]); }, 180);
 
     document.getElementById("tour-skip-x")?.addEventListener("click", () => close(true));
     document.getElementById("tour-skip-btn")?.addEventListener("click", () => close(true));
     document.getElementById("tour-back-btn")?.addEventListener("click", () => {
-      if (stepIdx > 0) {
-        stepIdx -= 1;
-        renderStep();
-      }
+      if (stepIdx > 0) { stepIdx -= 1; renderStep(); }
     });
     document.getElementById("tour-next-btn")?.addEventListener("click", () => {
       if (isLast) close(true);
-      else {
-        stepIdx += 1;
-        renderStep();
-      }
+      else { stepIdx += 1; renderStep(); }
     });
     document.getElementById("tour-next-btn")?.focus({ preventScroll: true });
   }
@@ -271,13 +220,10 @@
     if (!active) return;
     if (e.key === "Escape") close(true);
     else if (e.key === "ArrowRight") {
-      if (stepIdx < STEPS.length - 1) {
-        stepIdx += 1;
-        renderStep();
-      } else close(true);
+      if (stepIdx < STEPS.length - 1) { stepIdx += 1; renderStep(); }
+      else close(true);
     } else if (e.key === "ArrowLeft" && stepIdx > 0) {
-      stepIdx -= 1;
-      renderStep();
+      stepIdx -= 1; renderStep();
     }
   }
 
@@ -315,10 +261,7 @@
   function init() {
     let autoTimer = null;
     const cancelAuto = () => {
-      if (autoTimer) {
-        clearTimeout(autoTimer);
-        autoTimer = null;
-      }
+      if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
       window.removeEventListener("pointerdown", triggerAuto);
       window.removeEventListener("keydown", triggerAuto);
       window.removeEventListener("scroll", triggerAuto);
@@ -333,13 +276,11 @@
       start(true);
     });
 
-    // Show automatically ONLY once on first visit — deferred until first interaction
-    // or idle delay so initial paint / LCP stays focused on the calculator hero.
     if (!isDone() && !window.matchMedia?.("print").matches) {
       window.addEventListener("pointerdown", triggerAuto, { once: true, passive: true });
       window.addEventListener("keydown", triggerAuto, { once: true, passive: true });
       window.addEventListener("scroll", triggerAuto, { once: true, passive: true });
-      autoTimer = setTimeout(triggerAuto, 4500);
+      autoTimer = setTimeout(triggerAuto, 6000);
     }
   }
 
