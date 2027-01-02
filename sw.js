@@ -1,13 +1,13 @@
-const CACHE_NAME = "lpu-cgpa-suite-v48";
+const CACHE_NAME = "lpu-cgpa-suite-v50";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./style.min.css?v=suite-48",
+  "./style.min.css?v=suite-49",
   "./core.js?v=suite-31",
   "./analyzer.js?v=suite-37",
-  "./app.js?v=suite-48",
-  "./analyzer-ui.js?v=suite-48",
-  "./tour.js?v=suite-48",
+  "./app.js?v=suite-50",
+  "./analyzer-ui.js?v=suite-49",
+  "./tour.js?v=suite-49",
   "./modules/dom.js",
   "./modules/storage.js",
   "./modules/charts.js",
@@ -46,7 +46,29 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.method !== "GET" || !req.url.startsWith(self.location.origin)) return;
+  if (req.method !== "GET") return;
+
+  // Cache Public Sans Google Fonts stylesheets and woff2 files for offline use
+  if (
+    req.url.startsWith("https://fonts.googleapis.com/") ||
+    req.url.startsWith("https://fonts.gstatic.com/")
+  ) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && (res.ok || res.type === "opaque")) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
+  if (!req.url.startsWith(self.location.origin)) return;
 
   // Network-first for HTML navigation; cache ONLY valid 200 OK HTML responses for the app's own index
   if (req.mode === "navigate" || req.destination === "document") {

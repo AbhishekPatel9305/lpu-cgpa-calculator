@@ -22,9 +22,9 @@
       icon: "grip",
     },
     {
-      title: "Start with Add Term or Paste UMS",
-      body: "Enter subjects row by row, add a previous completed term from the caret menu, or paste rows straight from UMS.",
-      target: () => document.querySelector(".calc-toolbar-3"),
+      title: "Start with Paste from UMS or Add term",
+      body: "Paste rows straight from UMS, add a new subject term, or add a previous term from inside Add term.",
+      target: () => document.querySelector(".calc-actions"),
       route: "calculator",
       icon: "plus",
     },
