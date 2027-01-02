@@ -1,30 +1,29 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>LPU CGPA Calculator | Academic Suite</title>
+    <title>LPU CGPA Calculator</title>
     <meta
       name="description"
-      content="Unofficial, student-built 5-route LPU CGPA & TGPA suite using LPU's CGPA × 10 conversion formula, with TGPA trend chart, attendance tracker, cited passing rules, LPU Academic Performance Analyzer (PDF/screenshot import & reappear checker), and offline A4 PDF marksheet."
+      content="Student-built LPU CGPA and TGPA calculator using LPU's CGPA × 10 formula, with attendance tracker, marks analyzer, passing rules, grade tools, and offline PDF export."
     />
-    <meta name="theme-color" content="#0c0d10" id="meta-theme-color" />
+    <meta name="theme-color" content="#f5f6f8" id="meta-theme-color" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://lpu-cgpa-calculator-nu.vercel.app/" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icon-192.png" />
 
-    <!-- Open Graph / WhatsApp / LinkedIn Preview -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="LPU CGPA Calculator | Unofficial Student Academic Suite" />
-    <meta property="og:description" content="Unofficial, student-built TGPA & CGPA tracker with UMS import, attendance guard, Marks Analyzer (PDF/image import & reappear checker), and offline A4 PDF marksheet." />
+    <meta property="og:title" content="LPU CGPA Calculator" />
+    <meta property="og:description" content="Calculate CGPA, track attendance, analyze marks, check passing rules, and export PDF summaries in your browser." />
     <meta property="og:url" content="https://lpu-cgpa-calculator-nu.vercel.app/" />
     <meta property="og:image" content="https://lpu-cgpa-calculator-nu.vercel.app/og-card.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="LPU CGPA Calculator | Unofficial Student Academic Suite" />
-    <meta name="twitter:description" content="Unofficial student-built TGPA & CGPA tracker, attendance guard, Marks Analyzer & offline PDF marksheet." />
+    <meta name="twitter:title" content="LPU CGPA Calculator" />
+    <meta name="twitter:description" content="Student-built LPU CGPA calculator, attendance tracker, analyzer, rules, and tools." />
     <meta name="twitter:image" content="https://lpu-cgpa-calculator-nu.vercel.app/og-card.png" />
 
     <script type="application/ld+json">
@@ -35,14 +34,14 @@
         "url": "https://lpu-cgpa-calculator-nu.vercel.app/",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Web",
-        "description": "Free unofficial, student-built client-side LPU CGPA and TGPA suite using LPU's CGPA × 10 conversion formula, with UMS paste import, attendance guard, cited passing rules, LPU Academic Performance Analyzer, and offline A4 PDF marksheet export.",
+        "description": "Free student-built client-side LPU CGPA and TGPA calculator with attendance tracker, marks analyzer, rules, tools, and offline PDF export.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
       }
     </script>
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141413'/%3E%3Crect x='6' y='17' width='4.8' height='8' rx='1' fill='%2394a3b8'/%3E%3Crect x='13.6' y='12' width='4.8' height='13' rx='1' fill='%23ffffff'/%3E%3Crect x='21.2' y='7' width='4.8' height='18' rx='1' fill='%23e86a2a'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317233c'/%3E%3Crect x='6' y='17' width='4.8' height='8' rx='1' fill='%238a93a6'/%3E%3Crect x='13.6' y='12' width='4.8' height='13' rx='1' fill='%23ffffff'/%3E%3Crect x='21.2' y='7' width='4.8' height='18' rx='1' fill='%23a8430a'/%3E%3C/svg%3E"
     />
     <script>
       try {
@@ -53,74 +52,64 @@
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="style.min.css?v=suite-37" />
+    <link rel="stylesheet" href="style.min.css?v=suite-49" />
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap"
         rel="stylesheet"
       />
     </noscript>
     <link rel="modulepreload" href="modules/dom.js" />
     <link rel="modulepreload" href="modules/storage.js" />
     <link rel="modulepreload" href="modules/charts.js" />
-    <link rel="modulepreload" href="modules/pdf-export.js" />
-    <link rel="modulepreload" href="modules/import-parser.js" />
   </head>
   <body>
     <a href="#app-top" class="skip-link no-print">Skip to main content</a>
     <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs><symbol id="ico-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol><symbol id="ico-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol><symbol id="ico-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></symbol><symbol id="ico-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol><symbol id="ico-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="ico-book-open" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="ico-bullseye" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="ico-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="8" y1="10" y2="10"/><line x1="12" x2="12" y1="10" y2="10"/><line x1="16" x2="16" y1="10" y2="10"/><line x1="8" x2="8" y1="14" y2="14"/><line x1="12" x2="12" y1="14" y2="14"/><line x1="16" x2="16" y1="14" y2="18"/><line x1="8" x2="8" y1="18" y2="18"/><line x1="12" x2="12" y1="18" y2="18"/></symbol><symbol id="ico-calendar-check" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></symbol><symbol id="ico-chart-line" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol><symbol id="ico-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="ico-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="ico-check-double" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></symbol><symbol id="ico-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="ico-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="ico-circle-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol><symbol id="ico-circle-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="ico-circle-xmark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol><symbol id="ico-clipboard-check" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol><symbol id="ico-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol><symbol id="ico-clone" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol><symbol id="ico-cloud-arrow-up" viewBox="0 0 24 24"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></symbol><symbol id="ico-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol><symbol id="ico-compress-alt" viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/></symbol><symbol id="ico-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol><symbol id="ico-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="ico-expand-alt" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></symbol><symbol id="ico-file-arrow-up" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></symbol><symbol id="ico-file-import" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 14h8"/><path d="m13 11 3 3-3 3"/></symbol><symbol id="ico-file-pdf" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 13h1.5a1.5 1.5 0 0 1 0 3H9v-3z"/><path d="M14 13v3"/><path d="M16 13h2"/></symbol><symbol id="ico-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol><symbol id="ico-grip" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol><symbol id="ico-id-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4"/><path d="M14 14h3"/><path d="M6 16c.8-1.5 2-2 3-2s2.2.5 3 2"/></symbol><symbol id="ico-info-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="ico-instagram" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".75" fill="currentColor"/></symbol><symbol id="ico-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol><symbol id="ico-linkedin" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></symbol><symbol id="ico-magnifying-glass-chart" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 13v-2"/><path d="M11 13V9"/><path d="M14 13v-3"/></symbol><symbol id="ico-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol><symbol id="ico-paste" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol><symbol id="ico-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol><symbol id="ico-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol><symbol id="ico-print" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></symbol><symbol id="ico-rotate-right" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="ico-scale-balanced" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="ico-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="ico-shield-halved" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8"/></symbol><symbol id="ico-spinner" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol><symbol id="ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol><symbol id="ico-table" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></symbol><symbol id="ico-table-list" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M8 3v18"/></symbol><symbol id="ico-times" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="ico-times-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol><symbol id="ico-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="ico-trash-alt" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol><symbol id="ico-triangle-exclamation" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="ico-wand-magic-sparkles" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/></symbol><symbol id="ico-whatsapp" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol></defs></svg>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-    <!-- Sticky 5-Route Header -->
+    <!-- White Header -->
     <header class="topbar" aria-label="Primary navigation">
       <div class="topbar-inner">
-        <a class="brand-mark" href="#/calculator" data-route="calculator">
-          <svg class="brand-logo-svg" viewBox="0 0 32 32" aria-hidden="true">
-            <rect width="32" height="32" rx="7" fill="#141413" stroke="#343c4b" stroke-width="1" />
-            <rect x="6.5" y="17" width="4.6" height="8" rx="1" fill="#94a3b8" />
-            <rect x="13.7" y="12" width="4.6" height="13" rx="1" fill="#f8f9fa" />
-            <rect x="20.9" y="7" width="4.6" height="18" rx="1" fill="#e86a2a" />
-          </svg>
-          <span>LPU CGPA</span>
-        </a>
+        <div class="brand-group">
+          <a class="brand-mark" href="#/calculator" data-route="calculator">
+            <svg class="brand-logo-svg" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="6" fill="#17233c" />
+              <rect x="6.5" y="17" width="4.6" height="8" rx="1" fill="#8a93a6" />
+              <rect x="13.7" y="12" width="4.6" height="13" rx="1" fill="#ffffff" />
+              <rect x="20.9" y="7" width="4.6" height="18" rx="1" fill="#a8430a" />
+            </svg>
+            <span>LPU CGPA</span>
+          </a>
+        </div>
 
         <nav class="route-nav" id="route-nav" aria-label="App pages">
           <span class="nav-glider" id="nav-glider" aria-hidden="true"></span>
-          <a href="#/calculator" class="route-link active" data-route="calculator" aria-label="Calculator">
-            <svg class="ico ico-calculator" aria-hidden="true"><use href="#ico-calculator"></use></svg><span>Calculator</span>
-          </a>
-          <a href="#/attendance" class="route-link" data-route="attendance" aria-label="Attendance">
-            <svg class="ico ico-calendar-check" aria-hidden="true"><use href="#ico-calendar-check"></use></svg><span>Attendance</span>
-          </a>
-          <a href="#/guidelines" class="route-link" data-route="guidelines" aria-label="Passing Rules">
-            <svg class="ico ico-book-open" aria-hidden="true"><use href="#ico-book-open"></use></svg><span>Passing Rules</span>
-          </a>
-          <a href="#/checker" class="route-link" data-route="checker" aria-label="Analyzer" title="LPU Academic Performance Analyzer">
-            <svg class="ico ico-chart-line" aria-hidden="true"><use href="#ico-chart-line"></use></svg><span>Analyzer</span>
-          </a>
-          <a href="#/grades" class="route-link" data-route="grades" aria-label="Grade Table">
-            <svg class="ico ico-table" aria-hidden="true"><use href="#ico-table"></use></svg><span>Grade Table</span>
-          </a>
+          <a href="#/calculator" class="route-link active" data-route="calculator">Calculator</a>
+          <a href="#/attendance" class="route-link" data-route="attendance">Attendance</a>
+          <a href="#/checker" class="route-link" data-route="checker">Analyzer</a>
+          <a href="#/guidelines" class="route-link" data-route="guidelines">Rules</a>
+          <a href="#/tools" class="route-link" data-route="tools">Tools</a>
         </nav>
 
         <div class="topbar-right">
-          <span class="mob-cgpa-chip" id="mob-cgpa-chip" aria-live="polite">CGPA --</span>
+          <span class="mob-cgpa-chip" id="mob-cgpa-chip" aria-live="polite"></span>
           <button
             type="button"
             id="install-pwa-btn"
             class="install-pill hidden"
-            title="Install app for offline access"
+            title="Install app for offline use"
             aria-label="Install app"
           >
             <svg class="ico ico-download" aria-hidden="true"><use href="#ico-download"></use></svg><span>Install</span>
@@ -129,21 +118,20 @@
             type="button"
             id="open-cmd-btn"
             class="kbd-btn"
-            title="Quick navigation (Ctrl + K)"
-            aria-label="Open quick navigation"
+            title="Quick jump (Ctrl + K)"
+            aria-label="Open quick jump"
           >
             <svg class="ico ico-search" aria-hidden="true"><use href="#ico-search"></use></svg>
-            <span class="kbd-label">Search</span>
             <kbd>Ctrl K</kbd>
           </button>
           <button
             type="button"
             id="theme-toggle-btn"
             class="icon-btn"
-            title="Switch to Light Mode"
+            title="Switch to Dark Mode"
             aria-label="Toggle color theme"
           >
-            <svg class="ico ico-sun" aria-hidden="true"><use href="#ico-sun"></use></svg>
+            <svg class="ico ico-moon" aria-hidden="true"><use href="#ico-moon"></use></svg>
           </button>
         </div>
       </div>
@@ -153,581 +141,312 @@
     <main class="main-container" id="app-top">
       <noscript>
         <div class="noscript-banner">
-          JavaScript is required for live CGPA calculations, attendance tracking, and PDF/marks analysis. Please enable JavaScript and reload this page.
+          JavaScript is required to calculate CGPA, track attendance, and analyze marks.
         </div>
       </noscript>
 
       <!-- ================================================================ -->
-      <!-- PAGE 1: CGPA CALCULATOR (PRIMARY HOME TARGET)                    -->
+      <!-- PAGE 1: CALCULATOR (SINGLE CENTERED PANEL)                       -->
       <!-- ================================================================ -->
       <section class="page-view" id="view-calculator" data-view="calculator" aria-label="CGPA Calculator">
-        <div class="compact-hero">
-          <div>
-            <span class="hero-kicker">Unofficial &middot; Student-Built for LPU</span>
-            <h1>LPU <span class="hero-accent">CGPA</span> Calculator</h1>
-            <p class="hero-sub"><button type="button" class="gloss-term" aria-describedby="gloss-tgpa">TGPA</button>, CGPA, and percentage calculation on LPU&rsquo;s 10-point scale. Not affiliated with LPU.</p>
-          </div>
-          <div class="hero-actions no-print">
-            <span class="header-credit">
-              Maintained by <strong>LPU All Updates</strong>
-            </span>
-          </div>
-        </div>
+        <div class="page-panel">
+          <div class="calc-hero-stat">
+            <div class="calc-cgpa-block">
+              <span class="calc-cgpa-label">CGPA</span>
+              <div aria-live="polite">
+                <span class="calc-cgpa-value" id="live-cgpa">--</span>
+                <span class="calc-cgpa-outof">/ 10</span>
+              </div>
+              <div class="calc-status-line">
+                <span class="status-pill" id="standing-pill">No data</span>
+                <span class="fail-badge" id="fail-count-badge"></span>
+              </div>
+            </div>
 
-        <div class="mob-sticky-summary no-print" id="mob-sticky-summary" aria-live="polite" aria-label="Live CGPA and TGPA summary">
-          <div class="mob-sum-item">
-            <small>CGPA</small>
-            <strong id="mob-sum-cgpa">--</strong>
+            <div class="calc-meta-row">
+              <div class="calc-meta-item">
+                <small>Percentage</small>
+                <strong id="live-pct">--</strong>
+              </div>
+              <div class="calc-meta-item">
+                <small>Credits</small>
+                <strong id="live-credits">--</strong>
+              </div>
+              <div class="calc-meta-item">
+                <small id="live-tgpa-label">Term TGPA</small>
+                <strong id="live-tgpa">--</strong>
+              </div>
+              <div class="calc-meta-item">
+                <small>Terms</small>
+                <strong id="live-terms">1</strong>
+              </div>
+            </div>
           </div>
-          <div class="mob-sum-item">
-            <small>TGPA</small>
-            <strong id="mob-sum-tgpa">--</strong>
-          </div>
-          <div class="mob-sum-item">
-            <small>Credits</small>
-            <strong id="mob-sum-cr">--</strong>
-          </div>
-        </div>
 
-        <div class="calc-workspace">
-          <!-- Left Column: Interactive Terms -->
-          <div class="calc-main">
-            <div class="controls calc-toolbar-3 no-print">
-              <div class="add-split" role="group" aria-label="Add term options">
-                <button type="button" id="add-semester-btn" class="btn btn-primary btn-sm add-split-main" aria-label="Add Term" title="Add a term with subject-wise marks or grades">
-                  <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg><span class="tb-lbl">Add Term</span>
+          <div class="insight-line hidden" id="invalid-row-warning" role="alert">
+            <svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg>
+            <span id="live-insight"></span>
+          </div>
+
+          <!-- Action bar: Paste from UMS (primary navy), Add term, Share or download, More -->
+          <div class="calc-actions no-print">
+            <button type="button" id="open-ums-btn" class="btn btn-primary">
+              <svg class="ico ico-paste" aria-hidden="true"><use href="#ico-paste"></use></svg>
+              <span>Paste from UMS</span>
+            </button>
+
+            <details class="menu-drop" id="add-term-menu">
+              <summary class="btn" aria-label="Add term options">
+                <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg>
+                <span>Add term</span>
+                <svg class="ico ico-chevron-down" aria-hidden="true"></svg>
+              </summary>
+              <div class="menu-popover" role="menu">
+                <button type="button" id="add-semester-btn" class="menu-item" role="menuitem">
+                  <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg>
+                  <span>New term (with subjects)</span>
                 </button>
-                <details class="add-split-menu" id="add-term-menu">
-                  <summary class="btn btn-primary btn-sm add-split-caret" aria-label="More add term options" title="More add term options">
-                    <svg class="ico ico-chevron-down" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
-                  </summary>
-                  <div class="add-split-popover" role="menu">
-                    <button
-                      type="button"
-                      id="add-quick-term-btn"
-                      class="calc-more-item"
-                      role="menuitem"
-                      title="Add a completed term using just TGPA and total credits"
-                    >
-                      <svg class="ico ico-bolt" aria-hidden="true"><use href="#ico-bolt"></use></svg><span>Previous Term (TGPA + credits)</span>
-                    </button>
-                  </div>
-                </details>
+                <button type="button" id="add-quick-term-btn" class="menu-item" role="menuitem">
+                  <svg class="ico ico-bolt" aria-hidden="true"><use href="#ico-bolt"></use></svg>
+                  <span>Previous term (TGPA + credits)</span>
+                </button>
               </div>
+            </details>
 
-              <button
-                type="button"
-                id="open-ums-btn"
-                class="btn btn-sm tb-btn"
-                aria-label="Paste UMS"
-                title="Paste and import multiple rows copied directly from UMS"
-              >
-                <svg class="ico ico-paste" aria-hidden="true"><use href="#ico-paste"></use></svg><span class="tb-lbl">Paste UMS</span>
-              </button>
+            <details class="menu-drop" id="share-menu">
+              <summary class="btn" aria-label="Share or download options">
+                <svg class="ico ico-download" aria-hidden="true"><use href="#ico-download"></use></svg>
+                <span>Share or download</span>
+                <svg class="ico ico-chevron-down" aria-hidden="true"></svg>
+              </summary>
+              <div class="menu-popover" role="menu">
+                <button type="button" id="copy-summary-btn" class="menu-item" role="menuitem">
+                  <svg class="ico ico-copy" aria-hidden="true"><use href="#ico-copy"></use></svg>
+                  <span>Copy</span>
+                </button>
+                <button type="button" id="export-pdf-btn" class="menu-item" role="menuitem">
+                  <svg class="ico ico-file-pdf" aria-hidden="true"><use href="#ico-file-pdf"></use></svg>
+                  <span>PDF</span>
+                </button>
+                <button type="button" id="print-btn" class="menu-item" role="menuitem">
+                  <svg class="ico ico-print" aria-hidden="true"><use href="#ico-print"></use></svg>
+                  <span>Print</span>
+                </button>
+                <div class="menu-sep" role="separator"></div>
+                <button type="button" id="open-info-btn" class="menu-item" role="menuitem">
+                  <svg class="ico ico-id-card" aria-hidden="true"><use href="#ico-id-card"></use></svg>
+                  <span>Report details</span>
+                </button>
+              </div>
+            </details>
 
-              <details class="calc-more-menu" id="calc-more-menu">
-                <summary class="btn btn-sm tb-btn" aria-label="More calculator actions" title="More actions">
-                  <span class="more-dots" aria-hidden="true">&ctdot;</span><span class="tb-lbl">More</span>
-                </summary>
-                <div class="calc-more-popover" role="menu">
-                  <div class="calc-more-group-label">Export</div>
-                  <button type="button" id="copy-summary-btn" class="calc-more-item calc-more-item-desc" role="menuitem" title="Copy formatted subject-wise summary">
-                    <svg class="ico ico-copy" aria-hidden="true"><use href="#ico-copy"></use></svg><span><strong>Copy Summary</strong><small>Paste anywhere as text</small></span>
-                  </button>
-                  <button type="button" id="export-pdf-btn" class="calc-more-item calc-more-item-desc" role="menuitem" title="Download formatted A4 PDF report">
-                    <svg class="ico ico-file-pdf" aria-hidden="true"><use href="#ico-file-pdf"></use></svg><span><strong>PDF Report</strong><small>Download A4 PDF file</small></span>
-                  </button>
-                  <button type="button" id="print-btn" class="calc-more-item calc-more-item-desc" role="menuitem" title="Print formatted A4 report">
-                    <svg class="ico ico-print" aria-hidden="true"><use href="#ico-print"></use></svg><span><strong>Print Report</strong><small>Send to printer or Save PDF</small></span>
-                  </button>
-                  <button type="button" id="open-info-btn" class="calc-more-item calc-more-item-desc" role="menuitem" title="Add optional Name & Reg. No. for PDF and Print">
-                    <svg class="ico ico-id-card" aria-hidden="true"><use href="#ico-id-card"></use></svg><span><strong>Report Details</strong><small>Optional name &amp; reg. no.</small></span>
-                  </button>
-
-                  <div class="calc-more-group-label">Plan</div>
-                  <button type="button" id="open-planner-btn" class="calc-more-item" role="menuitem" title="Calculate average TGPA needed for a target CGPA">
-                    <svg class="ico ico-bullseye" aria-hidden="true"><use href="#ico-bullseye"></use></svg><span>Target CGPA Planner</span>
-                  </button>
-
-                  <div class="calc-more-group-label">Data</div>
-                  <button type="button" id="hero-demo-btn" class="calc-more-item" role="menuitem" title="Load a sample 3-term LPU record">
-                    <svg class="ico ico-play" aria-hidden="true"><use href="#ico-play"></use></svg><span>Load Sample Data</span>
-                  </button>
-                  <button type="button" id="export-json-btn" class="calc-more-item" role="menuitem" title="Download JSON backup of all saved data">
-                    <svg class="ico ico-download" aria-hidden="true"><use href="#ico-download"></use></svg><span>Backup Data</span>
-                  </button>
-                  <label for="import-json-input" id="restore-backup-label" class="calc-more-item" role="menuitem" title="Restore data from a JSON backup file">
-                    <svg class="ico ico-file-import" aria-hidden="true"><use href="#ico-file-import"></use></svg><span>Restore Backup</span>
-                    <input type="file" id="import-json-input" accept=".json,application/json" class="sr-only" />
-                  </label>
-                  <button type="button" id="collapse-all-btn" class="calc-more-item" role="menuitem" title="Collapse or expand all term cards">
-                    <svg class="ico ico-compress-alt" aria-hidden="true"><use href="#ico-compress-alt"></use></svg><span id="collapse-all-label">Collapse All Terms</span>
-                  </button>
-
-                  <div class="calc-more-sep" role="separator"></div>
-                  <button type="button" id="reset-btn" class="calc-more-item danger" role="menuitem" title="Clear all terms">
-                    <svg class="ico ico-trash-alt" aria-hidden="true"><use href="#ico-trash-alt"></use></svg><span>Clear All Terms</span>
-                  </button>
-                </div>
-              </details>
-            </div>
-            <p class="calc-guide-tip no-print" id="calc-guide-tip">
-              <svg class="ico ico-lightbulb" aria-hidden="true"><use href="#ico-lightbulb"></use></svg>
-              Enter subjects, or paste your UMS result.
-            </p>
-
-            <div class="term-jump-strip hidden no-print" id="term-jump-strip" aria-label="Jump to term"></div>
-
-            <div id="semesters-container"></div>
-
-            <div class="disclaimer-box">
-              <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
-              <p>Unofficial student-built tool &mdash; not affiliated with LPU. Entries stay in your browser.</p>
-            </div>
+            <details class="menu-drop" id="calc-more-menu">
+              <summary class="btn" aria-label="More options">
+                <span>More</span>
+                <svg class="ico ico-chevron-down" aria-hidden="true"></svg>
+              </summary>
+              <div class="menu-popover align-right" role="menu">
+                <button type="button" id="open-planner-btn" class="menu-item" role="menuitem">
+                  <svg class="ico ico-bullseye" aria-hidden="true"><use href="#ico-bullseye"></use></svg>
+                  <span>Target planner</span>
+                </button>
+                <button type="button" id="open-backlog-btn" class="menu-item" role="menuitem">
+                  <svg class="ico ico-rotate-right" aria-hidden="true"><use href="#ico-rotate-right"></use></svg>
+                  <span>Backlog impact</span>
+                </button>
+                <button type="button" id="export-json-btn" class="menu-item" role="menuitem">
+                  <svg class="ico ico-download" aria-hidden="true"><use href="#ico-download"></use></svg>
+                  <span>Backup</span>
+                </button>
+                <label for="import-json-input" id="restore-backup-label" class="menu-item" role="menuitem">
+                  <svg class="ico ico-file-import" aria-hidden="true"><use href="#ico-file-import"></use></svg>
+                  <span>Restore</span>
+                  <input type="file" id="import-json-input" accept=".json,application/json" class="sr-only" />
+                </label>
+                <button type="button" id="collapse-all-btn" class="menu-item" role="menuitem">
+                  <svg class="ico ico-compress-alt" aria-hidden="true"><use href="#ico-compress-alt"></use></svg>
+                  <span id="collapse-all-label">Collapse all terms</span>
+                </button>
+                <div class="menu-sep" role="separator"></div>
+                <button type="button" id="reset-btn" class="menu-item danger" role="menuitem">
+                  <svg class="ico ico-trash-alt" aria-hidden="true"><use href="#ico-trash-alt"></use></svg>
+                  <span>Clear all</span>
+                </button>
+              </div>
+            </details>
           </div>
 
-          <!-- Right Sticky Column: Unified Summary Card + Trend + Grade Mix (fits in 1 laptop viewport!) -->
-          <aside class="calc-sidebar" aria-label="Live academic analytics">
-            <div class="summary-card" id="summary-card">
-              <div class="summary-card-head">
-                <span>Academic Summary</span>
-                <span class="live-tag"><span class="live-dot" aria-hidden="true"></span> <span id="last-saved-label">Saved locally</span></span>
-              </div>
-              <div class="gauge-layout">
-                <div class="gauge-wrap">
-                  <svg class="gauge-svg" viewBox="0 0 140 140" aria-hidden="true">
-                    <circle class="gauge-ticks" cx="70" cy="70" r="65"></circle>
-                    <circle class="gauge-track" cx="70" cy="70" r="56"></circle>
-                    <circle class="gauge-arc" id="gauge-arc" cx="70" cy="70" r="56"></circle>
-                  </svg>
-                  <div class="gauge-center" aria-live="polite">
-                    <span class="stat-val" id="live-cgpa">--</span>
-                    <small>CGPA</small>
-                  </div>
-                </div>
-                <div class="gauge-side">
-                  <div class="mini-row">
-                    <div class="mini-metric">
-                      <small>Term TGPA</small>
-                      <strong id="live-tgpa">--</strong>
-                    </div>
-                    <div class="mini-metric">
-                      <small>LPU % (&times;10)</small>
-                      <strong id="live-pct">--</strong>
-                    </div>
-                  </div>
-                  <div class="mini-row">
-                    <div class="mini-metric">
-                      <small>Credits</small>
-                      <strong id="live-credits">--</strong>
-                    </div>
-                    <div class="mini-metric">
-                      <small>Terms</small>
-                      <strong id="live-terms">1</strong>
-                    </div>
-                  </div>
-                  <div class="status-row">
-                    <span class="status-pill" id="standing-pill">No data yet</span>
-                    <span class="fail-badge" id="fail-count-badge"></span>
-                  </div>
-                </div>
-              </div>
-              <div class="meter-wrap">
-                <div class="meter-track">
-                  <div class="meter-fill" id="cgpa-meter-fill"></div>
-                </div>
-                <div class="meter-scale">
-                  <span>0.0</span>
-                  <span>4.0</span>
-                  <span>5.0</span>
-                  <span>7.0</span>
-                  <span>9.0</span>
-                  <span>10.0</span>
-                </div>
-              </div>
-              <div class="insight-line hidden" id="invalid-row-warning" role="alert">
-                <svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg>
-                <span id="live-insight"></span>
-              </div>
-            </div>
+          <!-- Show "Load sample data" only when there is no data -->
+          <div class="empty-sample-bar no-print" id="calc-empty-note">
+            <span>Enter subjects below or paste rows from UMS.</span>
+            <button type="button" id="hero-demo-btn" class="btn">Load sample data</button>
+          </div>
 
-            <div class="panel">
-              <div class="panel-head-row">
-                <div>
-                  <span class="section-kicker">Trajectory</span>
-                  <h2 class="panel-sub-h">TGPA Trend</h2>
-                </div>
-                <div class="goal-pills" role="group" aria-label="Chart reference line">
-                  <button type="button" class="goal-pill" data-goal="7.0">7.0</button>
-                  <button type="button" class="goal-pill" data-goal="7.5">7.5</button>
-                  <button type="button" class="goal-pill active" data-goal="8.0">8.0</button>
-                  <button type="button" class="goal-pill" data-goal="8.5">8.5</button>
-                  <button type="button" class="goal-pill" data-goal="9.0">9.0</button>
-                </div>
-              </div>
-              <div id="trend-chart-wrap"></div>
-            </div>
+          <div class="term-jump-strip hidden no-print" id="term-jump-strip" aria-label="Jump to term"></div>
 
-            <div class="panel">
-              <span class="section-kicker">Credit Mix</span>
-              <h2 class="panel-sub-h">Grade Distribution</h2>
-              <div id="dist-chart-wrap"></div>
+          <div id="semesters-container"></div>
+
+          <!-- Charts in a collapsed "View insights" section, shown from 2 valid terms -->
+          <details class="insights-disclosure hidden no-print" id="insights-disclosure">
+            <summary>
+              <span>View insights</span>
+              <svg class="ico ico-chevron-down" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
+            </summary>
+            <div class="insights-body">
+              <div id="trend-panel">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+                  <h2 class="sub-heading" style="margin:0">TGPA trend</h2>
+                  <div class="goal-pills" role="group" aria-label="Chart goal line">
+                    <button type="button" class="goal-pill" data-goal="7.0">7.0</button>
+                    <button type="button" class="goal-pill" data-goal="7.5">7.5</button>
+                    <button type="button" class="goal-pill active" data-goal="8.0">8.0</button>
+                    <button type="button" class="goal-pill" data-goal="8.5">8.5</button>
+                    <button type="button" class="goal-pill" data-goal="9.0">9.0</button>
+                  </div>
+                </div>
+                <div id="trend-chart-wrap"></div>
+              </div>
+
+              <div id="dist-panel">
+                <h2 class="sub-heading">Grade mix by credits</h2>
+                <div id="dist-chart-wrap"></div>
+              </div>
             </div>
-          </aside>
+          </details>
+
+          <p class="hint-sm" id="last-saved-label" style="margin-top:16px">Saved locally in this browser.</p>
         </div>
-
-        <!-- Slim WhatsApp Community Strip (below calculator results) -->
-        <a
-          class="community-follow-strip community-below-results no-print"
-          href="https://whatsapp.com/channel/0029VbAg5sKFy72FtpxgY22V"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Follow LPU All Updates on WhatsApp"
-        >
-          <span class="community-logo">
-            <img src="data:image/jpeg;base64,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" alt="LPU All Updates emblem" width="28" height="28" decoding="async" />
-          </span>
-          <span class="community-follow-copy">
-            <strong>LPU All Updates</strong>
-            <small>Campus announcements, exam schedules, and verified student resources</small>
-          </span>
-          <span class="community-follow-cta">
-            <svg class="ico ico-whatsapp" aria-hidden="true"><use href="#ico-whatsapp"></use></svg> Follow <svg class="ico ico-arrow-right" aria-hidden="true"><use href="#ico-arrow-right"></use></svg>
-          </span>
-        </a>
       </section>
 
       <!-- ================================================================ -->
-      <!-- PAGE 2: ATTENDANCE GUARD (75%)                                   -->
+      <!-- PAGE 2: ATTENDANCE (2 INPUTS, 1 PLAIN SENTENCE, THEN SUBJECTS)   -->
       <!-- ================================================================ -->
-      <section class="page-view hidden" id="view-attendance" data-view="attendance" aria-label="Attendance Guard">
-        <div class="page-header">
-          <div>
-            <span class="section-kicker">Academic Eligibility</span>
-            <h1>Attendance Eligibility Tracker</h1>
-            <p>
-              Calculate safe absences, required recovery classes, and medical/duty leave
-              condonation thresholds across your courses.
-            </p>
-          </div>
-          <a href="#/calculator" class="btn btn-sm" data-route="calculator">
-            <svg class="ico ico-arrow-left" aria-hidden="true"><use href="#ico-arrow-left"></use></svg> Back to Calculator
-          </a>
-        </div>
-
-        <div class="tool-grid-asym">
-          <div class="panel att-hero-panel">
-            <span class="section-kicker">Live Status</span>
-            <div class="gauge-wrap lg att-gauge-dominant">
-              <svg class="gauge-svg" viewBox="0 0 140 140" aria-hidden="true">
-                <circle class="gauge-ticks" cx="70" cy="70" r="65"></circle>
-                <circle class="gauge-track" cx="70" cy="70" r="56"></circle>
-                <circle class="gauge-arc" id="att-gauge-arc" cx="70" cy="70" r="56"></circle>
-              </svg>
-              <div class="gauge-center" aria-live="polite">
-                <span class="stat-val att-hero-val" id="att-dial-pct">--</span>
-                <small id="att-dial-label">Enter data</small>
-              </div>
+      <section class="page-view hidden" id="view-attendance" data-view="attendance" aria-label="Attendance">
+        <div class="page-panel">
+          <div class="page-head">
+            <div>
+              <h1>Attendance</h1>
+              <p>Check safe skips or classes needed to stay eligible.</p>
             </div>
-            <div class="att-bar-track" aria-hidden="true">
-              <div class="att-bar-fill" id="att-bar-fill"></div>
-            </div>
-            <div class="att-meta-row">
-              <span class="att-zone-pill att-zone-hero bonus" id="att-zone-pill">No data yet</span>
-              <span class="att-zone-pill bonus" id="att-bonus-pill">Bonus: &mdash;</span>
-            </div>
-            <p class="criteria-note">
-              <strong>65&ndash;74.9%</strong> requires approved Medical/DL condonation. *Indicative
-              attendance bonus tier (verify per course outline).
-            </p>
           </div>
 
-          <div class="panel">
-            <span class="section-kicker">Quick Calculator</span>
-            <h2>Skip or Attend Forecast</h2>
-            <p class="criteria-intro" style="margin-bottom: 10px">
-              Enter your attended and total classes from UMS to see safe absences or classes needed to recover.
-            </p>
-            <div class="tool-form tool-form-3">
-              <label>
-                Attended Classes
-                <input type="number" id="att-attended" min="0" step="1" inputmode="numeric" placeholder="e.g. 30" />
-              </label>
-              <label>
-                Total Classes Held
-                <input type="number" id="att-total" min="1" step="1" inputmode="numeric" placeholder="e.g. 38" />
-              </label>
-              <label>
-                Required % (50–99)
+          <div class="tool-form-2">
+            <label for="att-attended">
+              Classes attended
+              <input type="number" id="att-attended" min="0" step="1" inputmode="numeric" placeholder="e.g. 30" />
+            </label>
+            <label for="att-total">
+              Total classes held
+              <input type="number" id="att-total" min="1" step="1" inputmode="numeric" placeholder="e.g. 38" />
+            </label>
+          </div>
+
+          <div class="tool-output" id="att-output" aria-live="polite">Enter classes attended and total held to see your status.</div>
+
+          <details class="plain-details">
+            <summary>
+              <span>Change required % or see skip preview</span>
+              <svg class="ico ico-chevron-down" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
+            </summary>
+            <div class="plain-details-body">
+              <label for="att-target" class="field-label">
+                Required percentage (50&ndash;99)
                 <input type="number" id="att-target" min="50" max="99" step="1" inputmode="numeric" value="75" />
               </label>
+              <div id="att-skip-wrap" class="hidden">
+                <p class="hint-sm" style="margin-bottom:6px">If you miss the next 1&ndash;5 classes:</p>
+                <div class="tool-form-3" id="att-skip-grid"></div>
+              </div>
+              <p class="hint-sm">LPU standard requirement is 75%. Between 65% and 74.9% requires approved Medical or Duty Leave condonation.</p>
             </div>
-            <div class="tool-output" id="att-output" aria-live="polite"></div>
-            <p class="criteria-note" style="margin-bottom: 4px">
-              <strong>What if I miss the next 1–5 classes?</strong>
-            </p>
-            <div class="skip-grid" id="att-skip-grid"></div>
-          </div>
-        </div>
+          </details>
 
-        <div class="panel" style="margin-top: 14px">
-          <div class="panel-head-row">
+          <div class="section-divider"></div>
+
+          <h2 class="sub-heading">My subjects</h2>
+          <form id="course-add-form" class="tool-form-3" style="align-items:end">
+            <label for="course-name-input">
+              Subject code or name
+              <input type="text" id="course-name-input" name="course-name" placeholder="Write subject code e.g. CSE111" required />
+            </label>
             <div>
-              <span class="section-kicker">Course Log (Auto-Saved)</span>
-              <h2>My Subject Attendance Tracker</h2>
+              <span style="display:block;font-size:0.84rem;font-weight:600;color:var(--ink);margin-bottom:6px">Attended / Total (optional)</span>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <input type="number" id="course-att-input" name="course-attended" min="0" inputmode="numeric" aria-label="Attended classes" placeholder="Attended" />
+                <input type="number" id="course-tot-input" name="course-total" min="0" inputmode="numeric" aria-label="Total classes" placeholder="Total" />
+              </div>
             </div>
-          </div>
-          <form id="course-add-form" class="tool-form tool-form-3" style="align-items: end">
-              <label>
-                Course Code / Name
-                <input type="text" id="course-name-input" name="course-name" placeholder="Write subject code e.g. CSE111" required />
-              </label>
-              <label>
-                Attended / Total (optional)
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
-                  <input type="number" id="course-att-input" name="course-attended" min="0" inputmode="numeric" aria-label="Attended classes" placeholder="Attended" />
-                  <input type="number" id="course-tot-input" name="course-total" min="0" inputmode="numeric" aria-label="Total classes" placeholder="Total" />
-                </div>
-              </label>
-            <button type="submit" class="btn btn-primary" style="height: 35px">
-              <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg> Add Course
-            </button>
+            <button type="submit" class="btn btn-primary">Add subject</button>
           </form>
           <div class="course-list" id="course-tracker-list"></div>
         </div>
-
-        <div class="disclaimer-box">
-          <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
-          <p>Unofficial student-built tool &mdash; not affiliated with LPU. Entries stay in your browser.</p>
-        </div>
       </section>
 
       <!-- ================================================================ -->
-      <!-- PAGE 3: PASSING RULES (CLEAN EDITORIAL REFERENCE ONLY)           -->
-      <!-- ================================================================ -->
-      <section class="page-view hidden" id="view-guidelines" data-view="guidelines" aria-label="Passing Rules">
-        <div class="page-header">
-          <div>
-            <span class="section-kicker">Exam Policy Reference</span>
-            <h1>Passing Criteria &amp; Exam Rules</h1>
-            <p>
-              A concise summary of course completion standards, reappear attempts, and exam
-              pattern rules issued by the LPU Division of Examination.
-            </p>
-          </div>
-          <a href="#/checker" class="btn btn-primary btn-sm" data-route="checker">
-            <svg class="ico ico-check-double" aria-hidden="true"><use href="#ico-check-double"></use></svg> Open Self-Checker
-          </a>
-        </div>
-
-        <!-- 1. At-a-glance Summary Table (written ONCE cleanly) -->
-        <div class="panel">
-          <span class="section-kicker">Minimum Requirements</span>
-          <h2><svg class="ico ico-clipboard-check" aria-hidden="true"><use href="#ico-clipboard-check"></use></svg> Course-Wise Passing Standards</h2>
-          <p class="criteria-intro">
-            A course is passed only when both the exam minimum and the overall weighted score are met.
-          </p>
-          <div class="rules-summary-wrap">
-            <table class="rules-table">
-              <thead>
-                <tr>
-                  <th>Course Type</th>
-                  <th>Exam Minimum (Marks Side)</th>
-                  <th>Overall Minimum (Weightage Side)</th>
-                  <th>Reappear Chances</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Theory</td>
-                  <td data-label="Exam Minimum (Marks)">At least 30% in <button type="button" class="gloss-term" aria-describedby="gloss-ete">ETE</button>, or 30% combined in <button type="button" class="gloss-term" aria-describedby="gloss-mte">MTE</button> and ETE.</td>
-                  <td data-label="Overall Minimum">Attendance + <button type="button" class="gloss-term" aria-describedby="gloss-ca">CA</button> + MTE + ETE &ge; 40.</td>
-                  <td data-label="Reappear Chances">5 chances</td>
-                </tr>
-                <tr>
-                  <td>Theory + Practical</td>
-                  <td data-label="Exam Minimum (Marks)">30% in Theory ETE (or MTE + ETE) and 30% in End-Term Practical (<button type="button" class="gloss-term" aria-describedby="gloss-etp">ETP</button>).</td>
-                  <td data-label="Overall Minimum">Attendance + CA + Theory + Practical &ge; 40.</td>
-                  <td data-label="Reappear Chances">5 chances</td>
-                </tr>
-                <tr>
-                  <td>Practical Only</td>
-                  <td data-label="Exam Minimum (Marks)">At least 30% in End-Term Practical (ETP).</td>
-                  <td data-label="Overall Minimum">Attendance + CA + ETP &ge; 40.</td>
-                  <td data-label="Reappear Chances">5 chances</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="criteria-note">
-            Component weightages vary by course. To check yours, open <strong>LPU Touch &rarr; View Marks &rarr; Select Term &rarr; Subject</strong> (typical theory split: Attendance 5, CA 20, MTT 25, ETE 50).
-          </p>
-        </div>
-
-        <!-- 2. Policy Updates as a Clean Numbered Editorial List (Current Rules Only) -->
-        <div class="panel" style="margin-top: 14px">
-          <span class="section-kicker">Active Exam Policy</span>
-          <h2><svg class="ico ico-scale-balanced" aria-hidden="true"><use href="#ico-scale-balanced"></use></svg> Reappear, Pattern &amp; Backlog Guidelines</h2>
-          <ol class="policy-list">
-            <li class="policy-item">
-              <span class="policy-num">01</span>
-              <div class="policy-body">
-                <strong>Five Reappear Chances for All Courses</strong>
-                <p>Both Theory and Practical courses allow 5 reappear chances before an uncleared E grade converts into a G backlog. Every extended chance counts toward the limit even if not attempted.</p>
-              </div>
-            </li>
-            <li class="policy-item">
-              <span class="policy-num">02</span>
-              <div class="policy-body">
-                <strong>Unified 30% Exam and 40 Overall Threshold</strong>
-                <p>Theory and Practical courses follow the same passing standard: at least 30% in the end-term exam (or combined MTE + ETE for theory) and a total weighted score of at least 40 out of 100.</p>
-              </div>
-            </li>
-            <li class="policy-item">
-              <span class="policy-num">03</span>
-              <div class="policy-body">
-                <strong>Reappear Weightage and Exam Pattern (E Grade)</strong>
-                <p>CA and Attendance marks carry forward from the regular term and cannot be improved via reappear. The reappear exam carries the combined MTE + ETE weightage, and candidates must score at least 30% of that exam weightage while reaching 40 overall.</p>
-                <small>For MCQ, Subjective, and MCQ + Subjective courses, reappear follows the current regular batch pattern. Practical courses remain practical, and MCQ or Theory courses do not switch to practical during reappear.</small>
-              </div>
-            </li>
-            <li class="policy-item">
-              <span class="policy-num">04</span>
-              <div class="policy-body">
-                <strong>Backlog Registration Rules (F, G, and M Grades)</strong>
-                <p>Registered backlog courses follow the exact evaluation pattern of the active semester, including practical assessments where applicable.</p>
-                <small>For G backlogs, attendance is not compulsory, ETE carries 100% weightage, and the maximum attainable grade is A (8). Standard G or M backlog registration fee is generally 1/10th of the semester fee. Summer Term (June&ndash;July) offers 2 months of classes to clear backlogs early.</small>
-              </div>
-            </li>
-            <li class="policy-item">
-              <span class="policy-num">05</span>
-              <div class="policy-body">
-                <strong>Voluntary E to F Conversion</strong>
-                <p>Students holding an E (Reappear) grade with low CA or Attendance marks may voluntarily convert it to an F grade to re-register and improve internal components.</p>
-                <small>Once converted, an F grade requires mandatory attendance and cannot be converted back to E or G.</small>
-              </div>
-            </li>
-          </ol>
-        </div>
-
-        <!-- 3. Official Examination Support Strip -->
-        <div class="contact-strip">
-          <div>
-            <strong>Division of Examination</strong> &mdash; UMS &rarr; RMS &rarr; Log Request &rarr; Division of Examination &rarr; Results
-          </div>
-          <div class="contact-items">
-            <span>Helpline: <strong>+91-1824-520150</strong></span>
-            <a href="mailto:examination@lpu.co.in">examination@lpu.co.in</a>
-            <a href="mailto:ao.records@lpu.co.in">ao.records@lpu.co.in</a>
-          </div>
-        </div>
-        <p class="criteria-note" style="margin-top: 8px">
-          Sources: Circular <code>LPU/DOE/IC/220412/002</code>, transcript notes, and
-          <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener noreferrer">LPU Grading System Guide</a>.
-          <strong>Policies last verified: <span data-policy-verified></span></strong>. Always verify course-specific instructions on UMS.
-        </p>
-        <div class="disclaimer-box">
-          <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
-          <p>Unofficial student-built tool &mdash; not affiliated with LPU. Entries stay in your browser.</p>
-        </div>
-      </section>
-
-      <!-- ================================================================ -->
-      <!-- PAGE 4: LPU ACADEMIC PERFORMANCE ANALYZER (UPGRADED SELF-CHECKER)-->
+      <!-- PAGE 3: ANALYZER (3 NUMBERED STEPS, UPLOAD, PASTE, MANUAL)       -->
       <!-- ================================================================ -->
       <section class="page-view hidden" id="view-checker" data-view="checker" aria-label="LPU Academic Performance Analyzer">
-        <div class="page-header">
-          <div>
-            <span class="section-kicker">Marks, Assessment &amp; Reappear Self-Checker</span>
-            <h1>LPU Academic Performance Analyzer</h1>
-            <p class="az-tagline">
-              Understand Your Marks. Analyze Your Performance. Plan Your Next Step.
-            </p>
-          </div>
-          <div class="controls-group">
-            <button type="button" class="btn btn-sm" id="az-jump-import-btn">
-              <svg class="ico ico-file-import" aria-hidden="true"><use href="#ico-file-import"></use></svg> Import PDF / Image
-            </button>
-            <a href="#/guidelines" class="btn btn-sm" data-route="guidelines">
-              <svg class="ico ico-book-open" aria-hidden="true"><use href="#ico-book-open"></use></svg> Passing Rules
-            </a>
-          </div>
-        </div>
-
-        <!-- Saved Subjects Switcher Bar -->
-        <div class="az-subject-bar" id="az-subject-bar" aria-label="Saved subjects">
-          <div class="az-subject-pills" id="az-subject-pills"></div>
-          <div class="az-subject-actions">
-            <button type="button" class="btn btn-xs btn-primary" id="az-add-subject-btn">
-              <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg> New Subject
-            </button>
-          </div>
-        </div>
-
-        <!-- 3-Tab Editorial Workspace -->
-        <div class="az-tabs" role="tablist" aria-label="Analyzer views">
-          <button type="button" id="az-tabbtn-regular" class="az-tab active" role="tab" aria-selected="true" aria-controls="az-tab-regular" tabindex="0" data-az-tab="regular">
-            <svg class="ico ico-table-list" aria-hidden="true"><use href="#ico-table-list"></use></svg><span>Result</span>
-          </button>
-          <button type="button" id="az-tabbtn-reappear" class="az-tab" role="tab" aria-selected="false" aria-controls="az-tab-reappear" tabindex="-1" data-az-tab="reappear">
-            <svg class="ico ico-rotate-right" aria-hidden="true"><use href="#ico-rotate-right"></use></svg><span>Reappear</span>
-          </button>
-          <button type="button" id="az-tabbtn-import" class="az-tab" role="tab" aria-selected="false" aria-controls="az-tab-import" tabindex="-1" data-az-tab="import">
-            <svg class="ico ico-file-arrow-up" aria-hidden="true"><use href="#ico-file-arrow-up"></use></svg><span>Import</span>
-          </button>
-        </div>
-
-        <!-- TAB 1: MARKS ANALYZER -->
-        <div class="az-panel-view" id="az-tab-regular" role="tabpanel" aria-labelledby="az-tabbtn-regular">
-          <div id="az-regular-root"></div>
-        </div>
-
-        <!-- TAB 2: REAPPEAR & IMPROVEMENT -->
-        <div class="az-panel-view hidden" id="az-tab-reappear" role="tabpanel" aria-labelledby="az-tabbtn-reappear">
-          <div id="az-reappear-root"></div>
-        </div>
-
-        <!-- TAB 3: IMPORT DASHBOARD (PDF / SCREENSHOT / PASTE) -->
-        <div class="az-panel-view hidden" id="az-tab-import" role="tabpanel" aria-labelledby="az-tabbtn-import">
-          <div class="panel">
-            <div class="panel-head-row">
-              <div>
-                <span class="section-kicker">Client-Side Extraction &middot; Zero Login</span>
-                <h2><svg class="ico ico-file-arrow-up" aria-hidden="true"><use href="#ico-file-arrow-up"></use></svg> Import LPU Marks Dashboard</h2>
-              </div>
-              <span class="az-privacy-pill"><svg class="ico ico-shield-halved" aria-hidden="true"><use href="#ico-shield-halved"></use></svg> Processed in browser</span>
+        <div class="page-panel">
+          <div class="page-head">
+            <div>
+              <h1>LPU Academic Performance Analyzer</h1>
+              <p class="az-tagline">Marks, Assessment &amp; Reappear Self-Checker &mdash; Understand Your Marks. Analyze Your Performance. Plan Your Next Step.</p>
             </div>
-            <p class="checker-intro-note">
-              Upload your LPU Student Dashboard <strong>PDF</strong> or <strong>screenshot</strong>,
-              or paste the copied text directly from <code>UMS &rarr; Student Dashboard &rarr; Marks Details</code>.
-              You will always verify extracted rows before anything is saved.
-            </p>
+          </div>
+
+          <!-- 3 Numbered Steps -->
+          <div class="az-steps" role="tablist" aria-label="Analyzer steps">
+            <button type="button" id="az-tabbtn-import" class="az-tab az-step-item" role="tab" aria-selected="false" aria-controls="az-tab-import" tabindex="-1" data-az-tab="import">
+              <span class="az-step-num">1</span>
+              <span>Upload or paste marks</span>
+            </button>
+            <button type="button" id="az-tabbtn-regular" class="az-tab az-step-item active" role="tab" aria-selected="true" aria-controls="az-tab-regular" tabindex="0" data-az-tab="regular">
+              <span class="az-step-num">2</span>
+              <span>Manual entry &amp; result</span>
+            </button>
+            <button type="button" id="az-tabbtn-reappear" class="az-tab az-step-item" role="tab" aria-selected="false" aria-controls="az-tab-reappear" tabindex="-1" data-az-tab="reappear">
+              <span class="az-step-num">3</span>
+              <span>Reappear check</span>
+            </button>
+          </div>
+
+          <div class="az-subject-bar" id="az-subject-bar" aria-label="Saved subjects">
+            <div class="az-subject-pills" id="az-subject-pills"></div>
+            <div class="az-subject-actions">
+              <button type="button" class="btn" id="az-add-subject-btn">New subject</button>
+            </div>
+          </div>
+
+          <div class="az-panel-view" id="az-tab-regular" role="tabpanel" aria-labelledby="az-tabbtn-regular">
+            <div id="az-regular-root"></div>
+          </div>
+
+          <div class="az-panel-view hidden" id="az-tab-reappear" role="tabpanel" aria-labelledby="az-tabbtn-reappear">
+            <div id="az-reappear-root"></div>
+          </div>
+
+          <div class="az-panel-view hidden" id="az-tab-import" role="tabpanel" aria-labelledby="az-tabbtn-import">
+            <p class="hint-sm" style="margin-bottom:12px">Upload your Student Dashboard PDF or screenshot, or paste text from <code>UMS &rarr; Marks Details</code>. Everything runs in your browser.</p>
 
             <div class="az-import-flow">
               <div class="az-import-step">
-                <span class="az-step-badge">Step 1 &middot; Upload or Paste</span>
                 <label class="az-dropzone" id="az-dropzone" for="az-file-input">
                   <input type="file" id="az-file-input" accept=".pdf,image/png,image/jpeg,image/webp" class="sr-only" />
                   <svg class="ico ico-cloud-arrow-up" aria-hidden="true"><use href="#ico-cloud-arrow-up"></use></svg>
-                  <strong>Upload PDF or Screenshot</strong>
-                  <span>Supports LPU Dashboard .pdf, .png, .jpg, .webp</span>
-                  <small>PDF text &amp; OCR run locally only when you upload a file.</small>
+                  <strong>Upload PDF or screenshot</strong>
+                  <span>.pdf, .png, .jpg, or .webp (max 15 MB)</span>
+                  <small>PDF and OCR tools load only when you choose a file.</small>
                 </label>
 
                 <div class="az-paste-box">
-                  <label for="az-paste-textarea">Or paste text from UMS Marks Details</label>
+                  <label for="az-paste-textarea">Or paste marks text</label>
                   <textarea
                     id="az-paste-textarea"
-                    class="ums-textarea"
-                    placeholder="Paste one or more subjects copied from Student Dashboard, e.g.:&#10;CHE110 : ENVIRONMENTAL STUDIES&#10;Attendance Marks 5/5 5/5&#10;Continuous Assessment 54/100 22/40&#10;Objective Type End Term 10/60 6/35"
+                    placeholder="Example:&#10;CSE111 : ORIENTATION TO COMPUTING&#10;Attendance Marks 5/5 5/5&#10;Continuous Assessment 54/100 22/40&#10;Objective Type End Term 30/60 18/35"
                   ></textarea>
                   <div class="az-paste-actions">
-                    <button type="button" class="btn btn-sm btn-primary" id="az-parse-text-btn">
-                      <svg class="ico ico-wand-magic-sparkles" aria-hidden="true"><use href="#ico-wand-magic-sparkles"></use></svg><span>Parse &amp; Verify</span>
-                    </button>
-                    <button type="button" class="btn btn-sm btn-ghost" id="az-clear-paste-btn">
-                      Clear
-                    </button>
+                    <button type="button" class="btn btn-primary" id="az-parse-text-btn">Parse and verify</button>
+                    <button type="button" class="btn" id="az-clear-paste-btn">Clear</button>
                   </div>
                 </div>
               </div>
@@ -737,239 +456,248 @@
             </div>
           </div>
         </div>
+      </section>
 
-        <div class="disclaimer-box">
-          <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
-          <p>Unofficial student-built tool &mdash; not affiliated with LPU. Entries stay in your browser.</p>
+      <!-- ================================================================ -->
+      <!-- PAGE 4: RULES (1 TABLE, SHORT REAPPEAR NOTE, OFFICIAL LINK)      -->
+      <!-- ================================================================ -->
+      <section class="page-view hidden" id="view-guidelines" data-view="guidelines" aria-label="Passing Rules">
+        <div class="page-panel">
+          <div class="page-head">
+            <div>
+              <h1>Passing rules</h1>
+              <p>Simple summary of LPU passing minimums.</p>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="rules-table">
+              <thead>
+                <tr>
+                  <th>Course type</th>
+                  <th>Exam minimum</th>
+                  <th>Overall minimum</th>
+                  <th>Reappear chances</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Theory</td>
+                  <td data-label="Exam minimum">30% in <button type="button" class="gloss-term" aria-describedby="gloss-ete">ETE</button>, or 30% in <button type="button" class="gloss-term" aria-describedby="gloss-mte">MTE</button> + ETE combined.</td>
+                  <td data-label="Overall minimum">Attendance + <button type="button" class="gloss-term" aria-describedby="gloss-ca">CA</button> + MTE + ETE &ge; 40.</td>
+                  <td data-label="Reappear chances">5</td>
+                </tr>
+                <tr>
+                  <td>Theory + Practical</td>
+                  <td data-label="Exam minimum">30% in Theory exam and 30% in <button type="button" class="gloss-term" aria-describedby="gloss-etp">ETP</button>.</td>
+                  <td data-label="Overall minimum">Attendance + CA + Theory + Practical &ge; 40.</td>
+                  <td data-label="Reappear chances">5</td>
+                </tr>
+                <tr>
+                  <td>Practical only</td>
+                  <td data-label="Exam minimum">30% in End-Term Practical (ETP).</td>
+                  <td data-label="Overall minimum">Attendance + CA + ETP &ge; 40.</td>
+                  <td data-label="Reappear chances">5</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="note-line">
+            <strong>Reappear note:</strong> Both Theory and Practical courses allow 5 reappear chances before converting to a G backlog. Attendance and CA carry forward in reappear exams.
+          </p>
+
+          <p class="note-line">
+            Official reference:
+            <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener noreferrer">LPU Grading System Guide</a>
+            (Circular <code>LPU/DOE/IC/220412/002</code>, verified <span data-policy-verified></span>).
+          </p>
+
+          <details class="plain-details">
+            <summary>
+              <span>More details: backlog rules, E-to-F conversion &amp; divisions</span>
+              <svg class="ico ico-chevron-down" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
+            </summary>
+            <div class="plain-details-body">
+              <ol class="policy-list">
+                <li class="policy-item">
+                  <strong>Reappear weightage and exam pattern (E grade)</strong>
+                  <p>The reappear exam carries the combined MTE + ETE weightage (30% exam minimum, 40 overall). MCQ, Subjective, and mixed courses follow the current regular batch pattern; practical courses remain practical.</p>
+                </li>
+                <li class="policy-item">
+                  <strong>Backlog registration (F, G, and M grades)</strong>
+                  <p>Registered backlog courses follow the active semester pattern. For G backlogs, attendance is optional, ETE carries 100% weightage, and the max grade is A (8). Standard G/M fee is typically 1/10th of the semester fee. Summer Term (June&ndash;July) offers an early option.</p>
+                </li>
+                <li class="policy-item">
+                  <strong>Voluntary E to F conversion</strong>
+                  <p>Students with low CA or Attendance can convert an E grade to F to repeat internal components. Once converted, attendance is mandatory and cannot be reverted.</p>
+                </li>
+                <li class="policy-item">
+                  <strong>Percentage and divisions</strong>
+                  <p>Percentage = <strong>CGPA &times; 10</strong>. First with Distinction: 9.0+ (all courses cleared on first attempt). First Division: 7.0&ndash;8.99. Degree minimum: 5.0 (Regular) or 4.0 (Distance).</p>
+                </li>
+                <li class="policy-item">
+                  <strong>Division of Examination contacts</strong>
+                  <p>UMS &rarr; RMS &rarr; Log Request &rarr; Results. Helpline: <strong>+91-1824-520150</strong> &middot; <a href="mailto:examination@lpu.co.in">examination@lpu.co.in</a> &middot; <a href="mailto:ao.records@lpu.co.in">ao.records@lpu.co.in</a>.</p>
+                </li>
+              </ol>
+            </div>
+          </details>
         </div>
       </section>
 
       <!-- ================================================================ -->
-      <!-- PAGE 5: GRADE TABLE & MARKS EXPLORER                             -->
+      <!-- PAGE 5: TOOLS (ETE ESTIMATOR, MARKS SIMULATOR, GRADE TABLE)      -->
       <!-- ================================================================ -->
-      <section class="page-view hidden" id="view-grades" data-view="grades" aria-label="Grade Point Table">
-        <div class="page-header">
-          <div>
-            <span class="section-kicker">Grading Scale</span>
-            <h1>Grade Point Reference</h1>
-            <p>
-              Standard marks-to-grade mapping and zero-point designations (E, F, G, M, I).
-            </p>
+      <section class="page-view hidden" id="view-tools" data-view="tools" aria-label="Tools">
+        <div class="page-panel">
+          <div class="page-head">
+            <div>
+              <h1>Tools</h1>
+              <p>Estimate end-term marks, simulate grades, and check the LPU grade table.</p>
+            </div>
           </div>
-          <a href="#/calculator" class="btn btn-sm" data-route="calculator">
-            <svg class="ico ico-arrow-left" aria-hidden="true"><use href="#ico-arrow-left"></use></svg> Back to Calculator
-          </a>
-        </div>
 
-        <div class="tool-grid">
-          <div class="panel">
-            <span class="section-kicker">Standard Scale</span>
-            <h2><svg class="ico ico-info-circle" aria-hidden="true"><use href="#ico-info-circle"></use></svg> Grade Point Table</h2>
+          <div class="tools-tabs" role="tablist" aria-label="Tool sections">
+            <button type="button" id="tools-tabbtn-ete" class="tools-tab active" role="tab" aria-selected="true" aria-controls="tools-panel-ete" tabindex="0" data-tools-tab="ete">End-term estimator</button>
+            <button type="button" id="tools-tabbtn-sim" class="tools-tab" role="tab" aria-selected="false" aria-controls="tools-panel-sim" tabindex="-1" data-tools-tab="sim">Marks simulator</button>
+            <button type="button" id="tools-tabbtn-table" class="tools-tab" role="tab" aria-selected="false" aria-controls="tools-panel-table" tabindex="-1" data-tools-tab="table">Grade table</button>
+          </div>
+
+          <!-- 1. End-term marks estimator -->
+          <div class="tools-panel" id="tools-panel-ete" role="tabpanel" aria-labelledby="tools-tabbtn-ete">
+            <p class="hint-sm" style="margin-bottom:8px">Enter your weighted internals to estimate the ETE % needed for a target grade. Relative grading may change final grades.</p>
+            <div class="tool-form-3">
+              <label for="ete-target-grade">
+                Target grade
+                <select id="ete-target-grade">
+                  <option value="10">O (90+)</option>
+                  <option value="9">A+ (80+)</option>
+                  <option value="8" selected>A (70+)</option>
+                  <option value="7">B+ (60+)</option>
+                  <option value="6">B (50+)</option>
+                  <option value="5">C (45+)</option>
+                  <option value="4">D (40+ Pass)</option>
+                </select>
+              </label>
+              <label for="ete-ca-w">
+                CA (weighted)
+                <input type="number" id="ete-ca-w" min="0" max="60" step="any" inputmode="decimal" placeholder="e.g. 18" />
+              </label>
+              <label for="ete-att-w">
+                Attendance (weighted)
+                <input type="number" id="ete-att-w" min="0" max="20" step="any" inputmode="decimal" placeholder="e.g. 5" />
+              </label>
+              <label for="ete-mte-w">
+                MTE weight (0 if none)
+                <input type="number" id="ete-mte-w" min="0" max="60" step="any" inputmode="decimal" placeholder="e.g. 20" />
+              </label>
+              <label for="ete-mte-pct">
+                MTE score (%)
+                <input type="number" id="ete-mte-pct" min="0" max="100" step="any" inputmode="decimal" placeholder="e.g. 60" />
+              </label>
+              <label for="ete-ete-w">
+                ETE weight
+                <input type="number" id="ete-ete-w" min="1" max="100" step="any" inputmode="decimal" placeholder="e.g. 50" />
+              </label>
+            </div>
+            <div class="tool-output" id="ete-target-output" aria-live="polite"></div>
+          </div>
+
+          <!-- 2. Marks simulator -->
+          <div class="tools-panel hidden" id="tools-panel-sim" role="tabpanel" aria-labelledby="tools-tabbtn-sim">
+            <p class="hint-sm">Move the slider to see the standard grade for any score out of 100.</p>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 8px">
+              <span class="slider-big" id="explorer-marks">78</span>
+              <span class="hint-sm">/ 100 marks</span>
+            </div>
+            <input type="range" id="explorer-slider" min="0" max="100" step="1" value="78" aria-label="Simulate marks out of 100" />
+            <div class="tool-output" id="explorer-output" aria-live="polite"></div>
+          </div>
+
+          <!-- 3. Grade table -->
+          <div class="tools-panel hidden" id="tools-panel-table" role="tabpanel" aria-labelledby="tools-tabbtn-table">
             <div class="table-responsive">
               <table id="grade-ref-table">
                 <thead>
                   <tr>
-                    <th>Marks Range</th>
+                    <th>Marks</th>
                     <th>Grade</th>
                     <th>Points</th>
                     <th>Meaning</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr data-pts="10"><td>90 - 100</td><td><span class="grade-pill gp-hi">O</span></td><td>10</td><td>Outstanding</td></tr>
-                  <tr data-pts="9"><td>80 - 89</td><td><span class="grade-pill gp-hi">A+</span></td><td>9</td><td>Excellent</td></tr>
-                  <tr data-pts="8"><td>70 - 79</td><td><span class="grade-pill gp-mid">A</span></td><td>8</td><td>Very Good</td></tr>
-                  <tr data-pts="7"><td>60 - 69</td><td><span class="grade-pill gp-mid">B+</span></td><td>7</td><td>Good</td></tr>
-                  <tr data-pts="6"><td>50 - 59</td><td><span class="grade-pill gp-low">B</span></td><td>6</td><td>Above Average</td></tr>
-                  <tr data-pts="5"><td>45 - 49</td><td><span class="grade-pill gp-low">C</span></td><td>5</td><td>Average</td></tr>
-                  <tr data-pts="4"><td>40 - 44</td><td><span class="grade-pill gp-low">D</span></td><td>4</td><td>Marginal (Pass)</td></tr>
-                  <tr data-pts="0"><td>Below 40</td><td><span class="grade-pill gp-fail">E</span></td><td>0</td><td>Reappear (5 chances)</td></tr>
-                  <tr><td>&mdash;</td><td><span class="grade-pill gp-backlog">F</span></td><td>0</td><td>Fail / Backlog (Att. or UMC)</td></tr>
-                  <tr><td>&mdash;</td><td><span class="grade-pill gp-backlog">G</span></td><td>0</td><td>Backlog (5 chances used; max A)</td></tr>
-                  <tr><td>&mdash;</td><td><span class="grade-pill gp-map">M</span></td><td>0</td><td>Mapped (unstudied / provisional)</td></tr>
-                  <tr><td>&mdash;</td><td><span class="grade-pill gp-inc">I</span></td><td>0</td><td>Incomplete (result pending)</td></tr>
-                  <tr><td>&mdash;</td><td><span class="grade-pill gp-map">R</span></td><td>&mdash;</td><td>Resubmission (projects/dissertations)</td></tr>
-                  <tr><td>&mdash;</td><td><span class="grade-pill gp-su">S / U</span></td><td>&mdash;</td><td>Satisfactory / Unsatisfactory (0-cr)</td></tr>
+                  <tr data-pts="10"><td>90 &ndash; 100</td><td><span class="grade-pill gp-hi">O</span></td><td>10</td><td>Outstanding</td></tr>
+                  <tr data-pts="9"><td>80 &ndash; 89</td><td><span class="grade-pill gp-hi">A+</span></td><td>9</td><td>Excellent</td></tr>
+                  <tr data-pts="8"><td>70 &ndash; 79</td><td><span class="grade-pill">A</span></td><td>8</td><td>Very Good</td></tr>
+                  <tr data-pts="7"><td>60 &ndash; 69</td><td><span class="grade-pill">B+</span></td><td>7</td><td>Good</td></tr>
+                  <tr data-pts="6"><td>50 &ndash; 59</td><td><span class="grade-pill">B</span></td><td>6</td><td>Above Average</td></tr>
+                  <tr data-pts="5"><td>45 &ndash; 49</td><td><span class="grade-pill">C</span></td><td>5</td><td>Average</td></tr>
+                  <tr data-pts="4"><td>40 &ndash; 44</td><td><span class="grade-pill">D</span></td><td>4</td><td>Marginal (Pass)</td></tr>
+                  <tr data-pts="0"><td>Below 40</td><td><span class="grade-pill gp-fail">E</span></td><td>0</td><td>Reappear</td></tr>
+                  <tr><td>&mdash;</td><td><span class="grade-pill gp-backlog">F</span></td><td>0</td><td>Fail / Backlog</td></tr>
+                  <tr><td>&mdash;</td><td><span class="grade-pill gp-backlog">G</span></td><td>0</td><td>Backlog (max A)</td></tr>
+                  <tr><td>&mdash;</td><td><span class="grade-pill gp-map">M</span></td><td>0</td><td>Mapped (provisional)</td></tr>
+                  <tr><td>&mdash;</td><td><span class="grade-pill gp-inc">I</span></td><td>0</td><td>Incomplete (pending)</td></tr>
+                  <tr><td>&mdash;</td><td><span class="grade-pill">R</span></td><td>&mdash;</td><td>Resubmission (excluded)</td></tr>
+                  <tr><td>&mdash;</td><td><span class="grade-pill">S / U</span></td><td>&mdash;</td><td>0-credit (excluded)</td></tr>
                 </tbody>
               </table>
             </div>
-            <p class="criteria-note">
-              Published LPU grading scale (Ref. <code>LPU/DOE/IC/220412/002</code>).
-              <strong>R</strong>, <strong>S</strong>, and <strong>U</strong> are excluded from CGPA.
-              Percentage conversion: <strong>CGPA &times; 10</strong>. <strong>Policies last verified: <span data-policy-verified></span></strong>.
-            </p>
+            <details class="plain-details">
+              <summary>
+                <span>Common questions</span>
+                <svg class="ico ico-chevron-down" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
+              </summary>
+              <div class="plain-details-body">
+                <p><strong>TGPA vs CGPA:</strong> TGPA is one term&rsquo;s credit-weighted average. CGPA combines all completed terms.</p>
+                <p><strong>Why grades may differ on UMS:</strong> LPU uses relative grading based on class distribution. This table is the standard baseline.</p>
+                <p><strong>Reappear and divisions:</strong> See the <a href="#/guidelines" data-route="guidelines">Rules</a> tab for full policy notes.</p>
+              </div>
+            </details>
           </div>
-
-          <div class="panel">
-            <span class="section-kicker">Interactive Explorer</span>
-            <h2>Marks &rarr; Grade Simulator</h2>
-            <p class="criteria-intro">
-              Drag the slider to highlight the exact grade tier and grade points on the standard scale.
-            </p>
-            <div style="display: flex; align-items: baseline; justify-content: space-between; margin: 12px 0 8px">
-              <span class="slider-big" id="explorer-marks">78</span>
-              <span class="hint-sm mono">/ 100 marks</span>
-            </div>
-            <input
-              type="range"
-              id="explorer-slider"
-              min="0"
-              max="100"
-              step="1"
-              value="78"
-              aria-label="Explore marks to grade"
-            />
-            <div class="tool-output" id="explorer-output" style="margin-top: 14px"></div>
-
-            <div style="margin-top: 14px">
-              <a
-                href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-sm"
-              >
-                <svg class="ico ico-book" aria-hidden="true"><use href="#ico-book"></use></svg> LPU Grading System Guide
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel" style="margin-top: 14px">
-          <span class="section-kicker">Estimate &middot; Standard Scale</span>
-          <h2><svg class="ico ico-bullseye" aria-hidden="true"><use href="#ico-bullseye"></use></svg> ETE Marks Needed for a Target Grade</h2>
-          <p class="criteria-intro">
-            Enter your internal weighted scores and exam weightages to estimate the ETE % needed for a target grade.
-            <strong>Estimate only</strong> &mdash; actual grades may vary due to relative grading.
-          </p>
-          <div class="tool-form tool-form-3">
-            <label>
-              Target Grade
-              <select id="ete-target-grade">
-                <option value="10">O (90+)</option>
-                <option value="9">A+ (80+)</option>
-                <option value="8" selected>A (70+)</option>
-                <option value="7">B+ (60+)</option>
-                <option value="6">B (50+)</option>
-                <option value="5">C (45+)</option>
-                <option value="4">D (40+ Pass)</option>
-              </select>
-            </label>
-            <label>
-              CA (weighted)
-              <input type="number" id="ete-ca-w" min="0" max="60" step="any" inputmode="decimal" placeholder="e.g. 18" />
-            </label>
-            <label>
-              Attendance (weighted)
-              <input type="number" id="ete-att-w" min="0" max="20" step="any" inputmode="decimal" placeholder="e.g. 5" />
-            </label>
-            <label>
-              MTE Weight (0 if none)
-              <input type="number" id="ete-mte-w" min="0" max="60" step="any" inputmode="decimal" placeholder="e.g. 20" />
-            </label>
-            <label>
-              MTE Score (%)
-              <input type="number" id="ete-mte-pct" min="0" max="100" step="any" inputmode="decimal" placeholder="e.g. 60" />
-            </label>
-            <label>
-              ETE Weight
-              <input type="number" id="ete-ete-w" min="1" max="100" step="any" inputmode="decimal" placeholder="e.g. 50" />
-            </label>
-          </div>
-          <div class="tool-output" id="ete-target-output" aria-live="polite"></div>
-        </div>
-
-        <div class="panel" style="margin-top: 14px">
-          <span class="section-kicker">Quick Answers</span>
-          <h2>Frequently Asked Questions</h2>
-          <div class="faq-grid">
-            <div class="faq-card">
-              <strong>What is the difference between TGPA and CGPA?</strong>
-              <p><strong>TGPA</strong> (Term Grade Point Average) measures one semester&rsquo;s credit-weighted average. <strong>CGPA</strong> (Cumulative Grade Point Average) combines all completed terms up to now.</p>
-            </div>
-            <div class="faq-card">
-              <strong>What is relative grading and why can my grade vary?</strong>
-              <p>LPU uses a blended grading system where your final letter grade can depend on class performance distribution in that course. This calculator uses the published standard table as a baseline estimate.</p>
-            </div>
-            <div class="faq-card">
-              <strong>How does a reappear (E) affect my CGPA?</strong>
-              <p>An <strong>E</strong> (Reappear) grade carries <strong>0 grade points</strong> and pulls down your CGPA until you clear it. Once passed, the updated grade replaces it.</p>
-            </div>
-            <div class="faq-card">
-              <strong>How many reappear chances do I get before a G backlog?</strong>
-              <p>You get <strong>5 reappear chances</strong> for both theory and practical courses (Ref. <code>LPU/DOE/IC/220412/002</code>). Missed chances count toward the 5-chance limit before conversion to a <strong>G</strong> backlog (max grade A).</p>
-            </div>
-            <div class="faq-card">
-              <strong>What percentage is an 8.5 CGPA?</strong>
-              <p><strong>85%</strong>. LPU&rsquo;s transcript note defines the conversion as <code>Percentage = CGPA &times; 10</code> (so 8.5 &times; 10 = 85%).</p>
-            </div>
-            <div class="faq-card">
-              <strong>What CGPA is required for divisions &amp; degree award?</strong>
-              <p><strong>First with Distinction:</strong> 9.0+ (all courses cleared on 1st attempt). <strong>First Division:</strong> 7.0&ndash;8.99. Minimum for degree: <strong>5.0</strong> (Regular) or <strong>4.0</strong> (Distance).</p>
-            </div>
-          </div>
-          <p class="criteria-note" style="margin-top: 10px">
-            Sources: Circular <code>LPU/DOE/IC/220412/002</code> &amp;
-            <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener noreferrer">LPU Grading System Guide</a>.
-          </p>
-        </div>
-
-        <div class="disclaimer-box">
-          <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg>
-          <p>Unofficial student-built tool &mdash; not affiliated with LPU. Entries stay in your browser.</p>
         </div>
       </section>
 
-      <!-- Shared Footer -->
+      <!-- WhatsApp Channel Banner (near footer) -->
+      <a
+        class="community-follow-strip no-print"
+        href="https://whatsapp.com/channel/0029VbAg5sKFy72FtpxgY22V"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Follow LPU All Updates on WhatsApp"
+      >
+        <span class="community-logo">
+          <img src="data:image/jpeg;base64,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" alt="LPU All Updates" width="32" height="32" decoding="async" loading="lazy" />
+        </span>
+        <span class="community-follow-copy">
+          <strong>LPU All Updates</strong>
+          <small>Exam notices and updates on WhatsApp</small>
+        </span>
+        <span class="community-follow-cta">
+          <svg class="ico ico-whatsapp" aria-hidden="true"><use href="#ico-whatsapp"></use></svg>
+          <span>Follow</span>
+        </span>
+      </a>
+
+      <!-- Footer -->
       <footer class="main-footer no-print">
         <div class="footer-content">
           <div class="footer-links">
-            <button type="button" id="replay-tour-btn" class="footer-tour-btn">
-              <svg class="ico ico-compass" aria-hidden="true"><use href="#ico-compass"></use></svg> Tour Guide
-            </button>
-            <button type="button" id="about-btn" class="footer-link-btn">
-              <svg class="ico ico-circle-info" aria-hidden="true"><use href="#ico-circle-info"></use></svg> About
-            </button>
-            <button type="button" id="privacy-btn" class="footer-link-btn">
-              <svg class="ico ico-shield-halved" aria-hidden="true"><use href="#ico-shield-halved"></use></svg> Privacy
-            </button>
-            <a
-              href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator/issues/new"
-              target="_blank"
-              rel="noopener noreferrer"
-              ><svg class="ico ico-triangle-exclamation" aria-hidden="true"><use href="#ico-triangle-exclamation"></use></svg> Report a bug</a
-            >
-            <a
-              href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/"
-              target="_blank"
-              rel="noopener noreferrer"
-              ><svg class="ico ico-book" aria-hidden="true"><use href="#ico-book"></use></svg> Grading Guide</a
-            >
-            <a
-              href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator"
-              target="_blank"
-              rel="noopener noreferrer"
-              ><svg class="ico ico-github" aria-hidden="true"><use href="#ico-github"></use></svg> Source</a
-            >
-            <a
-              href="https://www.linkedin.com/in/abhishekkumar9305/"
-              target="_blank"
-              rel="noopener noreferrer"
-              ><svg class="ico ico-linkedin" aria-hidden="true"><use href="#ico-linkedin"></use></svg> LinkedIn</a
-            >
-            <a
-              href="https://www.instagram.com/abhishek.patel_45"
-              target="_blank"
-              rel="noopener noreferrer"
-              ><svg class="ico ico-instagram" aria-hidden="true"><use href="#ico-instagram"></use></svg> Instagram</a
-            >
-            <span class="footer-ver mono" id="app-version-label" aria-label="App version"></span>
+            <button type="button" id="replay-tour-btn" class="footer-tour-btn">Tour</button>
+            <button type="button" id="about-btn" class="footer-link-btn">About</button>
+            <button type="button" id="privacy-btn" class="footer-link-btn">Privacy</button>
+            <a href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator/issues/new" target="_blank" rel="noopener noreferrer">Report a bug</a>
+            <a href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator" target="_blank" rel="noopener noreferrer">Source</a>
+            <span class="footer-ver" id="app-version-label" aria-label="App version"></span>
           </div>
-          <p class="copyright">Unofficial student-built tool &mdash; not affiliated with LPU. Entries stay in your browser. &middot; Policies last verified: <span data-policy-verified></span></p>
+          <p class="copyright">Student-built. Not affiliated with LPU.</p>
         </div>
       </footer>
     </main>
 
-    <!-- Mobile Bottom 5-Tab Navigation -->
+    <!-- Mobile Bottom Navigation -->
     <nav class="mobile-nav no-print" aria-label="Mobile navigation">
       <a href="#/calculator" class="active" data-route="calculator">
         <svg class="ico ico-calculator" aria-hidden="true"><use href="#ico-calculator"></use></svg><span>Calc</span>
@@ -977,30 +705,24 @@
       <a href="#/attendance" data-route="attendance">
         <svg class="ico ico-calendar-check" aria-hidden="true"><use href="#ico-calendar-check"></use></svg><span>Attend</span>
       </a>
+      <a href="#/checker" data-route="checker">
+        <svg class="ico ico-chart-line" aria-hidden="true"><use href="#ico-chart-line"></use></svg><span>Analyzer</span>
+      </a>
       <a href="#/guidelines" data-route="guidelines">
         <svg class="ico ico-book-open" aria-hidden="true"><use href="#ico-book-open"></use></svg><span>Rules</span>
       </a>
-      <a href="#/checker" data-route="checker">
-        <svg class="ico ico-chart-line" aria-hidden="true"><use href="#ico-chart-line"></use></svg><span>Analyze</span>
-      </a>
-      <a href="#/grades" data-route="grades">
-        <svg class="ico ico-table" aria-hidden="true"><use href="#ico-table"></use></svg><span>Grades</span>
+      <a href="#/tools" data-route="tools">
+        <svg class="ico ico-table" aria-hidden="true"><use href="#ico-table"></use></svg><span>Tools</span>
       </a>
     </nav>
 
-    <!-- Quick Jump Command Palette (Ctrl/Cmd + K) -->
-    <div class="cmd-backdrop hidden no-print" id="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Quick navigation">
+    <!-- Quick Jump Modal (Ctrl/Cmd + K) -->
+    <div class="cmd-backdrop hidden no-print" id="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Quick jump">
       <div class="cmd-dialog">
         <div class="cmd-input-wrap">
           <svg class="ico ico-search" aria-hidden="true"><use href="#ico-search"></use></svg>
-          <input
-            type="text"
-            id="cmd-input"
-            aria-label="Quick navigation search"
-            placeholder="Jump to page or action (e.g. attendance, light, demo, print)..."
-            autocomplete="off"
-          />
-          <button type="button" id="cmd-close-btn" class="btn-icon" aria-label="Close palette">
+          <input type="text" id="cmd-input" aria-label="Search pages or actions" placeholder="Jump to page or action..." autocomplete="off" />
+          <button type="button" id="cmd-close-btn" class="btn-icon" aria-label="Close quick jump">
             <svg class="ico ico-times" aria-hidden="true"><use href="#ico-times"></use></svg>
           </button>
         </div>
@@ -1008,41 +730,38 @@
       </div>
     </div>
 
-    <!-- Custom Confirmation Modal (replaces native browser confirm dialog) -->
+    <!-- Confirmation Modal -->
     <div class="cmd-backdrop hidden no-print" id="confirm-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
-      <div class="cmd-dialog" style="max-width: 400px">
-        <div class="cmd-input-wrap" style="justify-content: space-between">
-          <strong id="confirm-title" style="font-size: 0.92rem">Confirm Action</strong>
+      <div class="cmd-dialog" style="max-width:400px">
+        <div class="cmd-input-wrap" style="justify-content:space-between">
+          <strong id="confirm-title">Confirm</strong>
           <button type="button" id="confirm-close-btn" class="btn-icon" aria-label="Cancel">
             <svg class="ico ico-times" aria-hidden="true"><use href="#ico-times"></use></svg>
           </button>
         </div>
-        <div style="padding: 14px 16px; display: grid; gap: 14px">
-          <p id="confirm-desc" class="hint-sm" style="font-size: 0.82rem; line-height: 1.5; color: var(--ink-secondary)">Are you sure?</p>
-          <div style="display: flex; justify-content: flex-end; gap: 8px">
-            <button type="button" id="confirm-cancel-btn" class="btn btn-sm btn-ghost">Cancel</button>
-            <button type="button" id="confirm-ok-btn" class="btn btn-sm btn-danger">Reset All</button>
+        <div style="padding:16px;display:grid;gap:14px">
+          <p id="confirm-desc" style="font-size:0.9rem;color:var(--ink-secondary)">Are you sure?</p>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button type="button" id="confirm-cancel-btn" class="btn">Cancel</button>
+            <button type="button" id="confirm-ok-btn" class="btn btn-danger">Confirm</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- About / Privacy Trust Modal -->
+    <!-- About / Privacy Modal -->
     <div class="cmd-backdrop hidden no-print" id="trust-backdrop" role="dialog" aria-modal="true" aria-labelledby="trust-title">
-      <div class="cmd-dialog" style="max-width: 480px">
-        <div class="cmd-input-wrap" style="justify-content: space-between">
-          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.9rem">
-            <svg class="ico ico-shield-halved" style="color:var(--accent)" aria-hidden="true"><use href="#ico-shield-halved"></use></svg>
-            <span id="trust-title">About</span>
-          </div>
+      <div class="cmd-dialog" style="max-width:480px">
+        <div class="cmd-input-wrap" style="justify-content:space-between">
+          <strong id="trust-title">About</strong>
           <button type="button" id="trust-close-btn" class="btn-icon" aria-label="Close dialog">
             <svg class="ico ico-times" aria-hidden="true"><use href="#ico-times"></use></svg>
           </button>
         </div>
-        <div id="trust-body" style="padding: 14px 16px; display: grid; gap: 10px; font-size: 0.82rem; line-height: 1.55; color: var(--ink-secondary)"></div>
-        <div style="padding: 0 16px 14px; display: flex; justify-content: flex-end; gap: 8px">
-          <a href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator/issues/new" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">Report a bug</a>
-          <button type="button" id="trust-ok-btn" class="btn btn-sm btn-primary">Close</button>
+        <div id="trust-body" style="padding:16px;display:grid;gap:10px;font-size:0.88rem;line-height:1.55;color:var(--ink-secondary)"></div>
+        <div style="padding:0 16px 16px;display:flex;justify-content:flex-end;gap:8px">
+          <a href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator/issues/new" target="_blank" rel="noopener noreferrer" class="btn">Report a bug</a>
+          <button type="button" id="trust-ok-btn" class="btn btn-primary">Close</button>
         </div>
       </div>
     </div>
@@ -1050,34 +769,24 @@
     <!-- Undo Toast -->
     <div class="toast hidden no-print" id="toast" role="status" aria-live="polite">
       <span id="toast-msg"></span>
-      <button type="button" id="undo-btn" class="btn btn-primary btn-sm hidden">Undo</button>
+      <button type="button" id="undo-btn" class="btn hidden">Undo</button>
     </div>
 
     <!-- Templates -->
     <template id="semester-template">
-      <div class="semester-card fade-in">
+      <div class="semester-card">
         <div class="semester-header">
           <button type="button" class="term-title-btn" aria-expanded="true" aria-label="Toggle term">
             <svg class="ico ico-chevron-down term-chevron" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
             <span>Term <span class="semester-number">1</span></span>
           </button>
           <div class="semester-actions">
-            <span class="term-meta mono"></span>
+            <span class="term-meta"></span>
             <span class="semester-sgpa">TGPA <strong class="sgpa-value">--</strong></span>
-            <button
-              type="button"
-              class="btn-icon duplicate-semester no-print"
-              title="Duplicate term"
-              aria-label="Duplicate term"
-            >
+            <button type="button" class="btn-icon duplicate-semester no-print" title="Duplicate term" aria-label="Duplicate term">
               <svg class="ico ico-clone" aria-hidden="true"><use href="#ico-clone"></use></svg>
             </button>
-            <button
-              type="button"
-              class="btn-icon del delete-semester no-print"
-              title="Delete term"
-              aria-label="Delete term"
-            >
+            <button type="button" class="btn-icon del delete-semester no-print" title="Delete term" aria-label="Delete term">
               <svg class="ico ico-times" aria-hidden="true"><use href="#ico-times"></use></svg>
             </button>
           </div>
@@ -1087,18 +796,17 @@
           <div class="accordion-inner semester-body">
             <div class="subjects-list">
               <div class="subject-header-row">
-                <div class="col-name">Subject Code / Name</div>
+                <div class="col-name">Subject</div>
                 <div class="col-credits">Credits</div>
                 <div class="col-marks">Marks / Grade</div>
                 <div class="col-action"></div>
               </div>
             </div>
-
             <div class="quick-add-toolbar no-print">
-              <button type="button" class="btn btn-sm btn-primary add-subject-btn">
-                <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg> Add Subject
+              <button type="button" class="btn add-subject-btn">
+                <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg> Add subject
               </button>
-              <span class="hint-sm">Press <kbd class="mono">Enter</kbd> in marks to add the next row</span>
+              <span class="hint-sm">Press Enter to add the next row</span>
             </div>
           </div>
         </div>
@@ -1106,22 +814,17 @@
     </template>
 
     <template id="quick-term-template">
-      <div class="semester-card fade-in">
+      <div class="semester-card">
         <div class="semester-header">
           <button type="button" class="term-title-btn" aria-expanded="true" aria-label="Toggle term">
             <svg class="ico ico-chevron-down term-chevron" aria-hidden="true"><use href="#ico-chevron-down"></use></svg>
             <span>Term <span class="semester-number">1</span></span>
-            <span class="term-tag">Quick</span>
+            <span class="term-tag">Previous</span>
           </button>
           <div class="semester-actions">
-            <span class="term-meta mono"></span>
+            <span class="term-meta"></span>
             <span class="semester-sgpa">TGPA <strong class="sgpa-value">--</strong></span>
-            <button
-              type="button"
-              class="btn-icon del delete-semester no-print"
-              title="Delete term"
-              aria-label="Delete term"
-            >
+            <button type="button" class="btn-icon del delete-semester no-print" title="Delete term" aria-label="Delete term">
               <svg class="ico ico-times" aria-hidden="true"><use href="#ico-times"></use></svg>
             </button>
           </div>
@@ -1131,32 +834,14 @@
           <div class="accordion-inner">
             <div class="semester-body quick-body">
               <label>
-                Previous Term TGPA (0–10)
-                <input
-                  type="number"
-                  name="quick-tgpa"
-                  min="0"
-                  max="10"
-                  step="0.01"
-                  inputmode="decimal"
-                  placeholder="e.g. 7.85"
-                  class="quick-tgpa"
-                />
+                Term TGPA (0&ndash;10)
+                <input type="number" name="quick-tgpa" min="0" max="10" step="0.01" inputmode="decimal" placeholder="e.g. 7.85" class="quick-tgpa" />
               </label>
               <label>
-                Total Term Credits (1–60)
-                <input
-                  type="number"
-                  name="quick-credits"
-                  min="1"
-                  max="60"
-                  step="0.5"
-                  inputmode="decimal"
-                  placeholder="e.g. 22"
-                  class="quick-credits"
-                />
+                Total credits (1&ndash;60)
+                <input type="number" name="quick-credits" min="1" max="60" step="0.5" inputmode="decimal" placeholder="e.g. 22" class="quick-credits" />
               </label>
-              <div class="row-error quick-row-error" role="alert" style="grid-column: 1 / -1"></div>
+              <div class="row-error quick-row-error" role="alert" style="grid-column:1 / -1"></div>
             </div>
           </div>
         </div>
@@ -1164,45 +849,19 @@
     </template>
 
     <template id="subject-row-template">
-      <div class="subject-row slide-in">
+      <div class="subject-row">
         <div class="col-name">
-          <input
-            type="text"
-            name="subject-name"
-            aria-label="Subject code or name"
-            placeholder="Write subject code e.g. CSE111"
-            class="subject-name"
-            autocomplete="off"
-          />
+          <input type="text" name="subject-name" aria-label="Subject code or name" placeholder="Write subject code e.g. CSE111" class="subject-name" autocomplete="off" />
         </div>
         <div class="col-credits">
-          <input
-            type="number"
-            name="credits"
-            aria-label="Credits"
-            min="0.5"
-            max="10"
-            step="0.5"
-            inputmode="decimal"
-            placeholder="Cr"
-            class="credit-input"
-          />
+          <input type="number" name="credits" aria-label="Credits" min="0.5" max="10" step="0.5" inputmode="decimal" placeholder="Cr" class="credit-input" />
         </div>
         <div class="col-marks">
           <select name="input-mode" class="input-type-selector" aria-label="Input mode">
             <option value="marks">Marks</option>
             <option value="grade">Grade</option>
           </select>
-          <input
-            type="number"
-            name="marks"
-            aria-label="Marks"
-            min="0"
-            max="100"
-            inputmode="numeric"
-            placeholder="0-100"
-            class="marks-input"
-          />
+          <input type="number" name="marks" aria-label="Marks out of 100" min="0" max="100" inputmode="numeric" placeholder="0-100" class="marks-input" />
           <select name="grade" class="grade-select hidden" aria-label="Grade">
             <option value="10">O (90-100)</option>
             <option value="9">A+ (80-89)</option>
@@ -1213,21 +872,16 @@
             <option value="4">D (40-44)</option>
             <option value="E">E (Reappear)</option>
             <option value="F">F (Fail / Backlog)</option>
-            <option value="G">G (Backlog · Max A)</option>
+            <option value="G">G (Backlog &middot; Max A)</option>
             <option value="M">M (Mapped)</option>
             <option value="I">I (Incomplete)</option>
             <option value="R">R (Resubmission)</option>
-            <option value="S">S (Satisfactory · 0-cr)</option>
-            <option value="U">U (Unsatisfactory · 0-cr)</option>
+            <option value="S">S (Satisfactory &middot; 0-cr)</option>
+            <option value="U">U (Unsatisfactory &middot; 0-cr)</option>
           </select>
         </div>
         <div class="col-action">
-          <button
-            type="button"
-            class="btn-icon del delete-subject no-print"
-            title="Remove subject"
-            aria-label="Remove subject"
-          >
+          <button type="button" class="btn-icon del delete-subject no-print" title="Remove subject" aria-label="Remove subject">
             <svg class="ico ico-trash" aria-hidden="true"><use href="#ico-trash"></use></svg>
           </button>
         </div>
@@ -1239,36 +893,27 @@
     </template>
 
     <!-- UMS Paste Import Modal -->
-    <div class="cmd-backdrop hidden no-print" id="ums-backdrop" role="dialog" aria-modal="true" aria-label="Paste UMS Result">
-      <div class="cmd-dialog" style="max-width: 560px">
-        <div class="cmd-input-wrap" style="justify-content: space-between">
-          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.9rem">
-            <svg class="ico ico-paste" style="color:var(--accent-bright)" aria-hidden="true"><use href="#ico-paste"></use></svg>
-            <span>Paste UMS Grade / Result Rows</span>
-          </div>
+    <div class="cmd-backdrop hidden no-print" id="ums-backdrop" role="dialog" aria-modal="true" aria-labelledby="ums-title">
+      <div class="cmd-dialog" style="max-width:560px">
+        <div class="cmd-input-wrap" style="justify-content:space-between">
+          <strong id="ums-title">Paste from UMS</strong>
           <button type="button" id="ums-close-btn" class="btn-icon" aria-label="Close UMS importer">
             <svg class="ico ico-times" aria-hidden="true"><use href="#ico-times"></use></svg>
           </button>
         </div>
-        <div style="padding: 14px 16px">
-          <p class="hint-sm" style="margin-bottom: 8px">
-            Copy rows straight from UMS (or Excel/CSV) &amp; paste below. Zero login — parsed 100%
-            in your browser.
-          </p>
+        <div style="padding:16px">
+          <label for="ums-textarea" class="hint-sm" style="display:block;margin-bottom:8px">Copy rows from UMS, Excel, or CSV and paste below.</label>
           <textarea
             id="ums-textarea"
             class="ums-textarea"
-            aria-label="UMS grade or result rows"
             placeholder="Example:&#10;CSE306&#9;DBMS&#9;4&#9;A+&#10;MTH166&#9;Math&#9;4&#9;82&#10;PHY110, 3, F"
           ></textarea>
           <div id="ums-preview-wrap" class="ums-preview hidden"></div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px">
-            <span class="hint-sm mono" id="ums-count-label">0 subjects detected</span>
-            <div class="controls-group">
-              <button type="button" id="ums-sample-btn" class="btn btn-xs btn-ghost">Fill Example</button>
-              <button type="button" id="ums-import-btn" class="btn btn-sm btn-primary" disabled>
-                <svg class="ico ico-plus" aria-hidden="true"><use href="#ico-plus"></use></svg> Import as Term
-              </button>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px">
+            <span class="hint-sm" id="ums-count-label">0 subjects detected</span>
+            <div style="display:flex;gap:8px">
+              <button type="button" id="ums-sample-btn" class="btn">Fill example</button>
+              <button type="button" id="ums-import-btn" class="btn btn-primary" disabled>Import as term</button>
             </div>
           </div>
         </div>
@@ -1277,83 +922,115 @@
 
     <!-- Target CGPA Planner Modal -->
     <div class="cmd-backdrop hidden no-print" id="planner-backdrop" role="dialog" aria-modal="true" aria-labelledby="planner-title">
-      <div class="cmd-dialog" style="max-width: 440px">
-        <div class="cmd-input-wrap" style="justify-content: space-between">
-          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.9rem">
-            <svg class="ico ico-bullseye" style="color:var(--accent)" aria-hidden="true"><use href="#ico-bullseye"></use></svg>
-            <span id="planner-title">Target CGPA Planner</span>
-          </div>
+      <div class="cmd-dialog" style="max-width:440px">
+        <div class="cmd-input-wrap" style="justify-content:space-between">
+          <strong id="planner-title">Target planner</strong>
           <button type="button" id="planner-close-btn" class="btn-icon" aria-label="Close planner dialog">
             <svg class="ico ico-times" aria-hidden="true"><use href="#ico-times"></use></svg>
           </button>
         </div>
-        <div style="padding: 14px 16px; display: grid; gap: 12px">
+        <div style="padding:16px;display:grid;gap:12px">
           <p class="hint-sm" id="planner-current-line">Current CGPA: --</p>
-          <div class="tool-form" style="margin-top: 0">
-            <label>
+          <div class="tool-form" style="margin-top:0">
+            <label for="target-cgpa-input">
               Target CGPA (0&ndash;10)
               <input type="number" id="target-cgpa-input" min="0" max="10" step="0.01" inputmode="decimal" placeholder="e.g. 8.50" />
             </label>
-            <label>
-              Remaining Credits (&gt; 0)
+            <label for="target-rem-credits">
+              Remaining credits
               <input type="number" id="target-rem-credits" min="0.5" max="200" step="0.5" inputmode="decimal" placeholder="e.g. 40" />
             </label>
           </div>
-          <div class="tool-output" id="target-cgpa-output" aria-live="polite" style="margin-top: 0"></div>
+          <div class="tool-output" id="target-cgpa-output" aria-live="polite" style="margin-top:0"></div>
           <div id="backup-error" class="backup-error hidden" role="alert"></div>
           <div style="display:flex;justify-content:flex-end">
-            <button type="button" id="planner-done-btn" class="btn btn-sm btn-primary">Done</button>
+            <button type="button" id="planner-done-btn" class="btn btn-primary">Done</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Optional Student Details Modal (for PDF & Print header only) -->
-    <div class="cmd-backdrop hidden no-print" id="info-backdrop" role="dialog" aria-modal="true" aria-label="Student Report Details">
-      <div class="cmd-dialog" style="max-width: 430px">
-        <div class="cmd-input-wrap" style="justify-content: space-between">
-          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.9rem">
-            <svg class="ico ico-id-card" style="color:var(--accent)" aria-hidden="true"><use href="#ico-id-card"></use></svg>
-            <span>Report Details (Optional)</span>
+    <!-- Backlog Impact Modal -->
+    <div class="cmd-backdrop hidden no-print" id="backlog-backdrop" role="dialog" aria-modal="true" aria-labelledby="backlog-title">
+      <div class="cmd-dialog" style="max-width:460px">
+        <div class="cmd-input-wrap" style="justify-content:space-between">
+          <strong id="backlog-title">Backlog impact</strong>
+          <button type="button" id="backlog-close-btn" class="btn-icon" aria-label="Close backlog impact dialog">
+            <svg class="ico ico-times" aria-hidden="true"><use href="#ico-times"></use></svg>
+          </button>
+        </div>
+        <div style="padding:16px;display:grid;gap:12px">
+          <p class="hint-sm" id="backlog-intro">Preview how clearing one course changes your CGPA. Your saved terms are not changed.</p>
+          <div id="backlog-empty-msg" class="tool-output hidden">No uncleared courses found (E, F, G, M, I, or marks under 40).</div>
+          <div id="backlog-controls" style="display:grid;gap:12px">
+            <label for="backlog-course-select" class="field-label">
+              Uncleared course
+              <select id="backlog-course-select"></select>
+            </label>
+            <label for="backlog-grade-select" class="field-label">
+              Expected grade after clearing
+              <select id="backlog-grade-select">
+                <option value="10">O (10 pts)</option>
+                <option value="9">A+ (9 pts)</option>
+                <option value="8" selected>A (8 pts)</option>
+                <option value="7">B+ (7 pts)</option>
+                <option value="6">B (6 pts)</option>
+                <option value="5">C (5 pts)</option>
+                <option value="4">D (4 pts)</option>
+              </select>
+            </label>
+            <div class="tool-output" id="backlog-output" aria-live="polite" style="margin-top:0"></div>
           </div>
+          <div style="display:flex;justify-content:flex-end">
+            <button type="button" id="backlog-done-btn" class="btn btn-primary">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Report Details Modal -->
+    <div class="cmd-backdrop hidden no-print" id="info-backdrop" role="dialog" aria-modal="true" aria-labelledby="info-title">
+      <div class="cmd-dialog" style="max-width:430px">
+        <div class="cmd-input-wrap" style="justify-content:space-between">
+          <strong id="info-title">Report details (optional)</strong>
           <button type="button" id="info-close-btn" class="btn-icon" aria-label="Close details dialog">
             <svg class="ico ico-times" aria-hidden="true"><use href="#ico-times"></use></svg>
           </button>
         </div>
-        <div style="padding: 14px 16px; display: grid; gap: 10px">
-          <p class="hint-sm">Included only on your Copy, PDF, and Print reports. Leave blank to stay anonymous.</p>
-          <label style="display:grid;gap:4px;font-size:0.73rem;font-weight:600;color:var(--ink-secondary)">
-            Student Name
+        <div style="padding:16px;display:grid;gap:12px">
+          <p class="hint-sm">Added only to Copy, PDF, and Print reports.</p>
+          <label for="student-name-input" class="field-label">
+            Student name
             <input type="text" id="student-name-input" placeholder="Optional full name" autocomplete="off" />
           </label>
-          <label style="display:grid;gap:4px;font-size:0.73rem;font-weight:600;color:var(--ink-secondary)">
-            Registration No.
+          <label for="student-reg-input" class="field-label">
+            Registration no.
             <input type="text" id="student-reg-input" placeholder="Optional e.g. 12201234" autocomplete="off" />
           </label>
-          <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:4px">
-            <button type="button" id="info-clear-btn" class="btn btn-xs btn-ghost">Clear</button>
-            <button type="button" id="info-save-btn" class="btn btn-sm btn-primary">Save Details</button>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button type="button" id="info-clear-btn" class="btn">Clear</button>
+            <button type="button" id="info-save-btn" class="btn btn-primary">Save</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Accessible Glossary Tooltip Registry (TGPA, MTE, ETE, CA, ETP) -->
+    <!-- Glossary Registry -->
     <div id="glossary-defs" class="sr-only" aria-hidden="true">
-      <span id="gloss-tgpa">Term Grade Point Average — credit-weighted grade average for a single semester.</span>
-      <span id="gloss-mte">Mid-Term Examination — mid-semester test contributing to the course weightage.</span>
+      <span id="gloss-tgpa">Term Grade Point Average — credit-weighted grade average for one semester.</span>
+      <span id="gloss-mte">Mid-Term Examination — mid-semester test contributing to course weightage.</span>
       <span id="gloss-ete">End-Term Examination — final semester exam (minimum 30% alone or combined with MTE).</span>
-      <span id="gloss-ca">Continuous Assessment — assignments, quizzes, tests, and class evaluations during the term.</span>
-      <span id="gloss-etp">End-Term Practical — final lab/practical examination (minimum 30% to pass).</span>
+      <span id="gloss-ca">Continuous Assessment — assignments, quizzes, and class evaluations during the term.</span>
+      <span id="gloss-etp">End-Term Practical — final lab/practical exam (minimum 30% to pass).</span>
     </div>
     <div id="gloss-popover" class="gloss-popover hidden" role="tooltip"></div>
 
-    <!-- Dedicated Formatted A4 Print Marksheet (mirrors PDF export) -->
+    <!-- A4 Print Marksheet -->
     <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
     <script defer src="core.js?v=suite-31"></script>
     <script defer src="analyzer.js?v=suite-37"></script>
-    <script type="module" src="app.js?v=suite-36"></script>
-    <script type="module" src="analyzer-ui.js?v=suite-41"></script>
-    <script defer src="tour.js?v=suite-30"></script>
+    <script type="module" src="app.js?v=suite-50"></script>
+    <script type="module" src="analyzer-ui.js?v=suite-49"></script>
+    <script defer src="tour.js?v=suite-49"></script>
   </body>
 </html>

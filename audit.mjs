@@ -59,11 +59,24 @@ for (const code of ["CHE110", "CSE326", "ECE249", "ECE279"]) {
 if (/Subject\s*\$\{/.test(appJs)) throw new Error("Auto-fill Subject ${...} still present!");
 if (!html.includes('placeholder="Write subject code e.g. CSE111"')) throw new Error("Missing CSE111 placeholder!");
 
-// 4. Confirm exactly 5 routes
-for (const r of ["calculator", "attendance", "guidelines", "checker", "grades"]) {
+// 4. Confirm exactly 5 routes (Calculator, Attendance, Analyzer, Rules, Tools)
+for (const r of ["calculator", "attendance", "checker", "guidelines", "tools"]) {
   if (!html.includes(`id="view-${r}"`)) throw new Error(`Missing view-${r}`);
   if (!html.includes(`href="#/${r}"`)) throw new Error(`Missing href #/${r}`);
 }
+
+// 4b. Phase 2 UI gates: Public Sans only, zero duplicate disclaimer boxes, WhatsApp near footer, zero gradients
+if (/JetBrains\+Mono|JetBrains Mono/i.test(html + css)) throw new Error("Second font JetBrains Mono found!");
+if (!/Public\+Sans|Public Sans/i.test(html + css)) throw new Error("Missing Public Sans font!");
+if (html.includes('class="disclaimer-box"')) throw new Error("Duplicate .disclaimer-box found!");
+if (!html.includes("Student-built. Not affiliated with LPU.")) throw new Error("Missing required footer text!");
+if (/linearGradient|radialGradient/i.test(html + fs.readFileSync(path.join(base, "modules/charts.js"), "utf8"))) {
+  throw new Error("Unexpected gradient found in HTML/charts!");
+}
+const waPos = html.indexOf("community-follow-strip");
+const footerPos = html.indexOf("<footer class=\"main-footer");
+const calcEndPos = html.indexOf('id="view-attendance"');
+if (waPos < calcEndPos || waPos > footerPos) throw new Error("WhatsApp banner must sit after views and above footer!");
 
 // 5. CSS brace balance
 let depth = 0;
@@ -90,11 +103,11 @@ for (const [needle, hay] of [
   ["data:image/jpeg;base64,/9j/", html],
   ["core.js?v=suite-31", html],
   ["analyzer.js?v=suite-37", html],
-  ["app.js?v=suite-36", html],
-  ["analyzer-ui.js?v=suite-41", html],
-  ["tour.js?v=suite-30", html],
-  ["style.min.css?v=suite-37", html],
-  ["lpu-cgpa-suite-v47", swJs],
+  ["app.js?v=suite-50", html],
+  ["analyzer-ui.js?v=suite-49", html],
+  ["tour.js?v=suite-49", html],
+  ["style.min.css?v=suite-49", html],
+  ["lpu-cgpa-suite-v50", swJs],
   ["./modules/dom.js", swJs],
   ["./modules/storage.js", swJs],
   ["./modules/charts.js", swJs],
@@ -102,10 +115,10 @@ for (const [needle, hay] of [
   ["./modules/import-parser.js", swJs],
   ["./vendor/jspdf.umd.min.js", swJs],
   ["./vendor/jspdf.plugin.autotable.min.js", swJs],
-  ["app.js?v=suite-36", swJs],
+  ["app.js?v=suite-50", swJs],
   ["analyzer.js?v=suite-37", swJs],
-  ["analyzer-ui.js?v=suite-41", swJs],
-  ["tour.js?v=suite-30", swJs],
+  ["analyzer-ui.js?v=suite-49", swJs],
+  ["tour.js?v=suite-49", swJs],
   ['id="confirm-backdrop"', html],
   ["skip-link", html],
   ["aria-current", appJs],

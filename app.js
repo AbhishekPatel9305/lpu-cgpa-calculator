@@ -5,18 +5,18 @@ import { exportFormattedPdfDoc } from "./modules/pdf-export.js";
 
 function bootApp() {
   const core = window.LPUCore;
-  window.LPU_APP_VERSION = "v1.7";
+  window.LPU_APP_VERSION = "v2.2";
   const STORAGE_KEY = "lpu-cgpa-calculator-v3";
   const THEME_KEY = "lpu-cgpa-theme";
   const COURSES_KEY = "lpu-attendance-v1";
   const PROFILE_KEY = "lpu-report-profile-v1";
-  const ROUTES = ["calculator", "attendance", "guidelines", "checker", "grades"];
+  const ROUTES = ["calculator", "attendance", "checker", "guidelines", "tools"];
   const PAGE_TITLES = {
-    calculator: "LPU CGPA Calculator | Academic Suite",
-    attendance: "Attendance Eligibility | LPU CGPA Calculator",
-    guidelines: "Passing Rules | LPU CGPA Calculator",
-    checker: "LPU Academic Performance Analyzer | LPU CGPA Calculator",
-    grades: "Grade Table | LPU CGPA Calculator",
+    calculator: "LPU CGPA Calculator",
+    attendance: "Attendance | LPU CGPA Calculator",
+    checker: "Analyzer | LPU CGPA Calculator",
+    guidelines: "Rules | LPU CGPA Calculator",
+    tools: "Tools | LPU CGPA Calculator",
   };
   const CIRCUMFERENCE = 2 * Math.PI * 56;
 
@@ -25,9 +25,6 @@ function bootApp() {
   const quickTermTemplate = document.getElementById("quick-term-template");
   const subjectRowTemplate = document.getElementById("subject-row-template");
 
-  const gaugeArc = document.getElementById("gauge-arc");
-  const attGaugeArc = document.getElementById("att-gauge-arc");
-  const meterFill = document.getElementById("cgpa-meter-fill");
   const statusPill = document.getElementById("standing-pill");
   const failCountBadge = document.getElementById("fail-count-badge");
   const insightEl = document.getElementById("live-insight");
@@ -39,13 +36,6 @@ function bootApp() {
   const cmdBackdrop = document.getElementById("cmd-backdrop");
   const cmdInput = document.getElementById("cmd-input");
   const cmdList = document.getElementById("cmd-list");
-
-  [gaugeArc, attGaugeArc].forEach((el) => {
-    if (el) {
-      el.style.strokeDasharray = `${CIRCUMFERENCE}`;
-      el.style.strokeDashoffset = `${CIRCUMFERENCE}`;
-    }
-  });
 
   let undoCallback = null;
   let toastTimer = null;
@@ -88,11 +78,47 @@ function bootApp() {
   }
   window.showLPUToast = showToast;
 
-  // Custom accessible confirmation modal (replaces ugly native window.confirm)
+  // Modal focus-restore & focus-trap helper
+  let lastFocusedEl = null;
+  function getActiveModal() {
+    return ["confirm-backdrop", "trust-backdrop", "planner-backdrop", "backlog-backdrop", "ums-backdrop", "info-backdrop", "cmd-backdrop"]
+      .map((id) => document.getElementById(id))
+      .find((el) => el && !el.classList.contains("hidden")) || null;
+  }
+  function rememberModalTrigger() {
+    if (document.activeElement instanceof HTMLElement) lastFocusedEl = document.activeElement;
+  }
+  function restoreModalFocus() {
+    const el = lastFocusedEl;
+    lastFocusedEl = null;
+    if (el && document.contains(el)) {
+      requestAnimationFrame(() => el.focus({ preventScroll: true }));
+    }
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const modal = getActiveModal();
+    if (!modal) return;
+    const focusables = [...modal.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+      .filter((el) => el.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+
+  // Custom accessible confirmation modal (replaces native window.confirm)
   const confirmBackdrop = document.getElementById("confirm-backdrop");
   let confirmResolver = null;
   function openConfirm(title, message, okLabel = "Confirm") {
     if (!confirmBackdrop) return Promise.resolve(false);
+    rememberModalTrigger();
     document.getElementById("confirm-title").textContent = title;
     document.getElementById("confirm-desc").textContent = message;
     const okBtn = document.getElementById("confirm-ok-btn");
@@ -105,6 +131,7 @@ function bootApp() {
   }
   function closeConfirm(result) {
     if (confirmBackdrop) confirmBackdrop.classList.add("hidden");
+    restoreModalFocus();
     if (confirmResolver) {
       const r = confirmResolver;
       confirmResolver = null;
@@ -199,12 +226,14 @@ function bootApp() {
   // ================= 5-ROUTE HASH ROUTER =================
   function parseRoute() {
     const raw = (window.location.hash || "").replace(/^#\/?/, "").split("?")[0].trim().toLowerCase();
+    if (raw === "grades") return "tools";
     return ROUTES.includes(raw) ? raw : "calculator";
   }
 
   let hasNavigatedOnce = false;
   function navigate(route, updateHash = true) {
-    const target = ROUTES.includes(route) ? route : "calculator";
+    const normalized = route === "grades" ? "tools" : route;
+    const target = ROUTES.includes(normalized) ? normalized : "calculator";
     const isFirst = !hasNavigatedOnce;
     hasNavigatedOnce = true;
     if (updateHash && window.location.hash !== `#/${target}`) {
@@ -251,8 +280,9 @@ function bootApp() {
       renderCourseTracker();
     } else if (target === "checker") {
       if (typeof window.refreshLPUAnalyzer === "function") window.refreshLPUAnalyzer();
-    } else if (target === "grades") {
+    } else if (target === "tools") {
       updateGradeExplorer();
+      updateEteTargetUI();
     }
   }
 
@@ -261,11 +291,22 @@ function bootApp() {
   document.addEventListener("click", (e) => {
     const link = e.target.closest("a[data-route]");
     if (!link) return;
-    const r = link.dataset.route;
+    const r = link.dataset.route === "grades" ? "tools" : link.dataset.route;
     if (ROUTES.includes(r)) {
       e.preventDefault();
       navigate(r, true);
     }
+  });
+
+  // Keyboard arrow navigation inside top route nav
+  const topNavLinks = [...document.querySelectorAll("#route-nav .route-link")];
+  topNavLinks.forEach((link, idx) => {
+    link.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      const next = (idx + (e.key === "ArrowRight" ? 1 : -1) + topNavLinks.length) % topNavLinks.length;
+      topNavLinks[next].focus();
+    });
   });
 
   // ================= SERIALIZATION & VALIDATION =================
@@ -606,16 +647,14 @@ function bootApp() {
       cgpaEl.classList.add("stat-pop");
     }
     tweenNumber(document.getElementById("live-tgpa"), overall.tgpa !== null ? overall.tgpa : null, 2);
+    const newestTerm = overall.termResults[overall.termResults.length - 1];
+    const isNewestEmpty = Boolean(newestTerm && !newestTerm.valid && !newestTerm.invalid && overall.tgpa !== null);
+    const liveTgpaLabel = document.getElementById("live-tgpa-label");
+    if (liveTgpaLabel) liveTgpaLabel.textContent = isNewestEmpty ? "Last valid TGPA" : "Term TGPA";
     tweenNumber(document.getElementById("live-pct"), has ? overall.percentage : null, 1, "%");
     document.getElementById("live-credits").textContent = has ? String(overall.totalCredits) : "--";
     const mobChip = document.getElementById("mob-cgpa-chip");
     if (mobChip) mobChip.textContent = has ? `${overall.cgpa.toFixed(2)} CGPA` : "CGPA --";
-    const mobSumCgpa = document.getElementById("mob-sum-cgpa");
-    const mobSumTgpa = document.getElementById("mob-sum-tgpa");
-    const mobSumCr = document.getElementById("mob-sum-cr");
-    if (mobSumCgpa) mobSumCgpa.textContent = has ? overall.cgpa.toFixed(2) : "--";
-    if (mobSumTgpa) mobSumTgpa.textContent = overall.tgpa !== null ? overall.tgpa.toFixed(2) : "--";
-    if (mobSumCr) mobSumCr.textContent = has ? String(overall.totalCredits) : "--";
     document.title = has
       ? `${overall.cgpa.toFixed(2)} CGPA · LPU Calculator`
       : (PAGE_TITLES[parseRoute()] || PAGE_TITLES.calculator);
@@ -627,15 +666,6 @@ function bootApp() {
       insightEl.textContent = "";
       warnBox?.classList.add("hidden");
     }
-
-    const ratio = has ? Math.min(1, Math.max(0, overall.cgpa / 10)) : 0;
-    gaugeArc.style.strokeDashoffset = `${CIRCUMFERENCE * (1 - ratio)}`;
-    if (!has) gaugeArc.style.stroke = "var(--track)";
-    else if (overall.cgpa >= 8.5) gaugeArc.style.stroke = "var(--emerald)";
-    else if (overall.cgpa >= 7.0) gaugeArc.style.stroke = "var(--accent)";
-    else if (overall.cgpa >= 5.0) gaugeArc.style.stroke = "var(--blue)";
-    else gaugeArc.style.stroke = "var(--danger)";
-    meterFill.style.width = `${(ratio * 100).toFixed(1)}%`;
 
     statusPill.className = "status-pill";
     if (overall.standing.tier === "great") statusPill.classList.add("is-great");
@@ -655,8 +685,16 @@ function bootApp() {
       celebratedDistinction = false;
     }
 
-    const guideTip = document.getElementById("calc-guide-tip");
-    if (guideTip) guideTip.classList.toggle("has-data", has);
+    // Show "Load sample data" only when empty; show "View insights" only from 2 valid terms
+    const emptyNote = document.getElementById("calc-empty-note");
+    const insightsDisclosure = document.getElementById("insights-disclosure");
+    const validTermCount = overall.termResults.filter((t) => t.valid).length;
+    emptyNote?.classList.toggle("hidden", has);
+    if (insightsDisclosure) {
+      insightsDisclosure.classList.toggle("hidden", validTermCount < 2);
+      if (validTermCount < 2) insightsDisclosure.removeAttribute("open");
+    }
+
     renderTrendChart(overall.termResults);
     renderGradeDistribution(overall.gradeCredits);
     updateTargetCgpaUI();
@@ -887,7 +925,7 @@ function bootApp() {
 
     const extraNote =
       overall.totalBacklogs > 0 || overall.totalFails > 0
-        ? ` · Alerts: ${overall.totalBacklogs} Backlog (F), ${overall.totalFails} Reappear/Incomplete (E/I)`
+        ? ` · Alerts: ${overall.totalBacklogs} Backlog (F/G/M), ${overall.totalFails} Reappear/Incomplete (E/I)`
         : "";
 
     const profileLine = [studentProfile.name, studentProfile.reg ? `Reg. ${studentProfile.reg}` : ""].filter(Boolean).join(" · ");
@@ -960,12 +998,13 @@ function bootApp() {
   const infoName = document.getElementById("student-name-input");
   const infoReg = document.getElementById("student-reg-input");
   function openInfoModal() {
+    rememberModalTrigger();
     infoName.value = studentProfile.name;
     infoReg.value = studentProfile.reg;
     infoBackdrop.classList.remove("hidden");
     infoName.focus();
   }
-  function closeInfoModal() { infoBackdrop.classList.add("hidden"); }
+  function closeInfoModal() { infoBackdrop.classList.add("hidden"); restoreModalFocus(); }
   document.getElementById("open-info-btn").addEventListener("click", openInfoModal);
   document.getElementById("info-close-btn").addEventListener("click", closeInfoModal);
   infoBackdrop.addEventListener("click", (e) => { if (e.target === infoBackdrop) closeInfoModal(); });
@@ -996,77 +1035,45 @@ function bootApp() {
   const attTotal = document.getElementById("att-total");
   const attTarget = document.getElementById("att-target");
   const attOut = document.getElementById("att-output");
-  const attFill = document.getElementById("att-bar-fill");
   const attSkipGrid = document.getElementById("att-skip-grid");
-  const attDialPct = document.getElementById("att-dial-pct");
-  const attDialLabel = document.getElementById("att-dial-label");
 
   function updateAttendanceUI() {
     const rawAtt = attDone.value.trim();
     const rawTot = attTotal.value.trim();
-    const zonePill = document.getElementById("att-zone-pill");
-    const bonusPill = document.getElementById("att-bonus-pill");
+    const targetVal = attTarget ? Number(attTarget.value) : 75;
+    const skipWrap = document.getElementById("att-skip-wrap");
     if (rawAtt === "" || rawTot === "") {
       attOut.className = "tool-output";
-      attOut.textContent = "Enter your attended and total classes to check eligibility and safe absences.";
-      attFill.style.width = "0%";
-      attDialPct.textContent = "--";
-      attDialLabel.textContent = "Enter data";
+      attOut.textContent = "Enter classes attended and total held to see your status.";
       attSkipGrid.innerHTML = "";
-      attGaugeArc.style.strokeDashoffset = `${CIRCUMFERENCE}`;
-      if (zonePill) { zonePill.className = "att-zone-pill bonus"; zonePill.textContent = "No data yet"; }
-      if (bonusPill) bonusPill.textContent = "Bonus: —";
+      skipWrap?.classList.add("hidden");
       return;
     }
-    const res = core.computeAttendance(Number(rawAtt), Number(rawTot), Number(attTarget.value));
+    const res = core.computeAttendance(Number(rawAtt), Number(rawTot), targetVal);
     if (!res.valid) {
-      attOut.className = "tool-output";
-      attOut.textContent = "Enter valid attended and total classes (attended ≤ total, total > 0).";
-      attFill.style.width = "0%";
-      attDialPct.textContent = "--";
-      attDialLabel.textContent = "Invalid";
+      attOut.className = "tool-output bad";
+      attOut.textContent = "Enter valid numbers (attended cannot be more than total classes held).";
       attSkipGrid.innerHTML = "";
-      attGaugeArc.style.strokeDashoffset = `${CIRCUMFERENCE}`;
-      if (zonePill) { zonePill.className = "att-zone-pill bonus"; zonePill.textContent = "—"; }
-      if (bonusPill) bonusPill.textContent = "Bonus: —";
+      skipWrap?.classList.add("hidden");
       return;
     }
 
-    const zoneColor = res.zone === "eligible" ? "var(--emerald)" : res.zone === "condonation" ? "var(--accent)" : "var(--danger)";
-    attFill.style.width = `${Math.min(100, res.currentPct).toFixed(1)}%`;
-    attFill.style.background = zoneColor;
-    attDialPct.textContent = `${res.currentPct.toFixed(1)}%`;
-    attDialLabel.textContent =
-      res.zone === "eligible"
-        ? "Eligible"
-        : res.zone === "condonation"
-          ? "Condonation"
-          : res.zone === "below-required"
-            ? "Below Target"
-            : "Detained Risk";
-    attGaugeArc.style.stroke = zoneColor;
-    attGaugeArc.style.strokeDashoffset = `${CIRCUMFERENCE * (1 - Math.min(1, res.currentPct / 100))}`;
-    if (zonePill) {
-      zonePill.className = `att-zone-pill ${res.zone === "below-required" ? "detained" : res.zone}`;
-      zonePill.textContent = res.zoneLabel;
-    }
-    if (bonusPill) bonusPill.textContent = `Bonus: +${res.bonusMarks} / 5*`;
+    skipWrap?.classList.remove("hidden");
 
-    const extraNote = res.condonationNote && res.requiredPct !== 75
-      ? `<br/><span class="hint-sm">${escapeHtml(res.condonationNote)}</span>`
-      : "";
+    const pctTxt = `${res.currentPct.toFixed(1)}%`;
+    const reqTxt = `${res.requiredPct.toFixed(0)}%`;
     if (res.isSafe) {
       attOut.className = "tool-output ok";
-      attOut.innerHTML = `You are at or above <strong>${res.requiredPct.toFixed(0)}%</strong>. You can safely miss <strong>${res.canMiss}</strong> more class(es).${extraNote}`;
+      attOut.textContent = `You are at ${pctTxt} (above ${reqTxt}) and can safely skip ${res.canMiss} more class${res.canMiss === 1 ? "" : "es"}.`;
     } else {
       attOut.className = "tool-output bad";
-      attOut.innerHTML = `Below <strong>${res.requiredPct.toFixed(0)}%</strong>. Attend the next <strong>${res.needConsecutive}</strong> class(es) consecutively to recover.${extraNote}`;
+      attOut.textContent = `You are at ${pctTxt} (below ${reqTxt}) and need to attend the next ${res.needConsecutive} class${res.needConsecutive === 1 ? "" : "es"} in a row.`;
     }
 
     attSkipGrid.innerHTML = res.skipPreview
       .map(
         (s) =>
-          `<div class="skip-tile ${s.safe ? "safe" : "risk"}"><small>Skip ${s.miss}</small><strong>${s.pct.toFixed(1)}%</strong></div>`
+          `<div class="tool-output ${s.safe ? "ok" : "bad"}" style="margin:0;padding:8px;text-align:center"><small style="display:block;font-size:0.75rem">Skip ${s.miss}</small><strong>${s.pct.toFixed(1)}%</strong></div>`
       )
       .join("");
   }
@@ -1154,7 +1161,35 @@ function bootApp() {
 
   // ================= PAGE 4: ANALYZER DELEGATED TO analyzer-ui.js =================
 
-  // ================= PAGE 5: GRADE TABLE EXPLORER =================
+  // ================= PAGE 5: TOOLS SUB-TABS & GRADE EXPLORER =================
+  const toolsTabs = [...document.querySelectorAll(".tools-tab")];
+  function switchToolsTab(tab) {
+    toolsTabs.forEach((btn) => {
+      const on = btn.dataset.toolsTab === tab;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+      btn.setAttribute("tabindex", on ? "0" : "-1");
+    });
+    document.querySelectorAll(".tools-panel").forEach((panel) => {
+      panel.classList.toggle("hidden", panel.id !== `tools-panel-${tab}`);
+    });
+  }
+  toolsTabs.forEach((btn, idx) => {
+    btn.addEventListener("click", () => switchToolsTab(btn.dataset.toolsTab));
+    btn.addEventListener("keydown", (e) => {
+      let next = -1;
+      if (e.key === "ArrowRight") next = (idx + 1) % toolsTabs.length;
+      else if (e.key === "ArrowLeft") next = (idx - 1 + toolsTabs.length) % toolsTabs.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = toolsTabs.length - 1;
+      if (next >= 0) {
+        e.preventDefault();
+        switchToolsTab(toolsTabs[next].dataset.toolsTab);
+        toolsTabs[next].focus();
+      }
+    });
+  });
+
   const expSlider = document.getElementById("explorer-slider");
   function updateGradeExplorer() {
     const m = Number(expSlider.value);
@@ -1174,14 +1209,14 @@ function bootApp() {
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     const metaTheme = document.getElementById("meta-theme-color");
-    if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#0c0d10" : "#f7f8fa");
+    if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#101520" : "#f5f6f8");
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch {}
     themeBtn.innerHTML = theme === "dark" ? '<svg class="ico ico-sun" aria-hidden="true"><use href="#ico-sun"></use></svg>' : '<svg class="ico ico-moon" aria-hidden="true"><use href="#ico-moon"></use></svg>';
     themeBtn.title = theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
   }
-  const initialTheme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+  const initialTheme = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
   applyTheme(initialTheme);
   themeBtn.addEventListener("click", () => {
     applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
@@ -1196,7 +1231,7 @@ function bootApp() {
       const total = document.documentElement.scrollHeight - window.innerHeight;
       progressBar.style.width = `${total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0}%`;
       if (topbarEl) topbarEl.classList.toggle("is-scrolled", window.scrollY > 8);
-      if (mobChipEl) mobChipEl.classList.toggle("is-visible", window.scrollY > 220 && parseRoute() === "calculator");
+      if (mobChipEl) mobChipEl.classList.toggle("is-visible", window.scrollY > 220 && parseRoute() === "calculator" && latestOverall?.hasData);
     },
     { passive: true }
   );
@@ -1204,18 +1239,21 @@ function bootApp() {
   // ================= COMMAND PALETTE (Ctrl/Cmd + K) =================
   const COMMANDS = [
     { label: "Calculator", icon: "calculator", key: "Home", run: () => navigate("calculator") },
-    { label: "Attendance Eligibility", icon: "calendar-check", key: "Attend", run: () => navigate("attendance") },
-    { label: "Passing Rules", icon: "book-open", key: "Rules", run: () => navigate("guidelines") },
-    { label: "LPU Academic Performance Analyzer", icon: "chart-line", key: "Analyzer", run: () => navigate("checker") },
-    { label: "Grade Table", icon: "table", key: "Grades", run: () => navigate("grades") },
-    { label: "Import from UMS", icon: "paste", key: "UMS", run: () => { navigate("calculator"); openUmsModal(); } },
+    { label: "Attendance", icon: "calendar-check", key: "Attend", run: () => navigate("attendance") },
+    { label: "Analyzer", icon: "chart-line", key: "Analyzer", run: () => navigate("checker") },
+    { label: "Rules", icon: "book-open", key: "Rules", run: () => navigate("guidelines") },
+    { label: "Tools — Grade Table", icon: "table", key: "Tools", run: () => { navigate("tools"); switchToolsTab("table"); } },
+    { label: "Tools — Marks Simulator", icon: "search", key: "Tools", run: () => { navigate("tools"); switchToolsTab("sim"); } },
+    { label: "Tools — ETE Target Estimator", icon: "bullseye", key: "Tools", run: () => { navigate("tools"); switchToolsTab("ete"); } },
+    { label: "Paste UMS Result", icon: "paste", key: "UMS", run: () => { navigate("calculator"); openUmsModal(); } },
     { label: "Target CGPA Planner", icon: "bullseye", key: "Plan", run: () => { navigate("calculator"); openPlannerModal(); } },
+    { label: "Backlog impact", icon: "rotate-right", key: "Backlog", run: () => { navigate("calculator"); openBacklogModal(); } },
     { label: "Backup Data (JSON)", icon: "download", key: "Backup", run: () => document.getElementById("export-json-btn")?.click() },
     { label: "Load Sample Data", icon: "play", key: "Sample", run: () => { navigate("calculator"); loadSampleDemo(); } },
-    { label: "Copy Academic Summary", icon: "copy", key: "Copy", run: () => document.getElementById("copy-summary-btn").click() },
-    { label: "Export PDF Report", icon: "file-pdf", key: "PDF", run: () => exportFormattedPdf() },
-    { label: "Print A4 Report", icon: "print", key: "Print", run: () => { buildPrintSheet(); window.print(); } },
-    { label: "Toggle Color Theme", icon: "moon", key: "Theme", run: () => themeBtn.click() },
+    { label: "Copy Summary", icon: "copy", key: "Copy", run: () => document.getElementById("copy-summary-btn").click() },
+    { label: "Export PDF", icon: "file-pdf", key: "PDF", run: () => exportFormattedPdf() },
+    { label: "Print Report", icon: "print", key: "Print", run: () => { buildPrintSheet(); window.print(); } },
+    { label: "Toggle Theme", icon: "moon", key: "Theme", run: () => themeBtn.click() },
   ];
 
   // ================= UMS PASTE IMPORT MODAL =================
@@ -1228,12 +1266,14 @@ function bootApp() {
   let umsSkippedCount = 0;
 
   function openUmsModal() {
+    rememberModalTrigger();
     umsBackdrop.classList.remove("hidden");
     umsTextarea.focus();
     updateUmsPreview();
   }
   function closeUmsModal() {
     umsBackdrop.classList.add("hidden");
+    restoreModalFocus();
   }
   function updateUmsPreview() {
     const detailed = typeof core.parseUmsPasteDetailed === "function"
@@ -1290,6 +1330,7 @@ function bootApp() {
   let cmdIndex = 0;
 
   function openCmd() {
+    rememberModalTrigger();
     cmdBackdrop.classList.remove("hidden");
     cmdInput.value = "";
     cmdIndex = 0;
@@ -1298,6 +1339,7 @@ function bootApp() {
   }
   function closeCmd() {
     cmdBackdrop.classList.add("hidden");
+    restoreModalFocus();
   }
   function renderCmdList(query) {
     const q = query.trim().toLowerCase();
@@ -1355,6 +1397,7 @@ function bootApp() {
   const trustBody = document.getElementById("trust-body");
   function openTrustModal(kind) {
     if (!trustBackdrop || !trustTitle || !trustBody) return;
+    rememberModalTrigger();
     const verifiedDate = escapeHtml(core.POLICIES_LAST_VERIFIED || "");
     const ver = escapeHtml(window.LPU_APP_VERSION || "");
     if (kind === "privacy") {
@@ -1364,16 +1407,17 @@ function bootApp() {
         <p><strong>Offline libraries:</strong> Icons are inline SVG and PDF export (<code>jsPDF</code>) is bundled locally for offline use.</p>`;
     } else {
       trustTitle.textContent = `About LPU CGPA Calculator (${ver})`;
-      trustBody.innerHTML = `<p><strong>What it does:</strong> A fast, offline-ready student suite for TGPA &amp; CGPA calculation, attendance eligibility tracking, passing-rule checks, marks PDF analysis, and formatted A4 report export.</p>
-        <p><strong>Maintained by:</strong> <strong>LPU All Updates</strong> &mdash; unofficial and student-built, not affiliated with or endorsed by Lovely Professional University. View <a href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator" target="_blank" rel="noopener noreferrer">source code on GitHub</a>.</p>
-        <p><strong>Privacy promise:</strong> All entries stay in your browser; zero login, zero analytics, zero server storage.</p>
-        <p><strong>Policy verification:</strong> Grading scale and passing rules reference circular <code>LPU/DOE/IC/220412/002</code>, transcript notes, and <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener noreferrer">LPU&rsquo;s Grading System Guide</a> (<strong>Policies last verified: ${verifiedDate}</strong>). Always confirm final grades on UMS.</p>`;
+      trustBody.innerHTML = `<p><strong>What it does:</strong> A fast, offline-ready student tool for TGPA &amp; CGPA calculation, attendance tracking, marks analysis, passing rules, and A4 PDF export.</p>
+        <p><strong>Built by:</strong> <strong>LPU All Updates</strong> &mdash; unofficial and student-built, not affiliated with or endorsed by Lovely Professional University. View <a href="https://github.com/AbhishekPatel9305/lpu-cgpa-calculator" target="_blank" rel="noopener noreferrer">source code on GitHub</a>.</p>
+        <p><strong>Privacy:</strong> All entries stay in your browser; zero login, zero tracking, zero server storage.</p>
+        <p><strong>Policy verification:</strong> References circular <code>LPU/DOE/IC/220412/002</code> and <a href="https://happenings.lpu.in/understanding-the-grading-system-in-lpu/" target="_blank" rel="noopener noreferrer">LPU&rsquo;s Grading System Guide</a> (last verified: <strong>${verifiedDate}</strong>). Always confirm final grades on UMS.</p>`;
     }
     trustBackdrop.classList.remove("hidden");
     document.getElementById("trust-ok-btn")?.focus();
   }
   function closeTrustModal() {
     trustBackdrop?.classList.add("hidden");
+    restoreModalFocus();
   }
   document.getElementById("about-btn")?.addEventListener("click", () => openTrustModal("about"));
   document.getElementById("privacy-btn")?.addEventListener("click", () => openTrustModal("privacy"));
@@ -1395,6 +1439,7 @@ function bootApp() {
       if (confirmBackdrop && !confirmBackdrop.classList.contains("hidden")) closeConfirm(false);
       if (trustBackdrop && !trustBackdrop.classList.contains("hidden")) closeTrustModal();
       if (plannerBackdrop && !plannerBackdrop.classList.contains("hidden")) closePlannerModal();
+      if (backlogBackdrop && !backlogBackdrop.classList.contains("hidden")) closeBacklogModal();
       if (!cmdBackdrop.classList.contains("hidden")) closeCmd();
       if (!umsBackdrop.classList.contains("hidden")) closeUmsModal();
       if (!infoBackdrop.classList.contains("hidden")) closeInfoModal();
@@ -1435,12 +1480,14 @@ function bootApp() {
   // ================= TARGET CGPA PLANNER MODAL & BACKUP/RESTORE =================
   const plannerBackdrop = document.getElementById("planner-backdrop");
   function openPlannerModal() {
+    rememberModalTrigger();
     updateTargetCgpaUI();
     plannerBackdrop?.classList.remove("hidden");
     document.getElementById("target-cgpa-input")?.focus();
   }
   function closePlannerModal() {
     plannerBackdrop?.classList.add("hidden");
+    restoreModalFocus();
   }
   document.getElementById("open-planner-btn")?.addEventListener("click", openPlannerModal);
   document.getElementById("planner-close-btn")?.addEventListener("click", closePlannerModal);
@@ -1487,6 +1534,94 @@ function bootApp() {
   ["target-cgpa-input", "target-rem-credits"].forEach((id) => {
     document.getElementById(id)?.addEventListener("input", updateTargetCgpaUI);
   });
+
+  // ================= BACKLOG IMPACT MODAL (PREVIEW ONLY, NON-DESTRUCTIVE) =================
+  const backlogBackdrop = document.getElementById("backlog-backdrop");
+  const backlogCourseSelect = document.getElementById("backlog-course-select");
+  const backlogGradeSelect = document.getElementById("backlog-grade-select");
+  const backlogOutput = document.getElementById("backlog-output");
+  let backlogCourses = [];
+
+  function collectUnclearedCourses() {
+    const terms = serializeData();
+    const list = [];
+    terms.forEach((term, tIdx) => {
+      if (term?.mode === "quick") return;
+      const subjects = Array.isArray(term?.subjects) ? term.subjects : [];
+      subjects.forEach((s, sIdx) => {
+        const cr = Number(String(s.credits ?? "").trim());
+        if (!Number.isFinite(cr) || cr < 0.5 || cr > 10) return;
+        const type = s.type === "grade" ? "grade" : "marks";
+        let gradeLetter = "";
+        if (type === "marks") {
+          const mRaw = String(s.marks ?? "").trim();
+          if (mRaw === "") return;
+          const m = Number(mRaw);
+          if (!Number.isFinite(m) || m < 0 || m >= 40) return;
+          gradeLetter = "E";
+        } else {
+          const parsed = core.parseGradeSelection(s.grade);
+          if (!parsed || !parsed.isZero) return;
+          gradeLetter = parsed.letter;
+        }
+        const name = String(s.name ?? "").trim() || `Course ${sIdx + 1}`;
+        list.push({ term: tIdx + 1, name, credits: cr, gradeLetter });
+      });
+    });
+    return list;
+  }
+
+  function updateBacklogImpactUI() {
+    if (!backlogOutput || !backlogCourseSelect || !backlogGradeSelect) return;
+    const item = backlogCourses[Number(backlogCourseSelect.value)];
+    if (!item || !latestOverall.hasData) {
+      backlogOutput.className = "tool-output";
+      backlogOutput.textContent = "Add valid terms and choose an uncleared course to preview the impact.";
+      return;
+    }
+    const rawPts = Number(backlogGradeSelect.value);
+    const isGCapped = item.gradeLetter === "G" && rawPts > 8;
+    const effectivePts = isGCapped ? 8 : rawPts;
+    const gradeLabel = core.getGradeLabel(effectivePts);
+    const projectedPts = latestOverall.totalPoints + effectivePts * item.credits;
+    const projectedCgpa = projectedPts / latestOverall.totalCredits;
+    const delta = projectedCgpa - latestOverall.cgpa;
+    const capNote = isGCapped ? " (G backlogs are capped at A / 8 pts.)" : "";
+
+    backlogOutput.className = "tool-output ok";
+    backlogOutput.innerHTML = `Clearing <strong>${escapeHtml(item.name)}</strong> (${item.credits} cr, ${item.gradeLetter}) with <strong>${gradeLabel}</strong> moves your CGPA from <strong>${latestOverall.cgpa.toFixed(2)}</strong> to <strong>${projectedCgpa.toFixed(2)}</strong> (<strong>+${delta.toFixed(2)}</strong>).${escapeHtml(capNote)}`;
+  }
+
+  function openBacklogModal() {
+    rememberModalTrigger();
+    backlogCourses = collectUnclearedCourses();
+    const emptyMsg = document.getElementById("backlog-empty-msg");
+    const controls = document.getElementById("backlog-controls");
+    const hasCourses = backlogCourses.length > 0 && latestOverall.hasData;
+    emptyMsg?.classList.toggle("hidden", hasCourses);
+    controls?.classList.toggle("hidden", !hasCourses);
+    if (backlogCourseSelect) {
+      backlogCourseSelect.innerHTML = backlogCourses
+        .map((c, i) => `<option value="${i}">Term ${c.term} · ${escapeHtml(c.name)} (${c.credits} cr, ${c.gradeLetter})</option>`)
+        .join("");
+    }
+    updateBacklogImpactUI();
+    backlogBackdrop?.classList.remove("hidden");
+    if (hasCourses) backlogCourseSelect?.focus();
+    else document.getElementById("backlog-done-btn")?.focus();
+  }
+  function closeBacklogModal() {
+    backlogBackdrop?.classList.add("hidden");
+    restoreModalFocus();
+  }
+  document.getElementById("open-backlog-btn")?.addEventListener("click", openBacklogModal);
+  document.getElementById("backlog-close-btn")?.addEventListener("click", closeBacklogModal);
+  document.getElementById("backlog-done-btn")?.addEventListener("click", closeBacklogModal);
+  backlogBackdrop?.addEventListener("click", (e) => {
+    if (e.target === backlogBackdrop) closeBacklogModal();
+  });
+  backlogCourseSelect?.addEventListener("change", updateBacklogImpactUI);
+  backlogGradeSelect?.addEventListener("change", updateBacklogImpactUI);
 
   // Backup Data (v1 envelope across all localStorage keys)
   document.getElementById("export-json-btn")?.addEventListener("click", () => {
@@ -1632,18 +1767,13 @@ function bootApp() {
     document.getElementById(id)?.addEventListener("change", updateEteTargetUI);
   });
 
-  // Close Calculator "More" & "Add Term" split menus on item click, outside click, or Escape
+  // Close dropdown menus ("Add term", "Share or download", "More") on item click, outside click, or Escape
   const addTermMenu = document.getElementById("add-term-menu");
+  const shareMenu = document.getElementById("share-menu");
   const calcMoreMenu = document.getElementById("calc-more-menu");
-  const dropdowns = [addTermMenu, calcMoreMenu].filter(Boolean);
-  if (calcMoreMenu) {
-    const toolbar = calcMoreMenu.closest(".controls");
-    calcMoreMenu.addEventListener("toggle", () => {
-      if (toolbar) toolbar.classList.toggle("sheet-open", calcMoreMenu.hasAttribute("open"));
-    });
-  }
+  const dropdowns = [addTermMenu, shareMenu, calcMoreMenu].filter(Boolean);
   dropdowns.forEach((menu) => {
-    menu.querySelectorAll(".calc-more-item").forEach((btn) => {
+    menu.querySelectorAll(".menu-item, .calc-more-item").forEach((btn) => {
       btn.addEventListener("click", () => menu.removeAttribute("open"));
     });
   });
