@@ -25,11 +25,10 @@ const historyMatch = guidelinesMatch[0].match(/\b(previously|earlier|discontinue
 if (historyMatch) throw new Error(`Found historical phrasing in Passing Rules: ${historyMatch[0]}`);
 if (/4-page|4-route/i.test(html)) throw new Error("Found stale 4-page/4-route text in index.html");
 
-// 2. Confirm Analyzer professional identity & tagline
+// 2. Confirm Analyzer heading & controls
 for (const needle of [
-  "LPU Academic Performance Analyzer",
-  "Marks, Assessment &amp; Reappear Self-Checker",
-  "Understand Your Marks. Analyze Your Performance. Plan Your Next Step.",
+  "Marks Analyzer",
+  "Upload or enter your marks to check your result.",
   'id="az-subject-bar"',
   'id="az-tab-regular"',
   'id="az-tab-reappear"',
@@ -105,9 +104,9 @@ for (const [needle, hay] of [
   ["analyzer.js?v=suite-37", html],
   ["app.js?v=suite-50", html],
   ["analyzer-ui.js?v=suite-49", html],
-  ["tour.js?v=suite-49", html],
-  ["style.min.css?v=suite-49", html],
-  ["lpu-cgpa-suite-v50", swJs],
+  ["tour.js?v=suite-51", html],
+  ["style.min.css?v=suite-51", html],
+  ["lpu-cgpa-suite-v51", swJs],
   ["./modules/dom.js", swJs],
   ["./modules/storage.js", swJs],
   ["./modules/charts.js", swJs],
@@ -118,7 +117,7 @@ for (const [needle, hay] of [
   ["app.js?v=suite-50", swJs],
   ["analyzer.js?v=suite-37", swJs],
   ["analyzer-ui.js?v=suite-49", swJs],
-  ["tour.js?v=suite-49", swJs],
+  ["tour.js?v=suite-51", swJs],
   ['id="confirm-backdrop"', html],
   ["skip-link", html],
   ["aria-current", appJs],

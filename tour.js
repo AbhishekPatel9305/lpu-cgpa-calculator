@@ -259,29 +259,9 @@
   }
 
   function init() {
-    let autoTimer = null;
-    const cancelAuto = () => {
-      if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
-      window.removeEventListener("pointerdown", triggerAuto);
-      window.removeEventListener("keydown", triggerAuto);
-      window.removeEventListener("scroll", triggerAuto);
-    };
-    const triggerAuto = () => {
-      cancelAuto();
-      if (!active && !isDone()) start(false);
-    };
-
     document.getElementById("replay-tour-btn")?.addEventListener("click", () => {
-      cancelAuto();
       start(true);
     });
-
-    if (!isDone() && !window.matchMedia?.("print").matches) {
-      window.addEventListener("pointerdown", triggerAuto, { once: true, passive: true });
-      window.addEventListener("keydown", triggerAuto, { once: true, passive: true });
-      window.addEventListener("scroll", triggerAuto, { once: true, passive: true });
-      autoTimer = setTimeout(triggerAuto, 6000);
-    }
   }
 
   window.startLPUTour = () => start(true);
